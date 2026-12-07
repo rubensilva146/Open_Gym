@@ -1,0 +1,13 @@
+/* The main menu at the top of Home (components/HomeMenu.jsx). */
+.hmenu{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.hmenu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hmenu-tile{display:flex;align-items:center;gap:10px;padding:12px;border:0;border-radius:var(--r-card);background:var(--surface);color:inherit;font:inherit;text-align:start;cursor:pointer;min-width:0}
+.hmenu-tile:active{background:var(--press-fill)}
+.hmenu-tile .chev{color:var(--label-3);flex:none}
+.hmenu-tile:not(.wide) .chev{display:none}
+.hmenu-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;font-size:19px}
+.hmenu-tile.wide .hmenu-ic{width:42px;height:42px;font-size:22px}
+.hmenu-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.hmenu-tt{font-weight:600;font-size:var(--fs-callout);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmenu-tile.wide .hmenu-tt{font-size:var(--fs-headline)}
+.hmenu-ss{font-size:var(--fs-footnote);color:var(--label-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

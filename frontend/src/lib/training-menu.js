@@ -1,0 +1,224 @@
+// The main menu's folders (Home → Today's training, Strength, Cardio, Stretching, Nutrition) and
+// the training plan behind them: what is planned on which weekday, at what time.
+//
+//   S.trainingPlan = { '<id>': { kind, title?, routineId?, days?: [0..6], time?: 'HH:MM', min?, km?,
+//                                remind?: true, order, _ts }, … }      what you plan to do, and when
+//   S.trainingDone = { '<iso>:<id>': { d, id, _ts } }                  a planned item ticked off
+//   S.routineKinds = { '<routineId>': { kind, _ts } }                  the folder a routine sits in
+//
+// All three are stamped maps (lib/sync-merge.js STAMPED_MAPS): a removal is a stamped empty entry.
+//
+// A kind belongs to one section: Strength (gym, HIIT, CrossFit, WOD, Hyrox, functional), Cardio
+// (run, swim, ride, row, walk, elliptical) or Stretching (stretching, mobility, yoga). A routine
+// with no kind set is guessed from its name, else it is a gym session.
+//
+// Today's training is every planned item on that weekday plus the routines the week plan (or the
+// rotation) puts on that day, in time order, the untimed ones last. Cardio and stretching are
+// ticked off with an activity (lib/activities.js), so they show in History and the recovery map.
+//
+// Pure: no store, no plugin. `t` is handed in where words are made.
+import { effectiveRoutines } from './history.js'
+import { activitiesOn } from './activities.js'
+
+export const SECTIONS = ['today', 'strength', 'cardio', 'stretch', 'nutrition']
+export const SECTION_LABEL = {
+  today: 'Today’s training', strength: 'Strength training', cardio: 'Cardio', stretch: 'Stretching', nutrition: 'Nutrition',
+}
+export const SECTION_ICON = { today: 'calendar', strength: 'dumbbell', cardio: 'figureRun', stretch: 'stretch', nutrition: 'apple' }
+export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', cardio: 'var(--red)', stretch: 'var(--teal)', nutrition: 'var(--green)' }
+
+export const KINDS = {
+  strength: ['gym', 'hiit', 'crossfit', 'wod', 'hyrox', 'functional'],
+  cardio: ['run', 'swim', 'ride', 'row', 'walk', 'elliptical'],
+  stretch: ['stretching', 'mobility', 'yoga'],
+}
+export const KIND_LABEL = {
+  gym: 'Gym training', hiit: 'HIIT', crossfit: 'CrossFit', wod: 'WOD', hyrox: 'Hyrox', functional: 'Functional',
+  run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking', elliptical: 'Elliptical',
+  stretching: 'Stretching', mobility: 'Mobility', yoga: 'Yoga & pilates',
+}
+export const KIND_ICON = {
+  gym: 'dumbbell', hiit: 'bolt', crossfit: 'kettlebell', wod: 'timer', hyrox: 'flame', functional: 'figureStrength',
+  run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps', elliptical: 'gauge',
+  stretching: 'stretch', mobility: 'person', yoga: 'sun',
+}
+// The activity (lib/activities.js SPORTS) a cardio or stretching kind is logged as.
+export const KIND_SPORT = {
+  run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike', elliptical: 'other',
+  stretching: 'yoga', mobility: 'yoga', yoga: 'yoga',
+}
+const ALL_KINDS = Object.values(KINDS).flat()
+
+export const PLAN_ID_BASE = 5200
+export const PLAN_WINDOW_DAYS = 2
+export const PLAN_SLOTS_PER_DAY = 24
+export const PLAN_PUSH = { title: 'Time to train', body: '{0}, at {1}' }
+
+const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
+const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/
+const TITLE_MAX = 60
+
+/** The section a kind belongs to, or null. */
+export const sectionOfKind = kind => Object.keys(KINDS).find(s => KINDS[s].includes(kind)) || null
+
+/** 'HH:MM' → minutes after midnight, or null. */
+export const minutesOf = s => { const m = HHMM.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null }
+
+// Words in a routine's name or folder that say what it is, when no kind was chosen for it.
+const GUESS = [
+  [/hyrox/i, 'hyrox'], [/cross\s?fit/i, 'crossfit'], [/\bwod\b/i, 'wod'], [/hiit|tabata|emom|amrap/i, 'hiit'],
+  [/funcional|functional/i, 'functional'], [/along|stretch|dehn|étire|estira/i, 'stretching'],
+  [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
+]
+
+/** The kind of a routine: the one chosen for it, else guessed from its name and folder, else 'gym'. */
+export function kindOfRoutine(S, r) {
+  if (!r) return 'gym'
+  const set = isMap(S?.routineKinds) && isMap(S.routineKinds[r.id]) ? S.routineKinds[r.id].kind : null
+  if (ALL_KINDS.includes(set) && sectionOfKind(set) !== 'cardio') return set
+  const text = (r.name || '') + ' ' + (r.folder || '')
+  for (const [re, kind] of GUESS) if (re.test(text)) return kind
+  return 'gym'
+}
+
+/** The routines of a section (strength or stretch), optionally of one kind, in Plan's order. Archived ones left out. */
+export function routinesOf(S, section, kind = null) {
+  return (Array.isArray(S?.routines) ? S.routines : [])
+    .filter(r => r && r.id && !/^archive$/i.test(String(r.folder || '')))
+    .filter(r => { const k = kindOfRoutine(S, r); return sectionOfKind(k) === section && (!kind || k === kind) })
+}
+
+/** One stored plan item read back, or null for a cleared or broken one. */
+export function readPlanItem(e) {
+  if (!isMap(e) || !ALL_KINDS.includes(e.kind)) return null
+  const title = typeof e.title === 'string' ? e.title.trim().slice(0, TITLE_MAX) : ''
+  const routineId = typeof e.routineId === 'string' && e.routineId ? e.routineId : null
+  const days = Array.isArray(e.days) ? [...new Set(e.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []
+  const min = Math.round(Number(e.min))
+  const km = Number(e.km)
+  return {
+    kind: e.kind,
+    ...(title ? { title } : {}),
+    ...(routineId ? { routineId } : {}),
+    ...(days.length && days.length < 7 ? { days } : {}),
+    ...(HHMM.test(String(e.time || '')) ? { time: e.time } : {}),
+    ...(min > 0 && min <= 24 * 60 ? { min } : {}),
+    ...(km > 0 && km < 1000 ? { km: Math.round(km * 100) / 100 } : {}),
+    ...(e.remind === true ? { remind: true } : {}),
+    order: Number(e.order) || 0,
+  }
+}
+
+/** Every plan item, as { id, … }, by time then order. */
+export function planItemsOf(S) {
+  const map = isMap(S?.trainingPlan) ? S.trainingPlan : {}
+  const out = []
+  for (const [id, e] of Object.entries(map)) { const it = readPlanItem(e); if (it) out.push({ id, ...it }) }
+  return out.sort((a, b) => (minutesOf(a.time) ?? 1e4) - (minutesOf(b.time) ?? 1e4) || a.order - b.order)
+}
+
+/** The map with `id` set to `value` (read back) and stamped `now`; null clears it with a stamped empty entry. */
+export function withPlanItem(map, id, value, now = Date.now()) {
+  const clean = value ? readPlanItem(value) : null
+  return { ...(isMap(map) ? map : {}), [id]: clean ? { ...clean, _ts: now } : { _ts: now } }
+}
+
+/** S.routineKinds with routine `id` put in `kind`. */
+export const withRoutineKind = (map, id, kind, now = Date.now()) => ({ ...(isMap(map) ? map : {}), [id]: { kind, _ts: now } })
+
+const weekdayOf = iso => new Date(iso + 'T12:00:00').getDay()
+/** Whether a plan item is planned on `iso` (its weekdays; every day when it has none). */
+export const plannedOn = (it, iso) => !it.days || it.days.includes(weekdayOf(iso))
+
+/** Whether a plan item was ticked off on `iso`. */
+export const planDone = (S, iso, id) => {
+  const e = isMap(S?.trainingDone) ? S.trainingDone[iso + ':' + id] : null
+  return isMap(e) && e.d === iso
+}
+/** S.trainingDone with item `id` on `iso` ticked off (or not). */
+export function withPlanDone(map, iso, id, done, now = Date.now()) {
+  return { ...(isMap(map) ? map : {}), [iso + ':' + id]: done ? { d: iso, id, _ts: now } : { _ts: now } }
+}
+
+const routineDoneOn = (S, iso, routineId) => (Array.isArray(S?.workouts) ? S.workouts : [])
+  .some(w => w && w.d === iso && (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(routineId))
+
+/**
+ * Everything planned on `iso`, in time order (untimed last):
+ *   [{ key, at: minutes | null, kind, section, name, routine?, item?, fromWeek?, done }]
+ * `item` is a plan item; `fromWeek` a routine the week plan or the rotation puts on that day
+ * without a plan item of its own. A routine is done once a workout of it is logged that day.
+ */
+export function dayPlanOf(S, iso) {
+  const routines = Array.isArray(S?.routines) ? S.routines : []
+  const byId = id => routines.find(r => r.id === id) || null
+  const out = []
+  const seen = new Set()
+  for (const it of planItemsOf(S)) {
+    if (!plannedOn(it, iso)) continue
+    const routine = it.routineId ? byId(it.routineId) : null
+    if (routine) seen.add(routine.id)
+    out.push({
+      key: 'p:' + it.id, at: minutesOf(it.time), kind: it.kind, section: sectionOfKind(it.kind),
+      name: it.title || routine?.name || '', routine, item: it,
+      done: planDone(S, iso, it.id) || (!!routine && routineDoneOn(S, iso, routine.id)),
+    })
+  }
+  for (const r of effectiveRoutines(S, iso)) {
+    if (!r || seen.has(r.id)) continue
+    seen.add(r.id)
+    const kind = kindOfRoutine(S, r)
+    out.push({ key: 'w:' + r.id, at: null, kind, section: sectionOfKind(kind), name: r.name, routine: r, fromWeek: true, done: routineDoneOn(S, iso, r.id) })
+  }
+  return out.sort((a, b) => (a.at ?? 1e4) - (b.at ?? 1e4))
+}
+
+/** What was done on `iso` outside the plan: workouts logged and activities, for the day's list. */
+export function doneOn(S, iso) {
+  const workouts = (Array.isArray(S?.workouts) ? S.workouts : []).filter(w => w && w.d === iso)
+  return { workouts, activities: activitiesOn(S, iso) }
+}
+
+/** The activity a cardio or stretching item is logged as when ticked off. */
+export function activityFor(it, iso, tr = s => s) {
+  return {
+    d: iso, sport: KIND_SPORT[it.kind] || 'other', min: it.min || 30, ...(it.km ? { km: it.km } : {}),
+    title: it.title || tr(KIND_LABEL[it.kind]), at: Date.now(), src: 'manual',
+  }
+}
+
+const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+const fill = (s, ...a) => a.reduce((v, x, i) => v.replaceAll('{' + i + '}', x), s)
+
+/**
+ * The local notifications for today and tomorrow: one per timed plan item with its reminder on,
+ * not yet done and not in the past. `extra.route` opens Today's training.
+ */
+export function buildPlanNotifications(S, now = new Date(), { t = fill } = {}) {
+  const out = []
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12)
+  for (let offset = 0; offset < PLAN_WINDOW_DAYS; offset++) {
+    const day = new Date(base)
+    day.setDate(base.getDate() + offset)
+    const iso = isoOf(day)
+    dayPlanOf(S, iso).filter(x => x.item?.remind && x.at != null && !x.done).slice(0, PLAN_SLOTS_PER_DAY).forEach((x, i) => {
+      const when = new Date(day)
+      when.setHours(Math.floor(x.at / 60), x.at % 60, 0, 0)
+      if (when <= now) return
+      out.push({
+        id: PLAN_ID_BASE + offset * PLAN_SLOTS_PER_DAY + i,
+        title: t(PLAN_PUSH.title),
+        body: t(PLAN_PUSH.body, x.name || t(KIND_LABEL[x.kind]), x.item.time),
+        schedule: { at: when, allowWhileIdle: true },
+        extra: { route: '/train/today' },
+      })
+    })
+  }
+  return out
+}
+
+/** Whether any plan item asks for a reminder. */
+export const planRemindersOn = S => planItemsOf(S).some(it => it.remind && it.time)
+
+/** Every id this can ever queue, so a resync cancels them all first. */
+export const ALL_PLAN_IDS = Array.from({ length: PLAN_WINDOW_DAYS * PLAN_SLOTS_PER_DAY }, (_, i) => ({ id: PLAN_ID_BASE + i }))

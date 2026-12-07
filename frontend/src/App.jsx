@@ -99,6 +99,7 @@ const CoachChat = lazyView(() => import('./views/CoachChat.jsx'))
 const Connect = lazyView(() => import('./views/Connect.jsx'))
 const Measurements = lazyView(() => import('./views/Measurements.jsx'))
 const Nutrition = lazyView(() => import('./views/Nutrition.jsx'))
+const TrainingMenu = lazyView(() => import('./views/TrainingMenu.jsx'))
 const CoachIntake = lazyView(() => import('./views/CoachIntake.jsx'))
 const CoachSetup = lazyView(() => import('./views/CoachSetup.jsx'))
 const Assistants = lazyView(() => import('./views/Assistants.jsx'))
@@ -159,13 +160,15 @@ function Shell() {
   const { S, user, ready } = useStore()
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
-  // A water or supplement reminder (lib/nutrition-reminders.js) tapped: straight to the diary.
+  // A water or supplement reminder (lib/nutrition-reminders.js) tapped: straight to the diary;
+  // a training one (lib/training-menu.js) to Today's training.
   useEffect(() => {
     if (!MOBILE) return
     let handle = null, gone = false
     import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
       Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', e => {
-        if (e?.actionId !== 'dismiss' && e?.notification?.extra?.route === '/nutrition') navigate('/nutrition')
+        const route = e?.notification?.extra?.route
+        if (e?.actionId !== 'dismiss' && (route === '/nutrition' || route === '/train/today')) navigate(route)
       })).then(h => { if (gone) h?.remove?.(); else handle = h })
     ).catch(() => {})
     return () => { gone = true; try { handle?.remove?.() } catch { /* gone already */ } }
@@ -439,6 +442,7 @@ function Shell() {
       {isOn(S, 'body') && <Route path="/progress-photos" element={<ProgressPhotos />} />}
       {isOn(S, 'body') && <Route path="/measurements" element={<Measurements />} />}
       {isOn(S, 'nutrition') && <Route path="/nutrition" element={<Nutrition />} />}
+      <Route path="/train/:section" element={<TrainingMenu />} />
       {/* The MCP connector's consent screen (api/oauth.js): an assistant sent the browser here. */}
       <Route path="/connect/:id" element={<Connect />} />
       {/* Use your subscription: openGym as a connector in Claude, ChatGPT or Gemini (sub-connect-146). */}
