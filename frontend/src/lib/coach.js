@@ -87,7 +87,8 @@ export const CATEGORY_TEXT = {
 export const OPTIONAL_TEXT = {
   records: () => [t('Strength trends'), t('Estimated one-rep maxes of your main lifts over the last twelve weeks.')],
   measurements: () => [t('Body measurements'), t('Your latest measurements and the ones from about eight weeks before.')],
-  health: () => [t('Health and how you feel'), t('Daily check-ins, sleep, resting heart rate, HRV and steps from your phone, and blood pressure. Off until you switch it on.')]
+  health: () => [t('Health and how you feel'), t('Daily check-ins, sleep, resting heart rate, HRV and steps from your phone, and blood pressure. Off until you switch it on.')],
+  nutrition: () => [t('Nutrition'), t('What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.')]
 }
 export const hasConsent = S => !!S?.coach?.consent?.agreedAt && S.coach.consent.version === CONSENT_VERSION
 

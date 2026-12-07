@@ -6067,6 +6067,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "A tiéd. Beállítások, Megjelenés és Kezdőlap, Alkalmazásikon.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "Az openGymnek van egy húga. Étel, étrend-kiegészítők és testsúly, a saját szervereden, mint az openGym, reklám és kíváncsi szemek nélkül. Zárt bétában van, és te korán érkeztél.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.": "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.",
   "{0} kcal": "{0} kcal",
   "Quick add": "Quick add",
   "1 serving": "1 serving",

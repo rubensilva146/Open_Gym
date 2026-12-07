@@ -6064,6 +6064,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "À vous. Réglages, Apparence et Accueil, Icône de l’app.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym a une petite sœur. Repas, compléments et poids, sur votre propre serveur comme openGym, sans pub, sans personne qui lit par-dessus votre épaule. Elle est en bêta privée, et vous êtes en avance.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.": "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.",
   "{0} kcal": "{0} kcal",
   "Quick add": "Quick add",
   "1 serving": "1 serving",

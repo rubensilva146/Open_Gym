@@ -6029,6 +6029,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Milikmu. Pengaturan, Tampilan & Beranda, Ikon aplikasi.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym punya adik perempuan. Makanan, suplemen, dan berat badan, di servermu sendiri seperti openGym, tanpa iklan dan tanpa ada yang mengintip. Masih beta privat, dan kamu datang lebih awal.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.": "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.",
   "{0} kcal": "{0} kcal",
   "Quick add": "Quick add",
   "1 serving": "1 serving",

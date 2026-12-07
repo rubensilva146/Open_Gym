@@ -6057,6 +6057,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "歸你了。設定、外觀與首頁、App 圖示。",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym 有了一個妹妹。飲食、補充品和體重，像 openGym 一樣放在你自己的伺服器上，沒有廣告，也沒人偷看。目前是私人測試版，你來得很早。",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.": "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.",
   "{0} kcal": "{0} kcal",
   "Quick add": "Quick add",
   "1 serving": "1 serving",

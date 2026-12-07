@@ -246,3 +246,60 @@ export function rotationOf(S) {
   const at = Number.isInteger(r.at) && r.at >= 0 ? r.at % seq.length : 0;
   return { sequence: seq, next: seq[at] };
 }
+
+/**
+ * The food diary (frontend lib/nutrition.js), when they let the Coach see it: per day of the last
+ * 14 that has entries, calories and macros in grams (and water in ml); the daily goals; and each
+ * supplement with how many of those 14 days it was ticked off. Read from the stamped maps here,
+ * field by field, the way the app reads them: an entry is per 100 g/ml times the amount, or the
+ * totals themselves for a quick add.
+ */
+export const MAX_NUTRITION_DAYS = 14;
+export function nutritionOf(S, now) {
+  const t = Number.isFinite(now) ? now : Date.now();
+  const from = iso(t - (MAX_NUTRITION_DAYS - 1) * DAY), to = iso(t);
+  const pos = v => { const n = fin(v); return n > 0 && n < 100000 ? n : 0; };
+  const days = new Map();
+  for (const e of Object.values(isMap(S?.foodLog) ? S.foodLog : {})) {
+    if (!isMap(e) || typeof e.d !== 'string' || e.d < from || e.d > to || !isMap(e.per)) continue;
+    const k = e.quick === true ? 1 : pos(e.amount) / 100;
+    if (!(k > 0)) continue;
+    const day = days.get(e.d) || { d: e.d, kcal: 0, p: 0, c: 0, f: 0, n: 0 };
+    for (const m of ['kcal', 'p', 'c', 'f']) day[m] += pos(e.per[m]) * k;
+    day.n++;
+    days.set(e.d, day);
+  }
+  for (const [d, w] of Object.entries(isMap(S?.water) ? S.water : {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < from || d > to || !isMap(w) || !(pos(w.ml) > 0)) continue;
+    const day = days.get(d) || { d, kcal: 0, p: 0, c: 0, f: 0, n: 0 };
+    day.water = Math.round(pos(w.ml));
+    days.set(d, day);
+  }
+  const list = [...days.values()].sort((a, b) => (a.d < b.d ? -1 : 1)).map(x => ({
+    d: x.d, kcal: Math.round(x.kcal), p: Math.round(x.p), c: Math.round(x.c), f: Math.round(x.f), foods: x.n,
+    ...(x.water ? { water: x.water } : {}),
+  }));
+  const out = {};
+  if (list.length) out.days = list;
+  const g = isMap(S?.nutritionGoals) ? S.nutritionGoals : null;
+  if (g) {
+    const goals = {};
+    for (const k of ['kcal', 'p', 'c', 'f', 'water']) if (pos(g[k]) > 0) goals[k] = Math.round(pos(g[k]));
+    if (Object.keys(goals).length) out.goals = goals;
+  }
+  const taken = new Map();
+  for (const e of Object.values(isMap(S?.suppLog) ? S.suppLog : {})) {
+    if (isMap(e) && typeof e.s === 'string' && typeof e.d === 'string' && e.d >= from && e.d <= to) taken.set(e.s, (taken.get(e.s) || 0) + 1);
+  }
+  const supps = Object.entries(isMap(S?.supplements) ? S.supplements : {})
+    .filter(([, e]) => isMap(e) && typeof e.name === 'string' && e.name.trim())
+    .slice(0, 20)
+    .map(([id, e]) => ({
+      name: e.name.trim().slice(0, 60),
+      ...(typeof e.dose === 'string' && e.dose.trim() ? { dose: e.dose.trim().slice(0, 40) } : {}),
+      ...(typeof e.when === 'string' && /^(morning|pre|post|evening|any)$/.test(e.when) ? { when: e.when } : {}),
+      daysTaken: Math.min(MAX_NUTRITION_DAYS, taken.get(id) || 0),
+    }));
+  if (supps.length) out.supplements = supps;
+  return Object.keys(out).length ? out : null;
+}

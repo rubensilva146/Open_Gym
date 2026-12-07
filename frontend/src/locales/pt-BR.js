@@ -4472,6 +4472,7 @@ export const PT_BR_OVERRIDES = {
   "{0} lines still need a look.": "{0} linhas ainda precisam de uma olhada.",
   "Save workout": "Salvar treino",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "What you ate and drank day by day over the last two weeks, your goals and the supplements you ticked off.": "O que você comeu e bebeu dia a dia nas últimas duas semanas, suas metas e os suplementos que marcou.",
   "{0} kcal": "{0} kcal",
   "Quick add": "Adição rápida",
   "1 serving": "1 porção",

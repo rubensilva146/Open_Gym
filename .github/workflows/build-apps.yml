@@ -1,8 +1,8 @@
 # My own phone apps: builds the Android APK and an unsigned iPhone IPA from this fork and puts
 # both on a GitHub release (Releases, on the right of the repository page), ready to download.
 #
-#   Android: openGym-android.apk, a debug build of the F-Droid flavour (no auto-updater, no Google
-#            services). Its own app id (ch.duartesantos.opengym.test), so it installs next to the
+#   Android: openGym-android.apk, a debug build of the Play flavour (no auto-updater; Garmin, Health
+#            Connect, Wear OS and the barcode scanner in). Its own app id (ch.duartesantos.opengym.test), so it installs next to the
 #            official app instead of over it.
 #   iPhone:  openGym-iphone.ipa, unsigned. Sign and install it from a computer with Sideloadly or
 #            AltStore and a free Apple ID (Apple makes it stop opening after 7 days; reinstall then).
@@ -51,8 +51,8 @@ jobs:
         working-directory: frontend
       - name: Build the APK
         working-directory: frontend/android
-        run: ./gradlew --no-daemon assembleFdroidDebug
-      - run: cp frontend/android/app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk openGym-android.apk
+        run: ./gradlew --no-daemon assemblePlayDebug
+      - run: cp frontend/android/app/build/outputs/apk/play/debug/app-play-debug.apk openGym-android.apk
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: android
@@ -76,6 +76,9 @@ jobs:
       # cap sync runs pod install, which clones some pods from GitHub: retried on a dropped connection.
       - name: Phone bundle + cap sync
         run: for i in 1 2 3; do npm run build:mobile && break; [ "$i" = 3 ] && exit 1; echo "retry $i"; sleep 30; done
+        working-directory: frontend
+      # Garmin's Connect IQ Mobile SDK (a Swift package fetched at build time, docs/GARMIN.md).
+      - run: ruby ios/ci/add-garmin.rb
         working-directory: frontend
       - name: Build for iPhone (unsigned)
         working-directory: frontend/ios/App
