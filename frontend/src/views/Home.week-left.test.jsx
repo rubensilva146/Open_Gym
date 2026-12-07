@@ -24,7 +24,7 @@ afterEach(() => { act(() => root.unmount()); host.remove() })
 
 const routines = [{ id: 'A', name: 'Push', ex: [] }, { id: 'B', name: 'Pull', ex: [] }]
 const mountWith = patch => {
-  useStore.setState(s => ({ S: { ...s.S, routines, workouts: [], bodyweight: [], dayPlan: {}, week: {}, active: null, queue: null, rotation: null, scheduleMode: null, weekStart: 1, ...patch }, user: null }))
+  useStore.setState(s => ({ S: { ...s.S, routines, workouts: [], bodyweight: [], dayPlan: {}, week: {}, active: null, queue: null, rotation: null, scheduleMode: null, weekStart: 1, homeMenu: false, ...patch }, user: null }))
   act(() => root.render(<Home />))
 }
 const line = () => host.querySelector('.wkleft')?.textContent

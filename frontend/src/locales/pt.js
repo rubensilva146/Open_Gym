@@ -6064,6 +6064,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "É teu. Definições, Aspeto e Início, Ícone da app.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "O Weighty tem uma irmã mais nova. Comida, suplementos e peso, no teu próprio servidor como o Weighty, sem anúncios e sem ninguém a espreitar. Está em beta privada, e chegaste cedo.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Profile": "Perfil",
+  "Back home, practice over. Your profile is where the gains pile up. Tap it.": "De volta ao início, treino feito. O teu perfil é onde os ganhos se acumulam. Toca nele.",
+  "They live under Profile. Tap it.": "Estão no Perfil. Toca nele.",
   "Minimal look": "Visual minimalista",
   "Neutral colours, plain icons, no seasonal decoration.": "Cores neutras, ícones simples, sem decorações de épocas festivas.",
   "Neutral": "Neutro",
