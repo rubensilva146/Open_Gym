@@ -11,4 +11,7 @@
 // lands in a self-hosted bundle.
 export const DEMO = import.meta.env.VITE_DEMO === '1'
 export const DEMO_SEEDED = 'gym_demo_seeded_v1'
+// Weighty in the browser (VITE_STATIC=1, GitHub Pages): the real app, starting empty, with no
+// server to ask. It goes straight in as a guest, the way the demo does, but seeds nothing.
+export const STATIC = import.meta.env.VITE_STATIC === '1'
 export const REPO = 'https://gitlab.com/DuarteSantos8/opengym'
