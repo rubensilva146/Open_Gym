@@ -1,0 +1,120 @@
+# My own phone apps: builds the Android APK and an unsigned iPhone IPA from this fork and puts
+# both on a GitHub release (Releases, on the right of the repository page), ready to download.
+#
+#   Android: openGym-android.apk, a debug build of the F-Droid flavour (no auto-updater, no Google
+#            services). Its own app id (ch.duartesantos.opengym.test), so it installs next to the
+#            official app instead of over it.
+#   iPhone:  openGym-iphone.ipa, unsigned. Sign and install it from a computer with Sideloadly or
+#            AltStore and a free Apple ID (Apple makes it stop opening after 7 days; reinstall then).
+#
+# Runs on every push to main that touches the app, or by hand: Actions → Build my apps → Run workflow.
+name: Build my apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'catalogue/**'
+      - '.github/workflows/build-apps.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: frontend
+      - name: Phone bundle + cap sync
+        run: npm run build:mobile
+        working-directory: frontend
+      - name: Build the APK
+        working-directory: frontend/android
+        run: ./gradlew --no-daemon assembleFdroidDebug
+      - run: cp frontend/android/app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk openGym-android.apk
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: android
+          path: openGym-android.apk
+          retention-days: 7
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      # cap sync runs pod install, which clones some pods from GitHub: retried on a dropped connection.
+      - name: Phone bundle + cap sync
+        run: for i in 1 2 3; do npm run build:mobile && break; [ "$i" = 3 ] && exit 1; echo "retry $i"; sleep 30; done
+        working-directory: frontend
+      - name: Build for iPhone (unsigned)
+        working-directory: frontend/ios/App
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            | tee build/xcodebuild.log | grep -E "error:|BUILD" || true
+          test -d build/dd/Build/Products/Release-iphoneos/App.app
+      - name: Pack the IPA
+        run: |
+          mkdir Payload
+          cp -R frontend/ios/App/build/dd/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry openGym-iphone.ipa Payload
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: iphone
+          path: openGym-iphone.ipa
+          retention-days: 7
+
+  release:
+    needs: [android, iphone]
+    if: ${{ !cancelled() && (needs.android.result == 'success' || needs.iphone.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          TAG="app-${{ github.run_number }}"
+          gh release create "$TAG" out/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "As minhas apps ($TAG)" \
+            --notes "Android: instala openGym-android.apk no telemóvel. iPhone: instala openGym-iphone.ipa a partir do computador com o Sideloadly."
