@@ -1,5 +1,7 @@
 # My own phone apps: builds the Android APK and an unsigned iPhone IPA from this fork and puts
-# both on a GitHub release (Releases, on the right of the repository page), ready to download.
+# each on its own GitHub release as soon as it is built (Releases, on the right of the repository
+# page). The newest Android build is always at
+#   https://github.com/<owner>/<repo>/releases/latest/download/openGym-android.apk
 #
 #   Android: openGym-android.apk, a debug build of the Play flavour (no auto-updater; Garmin, Health
 #            Connect, Wear OS and the barcode scanner in). Its own app id (ch.duartesantos.opengym.test), so it installs next to the
@@ -30,6 +32,8 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,10 +62,21 @@ jobs:
           name: android
           path: openGym-android.apk
           retention-days: 7
+      # Its own release, marked latest, so the fixed link above always gives the newest APK.
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-${{ github.run_number }}"
+          gh release create "$TAG" openGym-android.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+            --title "Android ($TAG)" \
+            --notes "Abre este ficheiro no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam."
 
   iphone:
     runs-on: macos-26
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,24 +115,11 @@ jobs:
           name: iphone
           path: openGym-iphone.ipa
           retention-days: 7
-
-  release:
-    needs: [android, iphone]
-    if: ${{ !cancelled() && (needs.android.result == 'success' || needs.iphone.result == 'success') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          path: out
-          merge-multiple: true
-      - name: Publish a release
+      - name: Publish the IPA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ls -la out
-          TAG="app-${{ github.run_number }}"
-          gh release create "$TAG" out/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "As minhas apps ($TAG)" \
-            --notes "Android: instala openGym-android.apk no telemóvel. iPhone: instala openGym-iphone.ipa a partir do computador com o Sideloadly."
+          TAG="iphone-${{ github.run_number }}"
+          gh release create "$TAG" openGym-iphone.ipa --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest=false \
+            --title "iPhone ($TAG)" \
+            --notes "Instala openGym-iphone.ipa a partir do computador com o Sideloadly e um Apple ID gratuito."
