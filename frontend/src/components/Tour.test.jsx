@@ -29,8 +29,8 @@ import Tour, { _setAnchorWait } from './Tour.jsx'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 const ANCHORS = ['today', 'start', 'plan-mode', 'plan-views', 'plan-menu', 'lib-search', 'lib-filters', 'set', 'tick', 'swipe', 'workout-more', 'finish', 'stats-tiles',
-  'settings-look', 'settings-units', 'settings-data', 'tab-home', 'tab-plan', 'tab-stats', 'tab-library', 'settings-gear']
-const TABS = { 'tab-home': '/home', 'tab-plan': '/plan', 'tab-stats': '/stats', 'tab-library': '/library', 'settings-gear': '/settings' }
+  'settings-look', 'settings-units', 'settings-data', 'tab-home', 'tab-plan', 'tab-stats', 'stats-exercises', 'settings-gear']
+const TABS = { 'tab-home': '/home', 'tab-plan': '/plan', 'tab-stats': '/stats', 'stats-exercises': '/library', 'settings-gear': '/settings' }
 let root, host, where, tapped, made
 function Screens({ skip = [] }) {
   const nav = useNavigate()
@@ -141,8 +141,8 @@ describe('the first-run question', () => {
     useStore.setState(st => ({ S: { ...st.S, modules: undefined } }))
   })
   it('the halfway card does not ask about modules again', async () => {
-    noteStep('lib-search')
-    await act(async () => { openTour({ kind: 'resume', at: 'lib-search' }) })
+    noteStep('plan-menu')
+    await act(async () => { openTour({ kind: 'resume', at: 'plan-menu' }) })
     await render()
     expect(card().querySelector('[role="radiogroup"]')).toBe(null)
   })
@@ -158,14 +158,14 @@ describe('the first-run question', () => {
     expect(tourState()).toBe(null)
   })
   it('a tour closed halfway is picked up where it was, once', async () => {
-    noteStep('lib-search')
-    await act(async () => { openTour({ kind: 'resume', at: 'lib-search' }) })
+    noteStep('plan-menu')
+    await act(async () => { openTour({ kind: 'resume', at: 'plan-menu' }) })
     await render()
     expect(card().textContent).toContain('Finish the tour?')
     expect(readTour().resumeAsked).toBe(true)
     await click(btn('Continue'))
-    expect(step()).toBe('lib-search')
-    expect(where).toBe('/library')
+    expect(step()).toBe('plan-menu')
+    expect(where).toBe('/plan')
   })
 })
 
@@ -505,8 +505,10 @@ describe('Create your own exercise', () => {
   const toForm = async () => {
     await run(null, 'custom')
     await click(btn('Next'))
+    expect(step()).toBe('c-go-profile')
+    await click(anchor('tab-stats'))
     expect(step()).toBe('c-go')
-    await click(anchor('tab-library'))
+    await click(anchor('stats-exercises'))
     expect(step()).toBe('c-new')
     await click(anchor('lib-new'))
     await settle(300)

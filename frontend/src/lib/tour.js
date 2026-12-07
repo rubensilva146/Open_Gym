@@ -45,10 +45,8 @@ export const STEPS = [
   { id: 'plan-views', route: '/plan', anchor: 'plan-views' },
   { id: 'plan-body', route: '/plan', anchor: 'plan-body', when: c => c.plannedDays, optional: true },
   { id: 'plan-menu', route: '/plan', anchor: 'plan-menu' },
-  { id: 'go-library', route: '/plan', anchor: 'tab-library', go: '/library' },
-  { id: 'lib-search', route: '/library', anchor: 'lib-search' },
-  { id: 'lib-filters', route: '/library', anchor: 'lib-filters' },
-  { id: 'start', route: '/library', anchor: 'start', intercept: true },
+  // The exercise library is in Profile since Weighty (no tab of its own): the tour goes on from Plan.
+  { id: 'start', route: '/plan', anchor: 'start', intercept: true },
   { id: 'set', route: '/workout', anchor: 'set', sandbox: 'practice' },
   { id: 'tick', route: '/workout', anchor: 'tick', sandbox: 'practice', tap: true },
   { id: 'rest', route: '/workout', anchor: 'rest', sandbox: 'practice', when: c => c.rest, optional: true },
@@ -100,7 +98,9 @@ const PLAN = [
 const madeEx = c => (c.S?.customEx?.length || 0) > (c.entry.customEx || 0)
 const CUSTOM = [
   { id: 'c-intro', route: null, anchor: null },
-  { id: 'c-go', route: null, anchor: 'tab-library', go: '/library' },
+  // The library sits in Profile: there first, then its Exercises row (both passed over once there).
+  { id: 'c-go-profile', route: null, anchor: 'tab-stats', go: '/stats', skip: c => /^\/library(\/|$)/.test(c.path || '') },
+  { id: 'c-go', route: null, anchor: 'stats-exercises', go: '/library' },
   { id: 'c-new', route: '/library', anchor: 'lib-new', open: true, until: c => c.sheets > 0 },
   { id: 'c-name', route: '/library', anchor: 'cx-name', open: true, sheet: true, lost: c => !c.sheets, back: 'c-new' },
   { id: 'c-bp', route: '/library', anchor: 'cx-bp', open: true, sheet: true, lost: c => !c.sheets, back: 'c-new' },

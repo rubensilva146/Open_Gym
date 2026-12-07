@@ -6064,6 +6064,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "당신의 것이에요. 설정, 화면과 홈, 앱 아이콘.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym에 여동생이 생겼어요. 식단, 보충제, 체중을 openGym처럼 내 서버에서, 광고도 엿보는 사람도 없이. 지금은 비공개 베타이고, 당신은 남들보다 빨라요.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Custom exercises live with the rest, in your profile. Tap it.": "Custom exercises live with the rest, in your profile. Tap it.",
+  "Nothing yet. Tap to create.": "Nothing yet. Tap to create.",
+  "Browse and create exercises.": "Browse and create exercises.",
   "Profile": "Profile",
   "Back home, practice over. Your profile is where the gains pile up. Tap it.": "Back home, practice over. Your profile is where the gains pile up. Tap it.",
   "They live under Profile. Tap it.": "They live under Profile. Tap it.",

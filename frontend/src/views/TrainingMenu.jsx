@@ -5,16 +5,16 @@ import { useUI } from '../store/useUI.js'
 import { t, useLang } from '../lib/i18n.js'
 import { fmtDate, fmtNum, todayISO, uid, DAYS } from '../lib/format.js'
 import {
-  SECTION_LABEL, SECTION_ICON, SECTION_TINT, KINDS, KIND_LABEL, KIND_ICON, KIND_SPORT,
-  sectionOfKind, kindOfRoutine, routinesOf, planItemsOf, withPlanItem, withRoutineKind, dayPlanOf,
+  SECTION_LABEL, SECTION_ICON, SECTION_TINT, KINDS, KIND_LABEL, KIND_ICON,
+  sectionOfKind, kindOfRoutine, routinesOf, withPlanItem, withRoutineKind, dayPlanOf,
   doneOn, planDone, withPlanDone, activityFor,
 } from '../lib/training-menu.js'
-import { activitiesOf, withActivity } from '../lib/activities.js'
+import { withActivity } from '../lib/activities.js'
 import { shiftDay } from '../lib/nutrition.js'
 import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { startOrPreview } from '../components/StartSheets.jsx'
-import { activitySheet, ActivityRow } from '../components/ActivitySheet.jsx'
+import { ActivityRow } from '../components/ActivitySheet.jsx'
 import { workoutDetailSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
@@ -197,19 +197,6 @@ function DayItem({ x, d }) {
   </div>
 }
 
-function PlannedCard({ S, section, kind }) {
-  const items = planItemsOf(S).filter(it => sectionOfKind(it.kind) === section && (!kind || it.kind === kind))
-  const routineName = id => S.routines.find(r => r.id === id)?.name
-  return <div className="card">
-    <CardHead icon="calendar" tint="var(--indigo)" title={t('Planned')} sub={items.length ? null : t('Nothing planned yet')}
-      action={<Button size="sm" icon="plus" onClick={() => planEditorSheet({ section, kind })}>{t('Add to plan')}</Button>} />
-    {items.length > 0 && <div className="sect-b">{items.map(it => <Row key={it.id} icon={KIND_ICON[it.kind]} iconTint={SECTION_TINT[section]}
-      title={it.title || routineName(it.routineId) || t(KIND_LABEL[it.kind])}
-      subtitle={[daysText(it.days), it.time || t('Any time of day'), it.min ? t('{0} min', it.min) : null, it.remind ? t('Reminder on') : null].filter(Boolean).join(' · ')}
-      accessory="chevron" onClick={() => planEditorSheet({ id: it.id, item: it })} />)}</div>}
-  </div>
-}
-
 function RoutinesCard({ S, section, kind, nav }) {
   const list = routinesOf(S, section, kind)
   const add = () => {
@@ -223,25 +210,14 @@ function RoutinesCard({ S, section, kind, nav }) {
       sub={list.length ? null : section === 'stretch' ? t('Make a stretching routine from the exercise library.') : t('No workouts here yet.')}
       action={<Button size="sm" icon="plus" onClick={add}>{t('New workout')}</Button>} />
     {list.length > 0 && <div className="sect-b">{list.map(r => <div key={r.id} className="tm-routine">
-      <button type="button" className="grow" onClick={() => openSheet(close => <RoutineKind routine={r} close={close} nav={nav} />)}>
+      <button type="button" className="grow" onClick={() => nav('/plan/r/' + r.id)}>
         <span className="tt">{r.name}</span>
         <span className="ss">{t(KIND_LABEL[kindOfRoutine(S, r)])} · {t('{0} exercises', (r.ex || []).length)}</span>
       </button>
+      <button type="button" className="iconbtn tm-move" onClick={() => openSheet(close => <RoutineKind routine={r} close={close} nav={nav} />)}
+        aria-label={t('Division') + ': ' + r.name}><Icon name="swap" /></button>
       <Button size="sm" variant="tinted" icon="play" onClick={() => start(r)} aria-label={t('Start') + ' ' + r.name}>{t('Start')}</Button>
     </div>)}</div>}
-    {list.length > 0 && <div className="muted small" style={{ marginTop: 8 }}>{t('Tap a workout to move it to another division.')}</div>}
-  </div>
-}
-
-function ActivitiesCard({ S, section, kind }) {
-  const kinds = kind ? [kind] : KINDS[section]
-  const sports = new Set(kinds.map(k => KIND_SPORT[k]))
-  const list = activitiesOf(S).filter(a => sports.has(a.sport)).slice(0, 8)
-  const sport = KIND_SPORT[kinds[0]]
-  return <div className="card">
-    <CardHead icon="history" tint="var(--teal)" title={t('Recent')} sub={list.length ? null : t('Nothing logged yet. Sessions from your watch or Health Connect show up here too.')}
-      action={<Button size="sm" icon="plus" onClick={() => activitySheet({ sport })}>{t('Log')}</Button>} />
-    {list.length > 0 && <div className="list">{list.map(a => <ActivityRow key={a.id} a={a} />)}</div>}
   </div>
 }
 
@@ -288,9 +264,8 @@ function Section({ S, section, nav }) {
       {KINDS[section].map(k => <button key={k} type="button" role="radio" aria-checked={kind === k}
         className={'chip nocap ichip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}><Icon name={KIND_ICON[k]} />{t(KIND_LABEL[k])}</button>)}
     </div>
-    <PlannedCard S={S} section={section} kind={kind} />
-    {section !== 'cardio' && <RoutinesCard S={S} section={section} kind={kind} nav={nav} />}
-    {section !== 'strength' && <ActivitiesCard S={S} section={section} kind={kind} />}
+    {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
+    <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
   </>
 }
 

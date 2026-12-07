@@ -5996,6 +5996,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "あなたのものです。設定、表示とホーム、アプリアイコン。",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGymに妹ができました。食事、サプリ、体重を、openGymと同じく自分のサーバーで。広告なし、誰にも見られません。いまはプライベートベータで、あなたは一足早い参加者です。",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Custom exercises live with the rest, in your profile. Tap it.": "Custom exercises live with the rest, in your profile. Tap it.",
+  "Nothing yet. Tap to create.": "Nothing yet. Tap to create.",
+  "Browse and create exercises.": "Browse and create exercises.",
   "Profile": "Profile",
   "Back home, practice over. Your profile is where the gains pile up. Tap it.": "Back home, practice over. Your profile is where the gains pile up. Tap it.",
   "They live under Profile. Tap it.": "They live under Profile. Tap it.",

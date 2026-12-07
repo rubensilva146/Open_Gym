@@ -17,12 +17,18 @@ import { isOn } from './modules.js'
 
 export const PAGES = {
   home: [
+    // The main menu (components/HomeMenu.jsx); the week strip after it.
+    { id: 'today', label: 'Today' },
+    { id: 'strength', label: 'Strength training' },
+    { id: 'cardio', label: 'Cardio' },
+    { id: 'nutrition', label: 'Nutrition', needs: 'nutrition' },
+    { id: 'stretch', label: 'Stretching' },
+    { id: 'week', label: 'Week' },
     { id: 'recap', label: 'Your week' },
     { id: 'recovery', label: 'Recovery tips', needs: 'health' },
     { id: 'deload', label: 'Deload week' },
     { id: 'challenges', label: 'Challenges' },
     { id: 'checkin', label: 'Check in', needs: 'checkin' },
-    { id: 'nutrition', label: 'Nutrition', needs: 'nutrition' },
     // Settings → Look & Home has had a switch for this card since v1.3: it stays the one truth.
     { id: 'bodyweight', label: 'Body weight', legacy: 'showWeightCard', needs: 'body' },
     { id: 'streak', label: 'Streak' },
@@ -53,6 +59,8 @@ export const groupOf = (c, S) => (typeof c?.group === 'function' ? c.group(S) : 
 // The rows of Stats' More list, each one yours to keep or drop (owner 2026-11-24). Stored as the
 // ids switched off, S.statsLinksOff, so a row new in a later version shows up on its own.
 export const STATS_LINKS = [
+  // The exercise library, out of the tab bar since Weighty: reached from Profile.
+  { id: 'exercises', label: 'Exercises' },
   { id: 'measurements', label: 'Body measurements', needs: 'body' },
   { id: 'photos', label: 'Progress photos', needs: 'body' },
   { id: 'balance', label: 'Structural balance' },

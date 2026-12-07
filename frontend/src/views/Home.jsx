@@ -9,15 +9,15 @@ import { StreakFlame, StreakMeta, StreakParty } from '../components/Streak.jsx'
 import { StreakRuleWelcome } from '../components/StreakRule.jsx'
 import { fmtNum, fmtDate, todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.js'
 import { t, tn, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, starterPlanSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet } from '../sheets.jsx'
-import { startOrPreview, startPickerSheet } from '../components/StartSheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, bwDeltaColor, weighInsSheet, workoutDetailSheet } from '../sheets.jsx'
+import { startOrPreview } from '../components/StartSheets.jsx'
 import { daySessionsStatus } from '../lib/day-sessions.js'
 import { deriveSessionName } from '../lib/session-merge.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import NutritionHomeCard from '../components/NutritionHomeCard.jsx'
-import HomeMenu from '../components/HomeMenu.jsx'
+import { homeMenuItems } from '../components/HomeMenu.jsx'
 import { minimalOn } from '../lib/minimal.js'
 import QueueRow from '../components/QueueRow.jsx'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
@@ -211,31 +211,9 @@ export default function Home() {
       </div>}
       {/* openNutrition's fasting window (lib/sister-nutrition.js), when this device is linked. */}
       <FastingLine />
-      {/* The row above starts today's plan in one tap, and so does the Start button in the tab
-          bar — which is the whole problem when you want something else. Both jump straight into
-          the planned session whenever there is one, so the Start screen (a freestyle session,
-          and your other routines) is only reachable on a day with nothing planned. The one other
-          way in, "Choose a different workout" on the weigh-in sheet, does not exist when the
-          weigh-in is switched off. This is that door, and it starts nothing on its own. */}
-      {!S.active && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-        <Button size="sm" variant="ghost" className="dim" icon="swap" onClick={startPickerSheet}>
-          {t('Choose a different workout')}
-        </Button>
-      </div>}
   </>
 
-  return <div className="narrow">
-    <div className="hdr">
-      <SeasonDeco spot="header-bats" />
-      <div><h1>{user ? t('Hi {0}', user.name) : 'Weighty'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
-      <button className="iconbtn" data-tour="settings-gear" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}><Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}</button>
-    </div>
-    <TrainerNotice />
-
-    {/* The main menu (lib/training-menu.js): Today's training, Strength, Cardio, Stretching, Nutrition. */}
-    {menu && <HomeMenu S={S} today={todayBlock} />}
-
-    <div className="card">
+  const weekCard = <div className="card">
       {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
       {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
       {/* A coach week runs by order, not by weekday, so its progress row stands in for the
@@ -261,19 +239,23 @@ export default function Home() {
       <SeasonDeco spot="home-hero" />
     </div>
 
+  return <div className="narrow">
+    <div className="hdr">
+      <SeasonDeco spot="header-bats" />
+      <div><h1>{user ? t('Hi {0}', user.name) : 'Weighty'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
+      <button className="iconbtn" data-tour="settings-gear" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}><Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}</button>
+    </div>
+    <TrainerNotice />
+
+    {!menu && weekCard}
+
+
     {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
     <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
     {on('motivation') && !minimalOn(S) && <WrappedHomeCard S={S} />}
 
-    {!S.routines.length && !S.active && (
-      <div className="card">
-        <CardHead icon="calendar" title={t('Welcome!')} sub={t('Set up your weekly routine to get going, or grab a ready-made starter plan.')} />
-        <Button variant="primary" icon="clipboard" onClick={starterPlanSheet}>{t('Load starter plan')}</Button>
-        <div style={{ height: 8 }} /><Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
-      </div>
-    )}
 
     {/* A new profile picks how forgiving its streak is, once, right under the plan it starts with
         (components/StreakRule.jsx). */}
@@ -284,6 +266,9 @@ export default function Home() {
     {/* The cards below the plan are yours to arrange: Customize at the end of the page
         (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
     <Arranged page="home" S={S} items={[
+      // The main menu (lib/training-menu.js): Today, Strength, Cardio, Nutrition, Stretching,
+      // then the week, each yours to move like the cards below them.
+      ...(menu ? [...homeMenuItems({ S, today: todayBlock, nav }), { id: 'week', node: weekCard }] : []),
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
       { id: 'recap', node: <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
@@ -301,7 +286,7 @@ export default function Home() {
         </div>
       ) },
       // Today's food, water and supplements (views/Nutrition.jsx).
-      { id: 'nutrition', node: on('nutrition') && !menu && <NutritionHomeCard S={S} /> },
+      ...(menu ? [] : [{ id: 'nutrition', node: on('nutrition') && <NutritionHomeCard S={S} /> }]),
       { id: 'bodyweight', node: on('body') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"

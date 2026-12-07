@@ -32,3 +32,4 @@
 button.tm-act.on{cursor:pointer}
 .tm-bell{display:inline-block;margin-inline-start:6px;color:var(--orange);vertical-align:-2px}
 :root[data-minimal] .tm-bell, :root[data-minimal] .tm-item.late .tm-time, :root[data-minimal] .nu-ag.late .nu-ag-t{color:var(--label-2)}
+.tm-routine .tm-move{width:32px;height:32px;color:var(--label-2)}

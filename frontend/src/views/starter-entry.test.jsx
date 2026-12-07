@@ -33,7 +33,13 @@ afterEach(() => {
 
 const starterButton = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Load starter plan')
 
-describe.each([['Home', Home], ['Plan', Plan]])('%s empty state', (_name, View) => {
+// Home has no welcome card since Weighty (owner 2026-12-07): the offer lives in Plan.
+it('Home has no welcome card any more', () => {
+  act(() => root.render(<Home />))
+  expect(starterButton()).toBeFalsy()
+})
+
+describe.each([['Plan', Plan]])('%s empty state', (_name, View) => {
   it('opens the starter plan chooser instead of loading one plan blind', () => {
     act(() => root.render(<View />))
     const button = starterButton()

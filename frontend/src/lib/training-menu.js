@@ -69,19 +69,21 @@ const GUESS = [
   [/hyrox/i, 'hyrox'], [/cross\s?fit/i, 'crossfit'], [/\bwod\b/i, 'wod'], [/hiit|tabata|emom|amrap/i, 'hiit'],
   [/funcional|functional/i, 'functional'], [/along|stretch|dehn|étire|estira/i, 'stretching'],
   [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
+  [/corrida|running|\brun\b|jog/i, 'run'], [/nata[cç][aã]o|swim/i, 'swim'], [/bike|bicicleta|cycl|spinning/i, 'ride'],
+  [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'], [/el[ií]ptic/i, 'elliptical'],
 ]
 
 /** The kind of a routine: the one chosen for it, else guessed from its name and folder, else 'gym'. */
 export function kindOfRoutine(S, r) {
   if (!r) return 'gym'
   const set = isMap(S?.routineKinds) && isMap(S.routineKinds[r.id]) ? S.routineKinds[r.id].kind : null
-  if (ALL_KINDS.includes(set) && sectionOfKind(set) !== 'cardio') return set
+  if (ALL_KINDS.includes(set)) return set
   const text = (r.name || '') + ' ' + (r.folder || '')
   for (const [re, kind] of GUESS) if (re.test(text)) return kind
   return 'gym'
 }
 
-/** The routines of a section (strength or stretch), optionally of one kind, in Plan's order. Archived ones left out. */
+/** The routines of a section (strength, cardio or stretch), optionally of one kind, in Plan's order. Archived ones left out. */
 export function routinesOf(S, section, kind = null) {
   return (Array.isArray(S?.routines) ? S.routines : [])
     .filter(r => r && r.id && !/^archive$/i.test(String(r.folder || '')))
