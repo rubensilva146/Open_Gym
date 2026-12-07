@@ -6060,6 +6060,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Ji tavo. Nustatymai, Išvaizda ir namai, Programėlės piktograma.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym turi mažąją sesę. Maistas, papildai ir kūno svoris, tavo paties serveryje kaip openGym, be reklamų ir be smalsių akių. Ji privačioje beta versijoje, o tu čia anksti.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Remaining": "Remaining",
+  "{0} workout saved": "{0} workout saved",
+  "{0} workouts saved": "{0} workouts saved",
   "Custom exercises live with the rest, in your profile. Tap it.": "Custom exercises live with the rest, in your profile. Tap it.",
   "Nothing yet. Tap to create.": "Nothing yet. Tap to create.",
   "Browse and create exercises.": "Browse and create exercises.",

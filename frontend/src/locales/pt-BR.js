@@ -4472,6 +4472,9 @@ export const PT_BR_OVERRIDES = {
   "{0} lines still need a look.": "{0} linhas ainda precisam de uma olhada.",
   "Save workout": "Salvar treino",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Remaining": "Restante",
+  "{0} workout saved": "{0} treino guardado",
+  "{0} workouts saved": "{0} treinos guardados",
   "Custom exercises live with the rest, in your profile. Tap it.": "Os exercícios personalizados estão com os outros, no teu perfil. Toca nele.",
   "Nothing yet. Tap to create.": "Ainda nada. Toca para criar.",
   "Browse and create exercises.": "Ver e criar exercícios.",

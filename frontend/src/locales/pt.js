@@ -6064,6 +6064,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "É teu. Definições, Aspeto e Início, Ícone da app.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "O Weighty tem uma irmã mais nova. Comida, suplementos e peso, no teu próprio servidor como o Weighty, sem anúncios e sem ninguém a espreitar. Está em beta privada, e chegaste cedo.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Remaining": "Restante",
+  "{0} workout saved": "{0} treino guardado",
+  "{0} workouts saved": "{0} treinos guardados",
   "Custom exercises live with the rest, in your profile. Tap it.": "Os exercícios personalizados estão com os outros, no teu perfil. Toca nele.",
   "Nothing yet. Tap to create.": "Ainda nada. Toca para criar.",
   "Browse and create exercises.": "Ver e criar exercícios.",

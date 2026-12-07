@@ -6030,6 +6030,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "مال توست. تنظیمات، ظاهر و خانه، نماد برنامه.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym یک خواهر کوچک دارد. غذا، مکمل‌ها و وزن بدن، روی سرور خودت مثل openGym، بدون تبلیغ و بدون اینکه کسی سرک بکشد. در بتای خصوصی است و تو زود آمده‌ای.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Remaining": "Remaining",
+  "{0} workout saved": "{0} workout saved",
+  "{0} workouts saved": "{0} workouts saved",
   "Custom exercises live with the rest, in your profile. Tap it.": "Custom exercises live with the rest, in your profile. Tap it.",
   "Nothing yet. Tap to create.": "Nothing yet. Tap to create.",
   "Browse and create exercises.": "Browse and create exercises.",

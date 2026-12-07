@@ -1,4 +1,4 @@
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import { todayISO } from '../lib/format.js'
 import { isOn } from '../lib/modules.js'
 import { SECTION_LABEL, SECTION_ICON, SECTION_TINT, dayPlanOf, routinesOf } from '../lib/training-menu.js'
@@ -34,7 +34,7 @@ export function homeMenuItems({ S, today, nav }) {
     : t('{0} of {1} still to do', left.length, day.length)
   const count = section => {
     const n = routinesOf(S, section).length
-    return n ? t('{0} saved', n) : t('Nothing yet. Tap to create.')
+    return n ? tn('{0} workout saved', '{0} workouts saved', n) : t('Nothing yet. Tap to create.')
   }
   let food = null
   if (isOn(S, 'nutrition')) {

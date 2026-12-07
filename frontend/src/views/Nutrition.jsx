@@ -568,7 +568,7 @@ export function Nutrition() {
         <i>−</i>
         <div><b>{fmtNum(total.kcal)}</b><span>{t('Food')}</span></div>
         <i>=</i>
-        <div className={left < 0 ? 'over' : ''}><b>{fmtNum(Math.abs(left))}</b><span>{left < 0 ? t('Over') : t('Left')}</span></div>
+        <div className={left < 0 ? 'over' : ''}><b>{fmtNum(Math.abs(left))}</b><span>{left < 0 ? t('Over') : t('Remaining')}</span></div>
       </div>
       <Bar value={total.kcal} goal={goals.kcal} color="var(--green)" />
       <div className="nu-macros">

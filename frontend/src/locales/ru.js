@@ -6068,6 +6068,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Он твой. Настройки, Вид и Главная, Значок приложения.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "У openGym появилась младшая сестра. Еда, добавки и вес тела, на твоём собственном сервере, как openGym, без рекламы и без посторонних глаз. Она в закрытой бете, и ты здесь одним из первых.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Remaining": "Remaining",
+  "{0} workout saved": "{0} workout saved",
+  "{0} workouts saved": { one: '{0} тренировка сохранена', few: '{0} тренировки сохранены', many: '{0} тренировок сохранено' },
   "Custom exercises live with the rest, in your profile. Tap it.": "Custom exercises live with the rest, in your profile. Tap it.",
   "Nothing yet. Tap to create.": "Nothing yet. Tap to create.",
   "Browse and create exercises.": "Browse and create exercises.",
