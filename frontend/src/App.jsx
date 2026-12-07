@@ -159,6 +159,17 @@ function Shell() {
   const { S, user, ready } = useStore()
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
+  // A water or supplement reminder (lib/nutrition-reminders.js) tapped: straight to the diary.
+  useEffect(() => {
+    if (!MOBILE) return
+    let handle = null, gone = false
+    import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
+      Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', e => {
+        if (e?.actionId !== 'dismiss' && e?.notification?.extra?.route === '/nutrition') navigate('/nutrition')
+      })).then(h => { if (gone) h?.remove?.(); else handle = h })
+    ).catch(() => {})
+    return () => { gone = true; try { handle?.remove?.() } catch { /* gone already */ } }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
   // The band names the set lines read (lib/bands.js), in step before this render's set lines.
   setKnownBands(S.bands)

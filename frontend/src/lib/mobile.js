@@ -16,6 +16,8 @@ import { NUDGE_COPY, lineIndex, nudgeFor, nudgeMinute, toneOf } from './nudge.js
 import { excusedOn } from './day-notes.js'
 import { stateJson } from './state-json.js'
 import { buildCheckinNotifications, checkinNames, reminderOf, CHECKIN_WINDOW_DAYS, CHECKIN_ID_BASE } from './checkin-reminder.js'
+import { buildNutritionNotifications, remindersOf as nutritionRemindersOf, ALL_NUTRITION_IDS } from './nutrition-reminders.js'
+import { isOn } from './modules.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
@@ -251,13 +253,17 @@ export async function syncReminder(S, interactive = false) {
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
+      ...ALL_NUTRITION_IDS,
     ] }).catch(() => {})
     const r = S.reminder
     // The check-in reminder (lib/checkin-reminder.js) is its own switch: on without the workout one.
     const checkin = reminderOf(S).on
     // The background check (lib/nudge-check.js) follows what is scheduled: nothing, nothing to check.
     const check = notifications => import('./nudge-check.js').then(m => m.armNudgeCheck(S, notifications)).catch(() => {})
-    if (!r?.on && !checkin) { await check([]); return true }
+    // Water and supplements (lib/nutrition-reminders.js): their own switches, inside the Nutrition module.
+    const nr = isOn(S, 'nutrition') ? nutritionRemindersOf(S) : null
+    const nutrition = !!nr && (nr.water.on || nr.supps.on)
+    if (!r?.on && !checkin && !nutrition) { await check([]); return true }
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') { await check([]); return false }
@@ -265,10 +271,11 @@ export async function syncReminder(S, interactive = false) {
     const [workoutCh, checkinCh] = await reminderChannels(S)
     const notifications = onChannel(r?.on ? [...buildReminderNotifications(S), ...buildNudgeNotifications(S)] : [], workoutCh)
     const checkins = onChannel(checkin ? buildCheckinNotifications(S, { t, names: keys => checkinNames(S, keys, t) }) : [], checkinCh)
+    const food = onChannel(nutrition ? buildNutritionNotifications(S, new Date(), { t }) : [], checkinCh)
     // Exact when Android allows it; the "Alarms & reminders" screen only from the Settings switch (lib/exact-alarm.js).
-    if (notifications.length || checkins.length) {
+    if (notifications.length || checkins.length || food.length) {
       const { withoutAlarmPrompt } = await import('./exact-alarm.js')
-      await LocalNotifications.schedule({ notifications: await withoutAlarmPrompt(LocalNotifications, [...notifications, ...checkins], { prompt: interactive }) })
+      await LocalNotifications.schedule({ notifications: await withoutAlarmPrompt(LocalNotifications, [...notifications, ...checkins, ...food], { prompt: interactive }) })
     }
     await check(notifications)
     return true

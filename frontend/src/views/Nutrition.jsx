@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, getLang, useLang } from '../lib/i18n.js'
-import { fmtDate, fmtNum, todayISO, uid } from '../lib/format.js'
+import { fmtDate, fmtNum, todayISO, uid, DAYS } from '../lib/format.js'
 import {
   MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, WATER_STEPS,
   mealsOn, entryTotals, sumTotals, goalsOf, foodsOf, recentFoods, matchesQuery, withStamped,
@@ -11,13 +11,15 @@ import {
   waterOn, withWater, shiftDay, macroKcal, macrosFromSplit, progressOf, averageTotals, readSupp,
 } from '../lib/nutrition.js'
 import { baseFoods } from '../lib/food-db.js'
+import { remindersOf, agendaOn, hhmm, WATER_EVERY_CHOICES } from '../lib/nutrition-reminders.js'
+import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { lookupBarcode, searchFoods } from '../lib/open-food-facts.js'
 import { networkBuilt } from '../lib/build-caps.js'
 import { scanCode, webScanner, MODULE_MISSING } from '../lib/scan.js'
 import Icon from '../components/Icon.jsx'
 import CameraScan from '../components/CameraScan.jsx'
 import CardHead from '../components/CardHead.jsx'
-import { Button, NumberField, Row, Segmented, SearchField, SelectRow, TextField } from '../components/ui.jsx'
+import { Button, NumberField, Row, Segmented, SearchField, SelectRow, Switch, TextField } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
 import './Nutrition.css'
 
@@ -367,11 +369,15 @@ function SuppEditor({ id, supp, close }) {
   const [name, setName] = useState(supp?.name || '')
   const [dose, setDose] = useState(supp?.dose || '')
   const [when, setWhen] = useState(supp?.when || 'morning')
+  const [time, setTime] = useState(supp?.time || '')
+  const [days, setDays] = useState(() => new Set(supp?.days?.length ? supp.days : [0, 1, 2, 3, 4, 5, 6]))
+  const flipDay = d => setDays(old => { const n = new Set(old); if (n.has(d)) { if (n.size > 1) n.delete(d) } else n.add(d); return n })
   const save = () => {
     if (!name.trim()) { toast(t('Give it a name')); return }
-    const clean = readSupp({ name, dose, when, order: supp?.order ?? Date.now() })
+    const clean = readSupp({ name, dose, when, time: time || undefined, days: days.size < 7 ? [...days] : undefined, order: supp?.order ?? Date.now() })
     update(s => { s.supplements = withStamped(s.supplements, id || uid(), clean) })
     close()
+    if (time && !remindersOf(useStore.getState().S).supps.on) toast(t('Turn on supplement reminders to get an alert at {0}.', time))
   }
   const remove = () => confirmSheet({
     title: t('Delete this supplement?'), message: t('The days you ticked it off are kept.'), confirmText: t('Delete'), danger: true,
@@ -384,8 +390,16 @@ function SuppEditor({ id, supp, close }) {
     <TextField value={dose} onChange={e => setDose(e.target.value)} placeholder={t('Dose, like “5 g” or “2 capsules” (optional)')} aria-label={t('Dose')} maxLength={40} />
     <div className="sect-b" style={{ margin: '12px 0 14px' }}>
       <SelectRow title={t('When')} value={when} onChange={setWhen} sheetTitle={t('When')} options={SUPP_TIMES.map(w => ({ value: w, label: t(SUPP_TIME_LABEL[w]) }))} />
+      <Row icon="bell" iconTint="var(--orange)" title={t('Reminder at')} subtitle={time ? null : t('No reminder')}>
+        <input type="time" className="timef" value={time} aria-label={t('Reminder at')} onChange={e => setTime(e.target.value)} />
+      </Row>
+    </div>
+    <h4 className="sec">{t('On these days')}</h4>
+    <div className="chips fit" style={{ marginBottom: 14 }}>
+      {[1, 2, 3, 4, 5, 6, 0].map(d => <button key={d} type="button" aria-pressed={days.has(d)} className={'chip nocap' + (days.has(d) ? ' on' : '')} onClick={() => flipDay(d)}>{t(DAYS[d])}</button>)}
     </div>
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
+    {time && <><div style={{ height: 8 }} /><Button variant="ghost" onClick={() => setTime('')}>{t('No reminder')}</Button></>}
     {id && <><div style={{ height: 8 }} /><Button variant="ghost" className="danger" icon="trash" onClick={remove}>{t('Delete')}</Button></>}
   </>
 }
@@ -402,7 +416,7 @@ function Supplements({ close }) {
   return <>
     <h3>{t('My supplements')}</h3>
     {list.length ? <div className="sect-b">{list.map(s => <Row key={s.id} icon="pill" iconTint="var(--purple)" title={s.name}
-      subtitle={[s.dose, t(SUPP_TIME_LABEL[s.when])].filter(Boolean).join(' · ')} accessory="chevron" onClick={() => suppEditorSheet(s.id, s)} />)}</div>
+      subtitle={[s.dose, s.time || t(SUPP_TIME_LABEL[s.when]), s.days ? s.days.map(d => t(DAYS[d])).join(' ') : null].filter(Boolean).join(' · ')} accessory="chevron" onClick={() => suppEditorSheet(s.id, s)} />)}</div>
       : <div className="empty small">{t('Add what you take, then tick it off each day.')}</div>}
     <div style={{ height: 10 }} />
     <Button icon="plus" onClick={() => suppEditorSheet()}>{t('New supplement')}</Button>
@@ -416,6 +430,76 @@ function Supplements({ close }) {
 }
 
 const supplementsSheet = () => openSheet(close => <Supplements close={close} />)
+
+function Reminders({ close }) {
+  const S = useStore(s => s.S)
+  const r = remindersOf(S)
+  const save = patch => {
+    update(s => {
+      const cur = remindersOf(s)
+      s.nutritionReminders = { water: { ...cur.water, ...(patch.water || {}) }, supps: { ...cur.supps, ...(patch.supps || {}) } }
+    })
+    // On the phone the alerts are queued at once, asking for permission the first time.
+    const turnedOn = patch.water?.on === true || patch.supps?.on === true
+    if (MOBILE) syncReminder({ ...useStore.getState().S }, turnedOn).then(ok => { if (turnedOn && ok === false) toast(t('Allow notifications for openGym in your phone’s settings.')) }).catch(() => {})
+  }
+  const everyLabel = m => (m % 60 ? t('Every {0} min', m) : m === 60 ? t('Every hour') : t('Every {0} hours', m / 60))
+  const timed = supplementsOf(S).filter(s => s.time)
+  return <>
+    <h3>{t('Reminders')}</h3>
+    <div className="sect-b" style={{ marginBottom: 14 }}>
+      <Row icon="drop" iconTint="var(--blue)" title={t('Water reminders')} subtitle={t('Stop for the day once you reach your goal.')}>
+        <Switch checked={r.water.on} onChange={on => save({ water: { on } })} aria-label={t('Water reminders')} />
+      </Row>
+      {r.water.on && <>
+        <Row icon="sunrise" iconTint="var(--orange)" title={t('From')}>
+          <input type="time" className="timef" value={r.water.from} aria-label={t('From')} onChange={e => e.target.value && save({ water: { from: e.target.value } })} />
+        </Row>
+        <Row icon="moon" iconTint="var(--indigo)" title={t('Until')}>
+          <input type="time" className="timef" value={r.water.to} aria-label={t('Until')} onChange={e => e.target.value && save({ water: { to: e.target.value } })} />
+        </Row>
+        <SelectRow title={t('How often')} sheetTitle={t('How often')} value={r.water.every} onChange={v => save({ water: { every: Number(v) } })}
+          options={WATER_EVERY_CHOICES.map(m => ({ value: m, label: everyLabel(m) }))} />
+      </>}
+    </div>
+    <div className="sect-b" style={{ marginBottom: 8 }}>
+      <Row icon="pill" iconTint="var(--purple)" title={t('Supplement reminders')} subtitle={t('At the time set on each supplement, on its days, until you tick it off.')}>
+        <Switch checked={r.supps.on} onChange={on => save({ supps: { on } })} aria-label={t('Supplement reminders')} />
+      </Row>
+    </div>
+    {r.supps.on && !timed.length && <div className="muted small" style={{ margin: '0 4px 10px' }}>{t('None of your supplements has a time yet. Open one and set “Reminder at”.')}</div>}
+    <div className="muted small" style={{ margin: '4px 4px 14px', lineHeight: 1.45 }}>
+      {MOBILE ? t('Comes from this phone, even offline.') : t('Alerts ring only in the phone app. Here you still see the day’s agenda.')}
+    </div>
+    <Button variant="ghost" onClick={close}>{t('Done')}</Button>
+  </>
+}
+
+const remindersSheet = () => openSheet(close => <Reminders close={close} />)
+
+function AgendaCard({ S, d }) {
+  const items = agendaOn(S, d)
+  const r = remindersOf(S)
+  const toggleSupp = id => update(s => { s.suppLog = withSuppTaken(s.suppLog, d, id, !suppTaken(s, d, id)) })
+  const now = new Date()
+  const nowMin = d === todayISO() ? now.getHours() * 60 + now.getMinutes() : -1
+  return <div className="card">
+    <CardHead icon="clock" tint="var(--indigo)" title={t('Agenda')}
+      sub={r.water.on || r.supps.on ? t('Reminders on') : t('Reminders off')}
+      action={<Button size="sm" variant="ghost" icon="bell" onClick={remindersSheet}>{t('Reminders')}</Button>} />
+    {items.length ? <div className="nu-agenda">{items.map((it, i) => {
+      const late = !it.done && it.at != null && nowMin >= 0 && it.at < nowMin
+      return <button key={i} type="button" className={'nu-ag' + (it.done ? ' done' : '') + (late ? ' late' : '')}
+        onClick={() => (it.kind === 'supp' ? toggleSupp(it.id) : update(s => { s.water = withWater(s.water, d, waterOn(s, d) + WATER_STEPS[0]) }))}
+        aria-label={it.kind === 'supp' ? it.name : t('Water') + ' +' + WATER_STEPS[0] + ' ml'}>
+        <span className="nu-ag-t">{it.at == null ? '–' : hhmm(it.at)}</span>
+        <Icon name={it.kind === 'water' ? 'drop' : 'pill'} />
+        <span className="grow">{it.kind === 'water' ? t('A glass of water') : it.name + (it.dose ? ' · ' + it.dose : '')}</span>
+        <Icon name={it.done ? 'checkCircle' : it.kind === 'water' ? 'plus' : 'dot'} />
+      </button>
+    })}</div> : <div className="muted small">{t('Set a time on your supplements, or turn on water reminders, and your day’s plan shows here.')}</div>}
+  </div>
+}
 
 // ---------- the page ----------
 
@@ -498,6 +582,8 @@ export function Nutrition() {
     </div>
 
     {MEALS.map(m => <MealCard key={m} S={S} d={d} meal={m} entries={meals[m]} />)}
+
+    <AgendaCard S={S} d={d} />
 
     <div className="card">
       <CardHead icon="drop" tint="var(--blue)" title={t('Water')} sub={fmtNum(water) + ' / ' + fmtNum(goals.water) + ' ml'}

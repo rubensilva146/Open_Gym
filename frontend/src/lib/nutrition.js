@@ -250,6 +250,10 @@ export function readSupp(e) {
     ...(cleanText(e.dose, 40) ? { dose: cleanText(e.dose, 40) } : {}),
     when: SUPP_TIMES.includes(e.when) ? e.when : 'any',
     order: Number.isFinite(Number(e.order)) ? Number(e.order) : 0,
+    // Its reminder (lib/nutrition-reminders.js): a clock time, and the weekdays (none: every day).
+    ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.time || '')) ? { time: e.time } : {}),
+    ...(Array.isArray(e.days) && e.days.some(d => Number.isInteger(d) && d >= 0 && d <= 6)
+      ? { days: [...new Set(e.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() } : {}),
   }
 }
 

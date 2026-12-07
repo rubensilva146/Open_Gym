@@ -36,3 +36,14 @@
 .nu-supp.on .nu-check{color:var(--green)}
 .nu-supp.on .tt{color:var(--label-2)}
 .nu-supp:active{background:var(--press-fill)}
+
+.nu-agenda{display:flex;flex-direction:column;margin-top:8px}
+.nu-ag{display:flex;align-items:center;gap:10px;padding:9px 4px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:8px}
+.nu-ag+.nu-ag{border-top:1px solid var(--sep)}
+.nu-ag .grow{flex:1;min-width:0}
+.nu-ag-t{font-variant-numeric:tabular-nums;font-weight:600;min-width:3.2em}
+.nu-ag>svg:last-child{color:var(--label-3)}
+.nu-ag.done{color:var(--label-2)}
+.nu-ag.done>svg:last-child{color:var(--green)}
+.nu-ag.late .nu-ag-t{color:var(--orange)}
+.nu-ag:active{background:var(--press-fill)}
