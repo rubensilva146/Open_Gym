@@ -16,6 +16,7 @@ import { deriveSessionName } from '../lib/session-merge.js'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
+import NutritionHomeCard from '../components/NutritionHomeCard.jsx'
 import QueueRow from '../components/QueueRow.jsx'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
 import { queueOf, queueView, weekTally, pinState } from '../lib/queue.js'
@@ -286,6 +287,8 @@ export default function Home() {
             action={<Icon name="chevronRight" className="chev" />} />
         </div>
       ) },
+      // Today's food, water and supplements (views/Nutrition.jsx).
+      { id: 'nutrition', node: on('nutrition') && <NutritionHomeCard S={S} /> },
       { id: 'bodyweight', node: on('body') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"

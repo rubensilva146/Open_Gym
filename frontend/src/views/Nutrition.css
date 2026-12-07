@@ -1,0 +1,38 @@
+/* The nutrition diary (views/Nutrition.jsx). */
+.nu-day{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.nu-day b{font-size:var(--fs-headline);font-weight:600}
+.nu-day .iconbtn:disabled{opacity:.3}
+
+.nu-kcal{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.nu-kcal>div{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.nu-kcal b{font-size:var(--fs-title3);font-weight:600;font-variant-numeric:tabular-nums}
+.nu-kcal span{font-size:var(--fs-caption);color:var(--label-2)}
+.nu-kcal i{font-style:normal;color:var(--label-3)}
+.nu-kcal .over b{color:var(--orange)}
+
+.nu-bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:4px 0 2px}
+.nu-bar i{display:block;height:100%;border-radius:4px;transition:width .3s ease}
+.nu-macros{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media (min-width:420px){.nu-macros{grid-template-columns:1fr 1fr 1fr}}
+
+.nu-meal .sect-b{margin-top:8px}
+.nu-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+
+.nu-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0;padding:10px 0;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep)}
+.nu-totals>div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.nu-totals b{font-weight:600;font-variant-numeric:tabular-nums}
+.nu-totals span{font-size:var(--fs-caption);color:var(--label-2)}
+
+.nu-form{display:grid;grid-template-columns:1fr 1fr;gap:11px 10px;margin-top:12px}
+.nu-field{min-width:0;display:flex;flex-direction:column;gap:4px}
+.nu-field>span:first-child{font-size:var(--fs-footnote);color:var(--label-2)}
+
+.nu-supp{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:none;border:0;color:inherit;text-align:start;font:inherit;cursor:pointer}
+.nu-supp+.nu-supp{border-top:1px solid var(--sep)}
+.nu-supp .grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.nu-supp .tt{font-size:var(--fs-callout)}
+.nu-supp .ss{font-size:var(--fs-footnote);color:var(--label-2)}
+.nu-check{font-size:1.35rem;color:var(--label-3);display:flex}
+.nu-supp.on .nu-check{color:var(--green)}
+.nu-supp.on .tt{color:var(--label-2)}
+.nu-supp:active{background:var(--press-fill)}

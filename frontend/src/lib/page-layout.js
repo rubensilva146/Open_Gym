@@ -22,6 +22,7 @@ export const PAGES = {
     { id: 'deload', label: 'Deload week' },
     { id: 'challenges', label: 'Challenges' },
     { id: 'checkin', label: 'Check in', needs: 'checkin' },
+    { id: 'nutrition', label: 'Nutrition', needs: 'nutrition' },
     // Settings → Look & Home has had a switch for this card since v1.3: it stays the one truth.
     { id: 'bodyweight', label: 'Body weight', legacy: 'showWeightCard', needs: 'body' },
     { id: 'streak', label: 'Streak' },
