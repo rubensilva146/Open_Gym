@@ -17,7 +17,7 @@
   // Boot watchdog. A chunk this browser cannot parse (1.4.2's regex lookbehind on iOS 15.5 to
   // 16.3) kills the module graph before any of the app runs, and the logo lifted forever. Here,
   // outside the bundle and in plain old syntax, so it still runs then: a script that fails to
-  // load or parse, or no app after 10 s, puts the reason and a Reload button where the logo was.
+  // load or parse, or no app after 30 s (longer while the page is still downloading), puts the reason and a Reload button where the logo was.
   // English only, as the packs are in the bundle that did not load. lib/boot.js removes #boot
   // (message included) once the app draws, so a slow start that gets there still gets there.
   (function () {
@@ -57,9 +57,14 @@
       var r = e && e.reason;
       if (r) last = String((r && r.message) || r);
     });
-    setTimeout(function () {
+    // A page still downloading its scripts (a slow connection) is not stuck: it gets up to two
+    // minutes more before the message, checked every 10 s.
+    var extra = 0;
+    function check() {
+      if (!last && document.readyState !== 'complete' && extra < 120000) { extra += 10000; return setTimeout(check, 10000); }
       fail(last ? 'Weighty could not start on this browser.' : 'Weighty is taking too long to start.', last);
-    }, 30000);
+    }
+    setTimeout(check, 30000);
   })();
 </script>
 <title>Weighty</title>

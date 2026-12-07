@@ -77,6 +77,25 @@ describe('boot watchdog', () => {
     expect(boot().textContent).toContain('Weighty is taking too long to start.')
   })
 
+  it('gives a page still downloading its scripts up to two minutes more', () => {
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    vi.advanceTimersByTime(30000 + 110000)
+    expect(boot().querySelector('svg')).not.toBeNull()
+    vi.advanceTimersByTime(10000)
+    expect(boot().textContent).toContain('Weighty is taking too long to start.')
+    state.mockRestore()
+  })
+
+  it('says so as soon as the page has loaded, after the 30 s', () => {
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    vi.advanceTimersByTime(40000)
+    expect(boot().querySelector('svg')).not.toBeNull()
+    state.mockReturnValue('complete')
+    vi.advanceTimersByTime(10000)
+    expect(boot().textContent).toContain('Weighty is taking too long to start.')
+    state.mockRestore()
+  })
+
   it('waits for the boot screen when the failure comes before the page is there', () => {
     document.getElementById('boot').remove()
     vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
