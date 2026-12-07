@@ -22,7 +22,7 @@ import { activitiesOn } from './activities.js'
 
 export const SECTIONS = ['today', 'strength', 'cardio', 'stretch', 'nutrition']
 export const SECTION_LABEL = {
-  today: 'Today’s training', strength: 'Strength training', cardio: 'Cardio', stretch: 'Stretching', nutrition: 'Nutrition',
+  today: 'Today', strength: 'Strength training', cardio: 'Cardio', stretch: 'Stretching', nutrition: 'Nutrition',
 }
 export const SECTION_ICON = { today: 'calendar', strength: 'dumbbell', cardio: 'figureRun', stretch: 'stretch', nutrition: 'apple' }
 export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', cardio: 'var(--red)', stretch: 'var(--teal)', nutrition: 'var(--green)' }
