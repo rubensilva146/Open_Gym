@@ -90,6 +90,7 @@ import { DeleteAccountRow } from '../components/DeleteAccount.jsx'
 import { warmupAutoOf } from '../lib/warmup-ramp.js'
 import { MACHINE_EQ, machinesSummary } from '../lib/machine-kinds.js'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField, SearchField } from '../components/ui.jsx'
+import { minimalOn } from '../lib/minimal.js'
 import LiveWidgetSettings, { LiveWidgetCustomise } from '../components/LiveWidgetSettings.jsx'
 import { liveOff } from '../lib/live-activity.js'
 import ForgottenRows from '../components/ForgottenRows.jsx'
@@ -484,7 +485,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     user, mobile: MOBILE, offline, android, ios: MOBILE && ios, appIcons: MOBILE && !!platformNow(), demo: DEMO, wakeOK, hasMedia, pwOn, webauthn: webauthnOK(),
     sound: !!S.sound, playOnSilent: playOnSilentSupported(), canVibrate, vibrate: S.vibrate !== false,
     recordHints: recordHintsOn(S), effortScale: effortOf(S) !== 'none',
-    profiles: (S.equipProfiles || []).length > 0, nameLang: EXERCISE_NAME_LANGS.includes(baseLang(lang)),
+    profiles: (S.equipProfiles || []).length > 0, minimal: minimalOn(S), nameLang: EXERCISE_NAME_LANGS.includes(baseLang(lang)),
     pushOK: !MOBILE && pushSupported(), reminderOn: !!S.reminder?.on, nudge: !!S.reminder?.nudge,
     nfc: nfcOK, gymReminder,
     autoBackup: !!S.autoBackup, synced: !!sync, installTip: !MOBILE && !standalone(), androidWeb: IS_ANDROID, desktopWeb: !IS_ANDROID && !APPLE_UA,
@@ -1109,12 +1110,16 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             onChange={v => update(s => { s.theme = v })}
           />
         </Row>
-        <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
+        {/* Minimal look (lib/minimal.js): neutral colours, grey icons, no seasonal decoration. */}
+        <Row icon="minimize" iconTint="var(--grey)" title={t('Minimal look')} subtitle={t('Neutral colours, plain icons, no seasonal decoration.')}>
+          <Switch checked={minimalOn(S)} onChange={on => update(s => { if (on) delete s.minimal; else s.minimal = false })} aria-label={t('Minimal look')} />
+        </Row>
+        {!minimalOn(S) && <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
           <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
           <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
           <span className="lrow-v">{accentLabel(S)}</span>
           <AccentSwatches S={S} update={update} />
-        </div>
+        </div>}
         {/* The little pictures in the app (the streak flame, medals, freezes, the advent calendar):
             openGym's own icons by default, which follow the accent and the theme, or the phone's
             emoji for those who like them (components/Glyph.jsx). Synced like the theme. */}

@@ -6030,6 +6030,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Je tvoje. Nastavení, Vzhled a obrazovka Domů, Ikona aplikace.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym má mladší sestru. Jídlo, doplňky a tělesná váha, na tvém vlastním serveru jako openGym, bez reklam a bez šmírování. Je v soukromé betě a ty jsi tu brzy.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Minimal look": "Minimal look",
+  "Neutral colours, plain icons, no seasonal decoration.": "Neutral colours, plain icons, no seasonal decoration.",
+  "Neutral": "Neutral",
   "Reminder on": "Reminder on",
   "Mark done": "Mark done",
   "The day’s plan, by time": "The day’s plan, by time",

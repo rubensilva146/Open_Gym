@@ -2,6 +2,8 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// This copy of openGym starts in the minimal look (lib/minimal.js); these tests are about the full one.
+vi.mock('../lib/minimal.js', () => ({ minimalOn: () => false, MINIMAL_ACCENT: 'mono' }))
 import Settings from './Settings.jsx'
 import { searchSettings } from './settings-pages.js'
 import { setRestAccent } from '../lib/rest-alert.js'

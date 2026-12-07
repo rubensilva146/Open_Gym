@@ -6064,6 +6064,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "यह आपका है। सेटिंग्स, दिखावट और होम, ऐप आइकन।",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym की एक छोटी बहन है। खाना, सप्लीमेंट और शरीर का वज़न, openGym की तरह आपके अपने सर्वर पर, बिना विज्ञापन और बिना किसी के झाँके। यह प्राइवेट बीटा में है, और आप जल्दी आए हैं।",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Minimal look": "Minimal look",
+  "Neutral colours, plain icons, no seasonal decoration.": "Neutral colours, plain icons, no seasonal decoration.",
+  "Neutral": "Neutral",
   "Reminder on": "Reminder on",
   "Mark done": "Mark done",
   "The day’s plan, by time": "The day’s plan, by time",

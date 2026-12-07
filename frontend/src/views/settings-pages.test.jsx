@@ -88,7 +88,7 @@ const settle = async () => {
 
 // This test's guest in a browser, as the page itself sees it.
 const guestWeb = {
-  user: null, mobile: false, android: false, demo: false, wakeOK: true, hasMedia: false, pwOn: false, webauthn: false,
+  user: null, minimal: true, mobile: false, android: false, demo: false, wakeOK: true, hasMedia: false, pwOn: false, webauthn: false,
   sound: true, playOnSilent: false, canVibrate: true, vibrate: true, profiles: true, nameLang: false,
   pushOK: false, reminderOn: false, nudge: false, autoBackup: false, synced: false, installTip: true, androidWeb: false,
   // the test browser (happy-dom) is neither Android nor Apple, so the page shows the desktop install tip

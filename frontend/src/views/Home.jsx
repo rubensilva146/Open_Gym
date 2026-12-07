@@ -18,6 +18,7 @@ import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import NutritionHomeCard from '../components/NutritionHomeCard.jsx'
 import HomeMenu from '../components/HomeMenu.jsx'
+import { minimalOn } from '../lib/minimal.js'
 import QueueRow from '../components/QueueRow.jsx'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
 import { queueOf, queueView, weekTally, pinState } from '../lib/queue.js'
@@ -256,7 +257,7 @@ export default function Home() {
     <SeasonDeco spot="home-advent" />
 
     {/* December and January: the year in openGym is ready (lib/wrapped.js homeCardYear). */}
-    {on('motivation') && <WrappedHomeCard S={S} />}
+    {on('motivation') && !minimalOn(S) && <WrappedHomeCard S={S} />}
 
     {!S.routines.length && !S.active && (
       <div className="card">

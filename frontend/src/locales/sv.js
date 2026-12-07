@@ -6111,6 +6111,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Den är din. Inställningar, Utseende och Hem, Appikon.",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym har fått en lillasyster. Mat, kosttillskott och kroppsvikt, på din egen server precis som openGym, utan reklam och utan att någon läser med. Den är i privat beta, och du är tidigt ute.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Minimal look": "Minimal look",
+  "Neutral colours, plain icons, no seasonal decoration.": "Neutral colours, plain icons, no seasonal decoration.",
+  "Neutral": "Neutral",
   "Reminder on": "Reminder on",
   "Mark done": "Mark done",
   "The day’s plan, by time": "The day’s plan, by time",

@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// This copy of openGym starts in the minimal look (lib/minimal.js); these tests are about the full one.
+vi.mock('../lib/minimal.js', () => ({ minimalOn: () => false, MINIMAL_ACCENT: 'mono' }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

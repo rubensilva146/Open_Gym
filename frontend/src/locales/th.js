@@ -6075,6 +6075,9 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "เป็นของคุณแล้ว ตั้งค่า, หน้าตาและหน้าหลัก, ไอคอนแอป",
   "openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.": "openGym มีน้องสาวแล้ว อาหาร อาหารเสริม และน้ำหนักตัว บนเซิร์ฟเวอร์ของคุณเองเหมือน openGym ไม่มีโฆษณา ไม่มีใครแอบดู ตอนนี้อยู่ในเบต้าแบบปิด และคุณมาก่อนใคร",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Minimal look": "Minimal look",
+  "Neutral colours, plain icons, no seasonal decoration.": "Neutral colours, plain icons, no seasonal decoration.",
+  "Neutral": "Neutral",
   "Reminder on": "Reminder on",
   "Mark done": "Mark done",
   "The day’s plan, by time": "The day’s plan, by time",

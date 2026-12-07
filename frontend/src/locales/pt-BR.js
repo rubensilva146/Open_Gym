@@ -4472,6 +4472,9 @@ export const PT_BR_OVERRIDES = {
   "{0} lines still need a look.": "{0} linhas ainda precisam de uma olhada.",
   "Save workout": "Salvar treino",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Minimal look": "Visual minimalista",
+  "Neutral colours, plain icons, no seasonal decoration.": "Cores neutras, ícones simples, sem decorações de datas comemorativas.",
+  "Neutral": "Neutro",
   "Reminder on": "Lembrete ativado",
   "Mark done": "Marcar como feito",
   "The day’s plan, by time": "O plano do dia, por horário",

@@ -158,6 +158,11 @@
 :root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
 :root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
 :root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
+/* Neutral (lib/minimal.js): near-white on dark, near-black on light. */
+:root[data-accent="mono"]  { --acc:#e5e5e7; --acc-2:#c7c7cc; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
+:root[data-theme="light"][data-accent="mono"] { --acc:#1c1c1e; --acc-2:#3a3a3c; --on-acc:#fff; --knob-ring:rgba(0,0,0,.12) }
+/* Minimal look (lib/minimal.js): every coloured icon tile goes plain grey. */
+:root[data-minimal] .lrow-i, :root[data-minimal] .hmenu-ic, :root[data-minimal] .tm-ic { background:var(--surface-3) !important; color:var(--label) !important }
 /* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
    colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
    in both themes (redesign 1.4.5, P12). */

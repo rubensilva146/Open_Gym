@@ -24,6 +24,7 @@
    to force it early, no app icon, no advent calendar, no search hit (views/seasonal-gate.test.jsx
    walks every way in). */
 import { isOn } from './modules.js'
+import { minimalOn } from './minimal.js'
 import { seasonNow } from './season-clock.js'
 
 export const THEMES = [
@@ -88,6 +89,8 @@ export function themeOn(S, id, now = seasonNow()) {
 export function activeSeason(S, now = seasonNow()) {
   // Settings → Modules: Seasonal themes off is no theme at all, whatever each one is set to.
   if (!isOn(S, 'seasonal')) return null
+  // The minimal look (lib/minimal.js) has no decoration at all.
+  if (minimalOn(S)) return null
   return THEMES.find(th => themeOn(S, th.id, now))?.id || null
 }
 
