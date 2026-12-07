@@ -19,6 +19,7 @@ import { workoutDetailSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import { Button, NumberField, Row, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
+import WodTimer from './WodTimer.jsx'
 import './TrainingMenu.css'
 
 // The main menu's folders (components/HomeMenu.jsx, lib/training-menu.js): Today's training, and
@@ -28,7 +29,7 @@ const update = fn => useStore.getState().update(fn)
 const toast = message => useUI.getState().toast(message)
 const openSheet = render => useUI.getState().openSheet(render)
 
-const PAGES = ['today', 'strength', 'cardio', 'stretch']
+const PAGES = ['today', 'strength', 'cardio', 'stretch', 'timer']
 const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
 
@@ -264,6 +265,11 @@ function Section({ S, section, nav }) {
       {KINDS[section].map(k => <button key={k} type="button" role="radio" aria-checked={kind === k}
         className={'chip nocap ichip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}><Icon name={KIND_ICON[k]} />{t(KIND_LABEL[k])}</button>)}
     </div>
+    {/* The HIIT / WOD timer (views/WodTimer.jsx): for the classes and WODs that need only a clock. */}
+    {section !== 'stretch' && <div className="card tap-host hmenu-card">
+      <CardHead icon="timer" tint="var(--acc)" eyebrow="EMOM · AMRAP · Tabata · For Time" title={t('Timer')}
+        open={{ onClick: () => nav('/train/timer') }} action={<Icon name="chevronRight" className="chev" />} />
+    </div>}
     {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
     <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
   </>
@@ -283,6 +289,7 @@ export default function TrainingMenu() {
   const { section } = useParams()
   if (section === 'nutrition') return <Navigate to="/nutrition" replace />
   if (!PAGES.includes(section)) return <Navigate to="/home" replace />
+  if (section === 'timer') return <WodTimer />
   return <div className="narrow tm-page">
     <div className="hdr">
       <button className="iconbtn" data-back="/home" onClick={() => nav('/home')} aria-label={t('Home')}><Icon name="chevronLeft" /></button>

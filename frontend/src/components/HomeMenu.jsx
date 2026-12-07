@@ -2,7 +2,8 @@ import { t, tn } from '../lib/i18n.js'
 import { todayISO } from '../lib/format.js'
 import { isOn } from '../lib/modules.js'
 import { SECTION_LABEL, SECTION_ICON, SECTION_TINT, dayPlanOf, routinesOf } from '../lib/training-menu.js'
-import { goalsOf, mealsOn, entryTotals, sumTotals, MEALS } from '../lib/nutrition.js'
+import { mealsOn, entryTotals, sumTotals, MEALS } from '../lib/nutrition.js'
+import { goalsOn } from '../lib/nutrition-plus.js'
 import Icon from './Icon.jsx'
 import CardHead from './CardHead.jsx'
 import './HomeMenu.css'
@@ -40,7 +41,7 @@ export function homeMenuItems({ S, today, nav }) {
   if (isOn(S, 'nutrition')) {
     const meals = mealsOn(S, iso)
     const kcal = sumTotals(MEALS.flatMap(m => meals[m]).map(entryTotals)).kcal
-    food = t('{0} of {1} kcal', Math.round(kcal), goalsOf(S).kcal)
+    food = t('{0} of {1} kcal', Math.round(kcal), goalsOn(S, iso).kcal)
   }
   return [
     { id: 'today', node: <div className="card hmenu-today" data-menu="today">

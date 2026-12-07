@@ -11,6 +11,7 @@ import {
   waterOn, withWater, shiftDay, macroKcal, macrosFromSplit, progressOf, averageTotals, readSupp,
 } from '../lib/nutrition.js'
 import { baseFoods } from '../lib/food-db.js'
+import { favsOf, favFromMeal, favEntries, goalsOn, dayAdjustOf, ADJUST_MAX } from '../lib/nutrition-plus.js'
 import { remindersOf, agendaOn, hhmm, WATER_EVERY_CHOICES } from '../lib/nutrition-reminders.js'
 import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { lookupBarcode, searchFoods } from '../lib/open-food-facts.js'
@@ -257,6 +258,7 @@ function AddFood({ d, meal, close }) {
   const lang = getLang()
   const own = useMemo(() => foodsOf(S), [S.foods])
   const recent = useMemo(() => recentFoods(S, 15), [S.foodLog])
+  const favs = useMemo(() => favsOf(S), [S.mealFavs])
   const base = useMemo(() => baseFoods(lang), [lang])
 
   const pick = food => { close(); amountSheet(food, { d, meal }) }
@@ -264,6 +266,12 @@ function AddFood({ d, meal, close }) {
   const ownHits = own.filter(f => matchesQuery(f, query))
   const recentHits = recent.filter(f => matchesQuery(f, query) && !own.some(o => o.name === f.name && (o.brand || '') === (f.brand || '')))
   const baseHits = query ? base.filter(f => matchesQuery(f, query)) : []
+  const favHits = favs.filter(f => matchesQuery({ name: f.name }, query))
+  const logFav = fav => {
+    update(s => { for (const [id, e] of favEntries(fav, { d, meal, newId: uid })) s.foodLog = withStamped(s.foodLog, id, e) })
+    close()
+    toast(t('{0} added', fav.name))
+  }
 
   const goOnline = async () => {
     ctl.current?.abort()
@@ -291,6 +299,9 @@ function AddFood({ d, meal, close }) {
       <Button size="sm" icon="plus" onClick={() => { close(); foodEditorSheet(null, query ? { name: query } : null, f => amountSheet(f, { d, meal })) }}>{t('New food')}</Button>
     </div>
 
+    {favHits.length > 0 && <><h4 className="sec">{t('Favourite meals')}</h4>
+      <div className="sect-b">{favHits.map(f => <Row key={'fav' + f.id} icon="star" title={f.name}
+        subtitle={kcalText(f.totals.kcal) + ' · ' + f.items.map(i => i.name).join(', ')} accessory="chevron" onClick={() => logFav(f)} />)}</div></>}
     {recentHits.length > 0 && <><h4 className="sec">{t('Recent')}</h4>
       <div className="sect-b">{recentHits.map(f => foodRow(f, 'r' + f.key, t('last time {0}', fmtNum(f.lastAmount) + ' ' + f.unit)))}</div></>}
     {ownHits.length > 0 && <><h4 className="sec">{t('My foods')}</h4>
@@ -298,8 +309,8 @@ function AddFood({ d, meal, close }) {
     {baseHits.length > 0 && <><h4 className="sec">{t('Common foods')}</h4>
       <div className="sect-b">{baseHits.slice(0, 40).map(f => foodRow(f, f.id))}</div></>}
 
-    {!query && !recentHits.length && !ownHits.length && <div className="empty small">{t('Type a food to search, or scan the barcode on the packet.')}</div>}
-    {query && !ownHits.length && !recentHits.length && !baseHits.length && <div className="empty small">{t('Nothing here by that name yet.')}</div>}
+    {!query && !recentHits.length && !ownHits.length && !favHits.length && <div className="empty small">{t('Type a food to search, or scan the barcode on the packet.')}</div>}
+    {query && !ownHits.length && !recentHits.length && !baseHits.length && !favHits.length && <div className="empty small">{t('Nothing here by that name yet.')}</div>}
 
     {query.length >= 2 && networkBuilt() && <>
       <h4 className="sec">{t('Open Food Facts')}</h4>
@@ -321,6 +332,11 @@ export function addFoodSheet(d, meal) {
 function MyFoods({ close }) {
   const S = useStore(s => s.S)
   const own = foodsOf(S)
+  const favs = favsOf(S)
+  const dropFav = f => confirmSheet({
+    title: t('Remove {0}?', f.name), message: t('The meals you already logged stay in your diary.'), confirmText: t('Remove'), danger: true,
+    onConfirm: () => update(s => { s.mealFavs = withStamped(s.mealFavs, f.id, null) }),
+  })
   return <>
     <h3>{t('My foods')}</h3>
     <Button icon="plus" onClick={() => foodEditorSheet()}>{t('New food')}</Button>
@@ -329,6 +345,10 @@ function MyFoods({ close }) {
       subtitle={[f.brand, kcalText(f.per.kcal) + ' / 100 ' + f.unit].filter(Boolean).join(' · ')}
       accessory="chevron" onClick={() => foodEditorSheet(f.id, f)} />)}</div>
       : <div className="empty small">{t('Foods you make or save show up here, ready to log again.')}</div>}
+    <h4 className="sec">{t('Favourite meals')}</h4>
+    {favs.length ? <div className="sect-b">{favs.map(f => <Row key={f.id} icon="star" title={f.name}
+      subtitle={f.items.map(i => i.name).join(', ')} value={kcalText(f.totals.kcal)} onClick={() => dropFav(f)} />)}</div>
+      : <div className="empty small">{t('Save a meal as a favourite from its card, then log it again in one tap.')}</div>}
     <div style={{ height: 12 }} />
     <Button variant="ghost" onClick={close}>{t('Done')}</Button>
   </>
@@ -338,11 +358,16 @@ function Goals({ close }) {
   const S = useStore(s => s.S)
   const g = goalsOf(S)
   const [v, setV] = useState(g)
+  const [adj, setAdj] = useState(dayAdjustOf(S))
   const set = k => x => setV(o => ({ ...o, [k]: x }))
+  const setA = k => x => setAdj(o => ({ ...o, [k]: x }))
   const split = () => setV(o => ({ ...o, ...macrosFromSplit(o.kcal, { p: 30, c: 40, f: 30 }) }))
   const fromMacros = macroKcal(v)
   const save = () => {
-    update(s => { s.nutritionGoals = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.max(0, Math.round(Number(x) || 0))])) })
+    update(s => {
+      s.nutritionGoals = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.max(0, Math.round(Number(x) || 0))]))
+      s.nutritionDayAdjust = Object.fromEntries(Object.entries(adj).map(([k, x]) => [k, Math.min(ADJUST_MAX, Math.max(0, Math.round(Number(x) || 0)))]))
+    })
     close()
     toast(t('Goals saved'))
   }
@@ -358,6 +383,14 @@ function Goals({ close }) {
     <div style={{ height: 8 }} />
     <Button size="sm" variant="ghost" icon="calculator" onClick={split}>{t('Macros from calories (30% protein, 40% carbs, 30% fat)')}</Button>
     <div className="muted small" style={{ marginTop: 6 }}>{t('A common start for training: about 1.6 to 2.2 g of protein per kg of body weight.')}</div>
+    <h4 className="sec">{t('Training and rest days')}</h4>
+    <div className="nu-form">
+      {[['train', t('More on training days')], ['rest', t('Less on rest days')]].map(([k, label]) =>
+        <label className="nu-field" key={k}><span>{label}</span>
+          <span className="measure-input"><NumberField decimal={false} value={adj[k]} onChange={setA(k)} aria-label={label} /><i>kcal</i></span>
+        </label>)}
+    </div>
+    <div className="muted small" style={{ marginTop: 6 }}>{t('A day with a workout logged or planned counts as training. The difference goes to carbs. 0 leaves the day as it is.')}</div>
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </>
@@ -503,6 +536,25 @@ function AgendaCard({ S, d }) {
 
 // ---------- the page ----------
 
+function FavName({ S, d, meal, close }) {
+  const [name, setName] = useState(t(MEAL_LABEL[meal]) + ' ' + fmtDate(d, true))
+  const save = () => {
+    const fav = favFromMeal(S, d, meal, name)
+    if (!fav) return
+    update(s => { s.mealFavs = withStamped(s.mealFavs, uid(), fav) })
+    close()
+    toast(t('Saved to favourite meals'))
+  }
+  return <>
+    <h3>{t('Save as favourite')}</h3>
+    <TextField value={name} onChange={e => setName(e.target.value)} aria-label={t('Name')} maxLength={40} autoFocus />
+    <div className="muted small" style={{ marginTop: 6 }}>{t('Log it again in one tap from Add, in any meal.')}</div>
+    <div style={{ height: 14 }} />
+    <Button variant="primary" disabled={!name.trim()} onClick={save}>{t('Save')}</Button>
+  </>
+}
+const favSheet = (S, d, meal) => openSheet(close => <FavName S={S} d={d} meal={meal} close={close} />)
+
 function MealCard({ S, d, meal, entries }) {
   const total = sumTotals(entries.map(entryTotals))
   const yesterday = shiftDay(d, -1)
@@ -525,6 +577,7 @@ function MealCard({ S, d, meal, entries }) {
     {entries.length > 0 && <div className="sect-b">{entries.map(e => <Row key={e.id} title={e.name}
       subtitle={[e.brand, amountText(e)].filter(Boolean).join(' · ')} value={fmtNum(Math.round(entryTotals(e).kcal))} onClick={() => edit(e)} />)}</div>}
     {canCopy && <Button size="sm" variant="ghost" icon="copy" onClick={copy}>{t('Same as yesterday')}</Button>}
+    {entries.length > 0 && <Button size="sm" variant="ghost" icon="star" onClick={() => favSheet(S, d, meal)}>{t('Save as favourite')}</Button>}
   </div>
 }
 
@@ -537,7 +590,7 @@ export function Nutrition() {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '') && params.get('d') <= today ? params.get('d') : today
   const go = n => { const next = shiftDay(d, n); setParams(next === today ? {} : { d: next }, { replace: true }) }
 
-  const goals = goalsOf(S)
+  const goals = goalsOn(S, d)
   const meals = mealsOn(S, d)
   const total = sumTotals(MEALS.flatMap(m => meals[m]).map(entryTotals))
   const left = goals.kcal - total.kcal
@@ -571,6 +624,10 @@ export function Nutrition() {
         <div className={left < 0 ? 'over' : ''}><b>{fmtNum(Math.abs(left))}</b><span>{left < 0 ? t('Over') : t('Remaining')}</span></div>
       </div>
       <Bar value={total.kcal} goal={goals.kcal} color="var(--green)" />
+      {goals.day && goals.delta !== 0 && <div className="muted small nu-dayadj">
+        <Icon name={goals.day === 'train' ? 'dumbbell' : 'moon'} />
+        {goals.day === 'train' ? t('Training day: {0}', '+' + kcalText(goals.delta)) : t('Rest day: {0}', '−' + kcalText(-goals.delta))}
+      </div>}
       <div className="nu-macros">
         {[['p', t('Protein'), 'var(--blue)'], ['c', t('Carbs'), 'var(--yellow)'], ['f', t('Fat'), 'var(--purple)']].map(([k, label, color]) =>
           <div key={k}>

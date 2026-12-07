@@ -1,0 +1,156 @@
+# Weighty: ideias escolhidas
+
+As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma no código.
+**Existe**: já está na app. **Em parte**: há uma base, falta completar ou pôr à vista.
+**Por fazer**: ainda não existe.
+
+## Treino
+| # | Ideia | Estado |
+|---|---|---|
+| 1 | Temporizador HIIT/WOD (EMOM, AMRAP, Tabata, For Time) | Feito: Musculação → Temporizador (lib/wod-timer.js, views/WodTimer.jsx) |
+| 2 | Biblioteca de WODs e Hyrox prontos | Por fazer |
+| 3 | Corrida com GPS | Por fazer (só na app instalada) |
+| 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Por fazer |
+| 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base |
+| 16 | Superséries e circuitos | Existe |
+| 17 | Treino rápido gerado | Por fazer |
+| 18 | Substituir exercício | Existe (lib/exercise-substitutes.js, active-exercise-swap.js) |
+| 19 | Notas de técnica por exercício | Existe |
+| 20 | Vídeo da série | Existe (lib/set-videos.js) |
+| 21 | Filtro casa / material | Existe: equipamento por ginásio (lib/gym-inventory.js) |
+
+## Inteligência do treino
+| # | Ideia | Estado |
+|---|---|---|
+| 45 | Previsão de recorde | Por fazer |
+| 46 | Aviso de músculos esquecidos | Em parte: recuperação muscular (lib/recovery.js) |
+| 47 | Equilíbrio empurrar/puxar | Em parte: equilíbrio estrutural |
+| 48 | Peso pela sensação | Existe: RPE/RIR e progressão |
+| 50 | Aquecimento automático | Existe (lib/warmup-ramp.js) |
+
+## Durante o treino
+| # | Ideia | Estado |
+|---|---|---|
+| 51 | Ecrã ligado e letras grandes | Em parte: ecrã ligado existe (lib/wakelock.js) |
+| 55 | Descanso a vibrar no relógio | Existe: Apple Watch, Wear OS, Garmin |
+
+## Cardio e desporto
+| # | Ideia | Estado |
+|---|---|---|
+| 23 | Zonas de frequência cardíaca | Em parte: no relógio |
+| 24 | Intervalos de corrida | Por fazer |
+| 25 | Registo de natação | Em parte: atividade natação |
+| 26 | Recordes de cardio | Por fazer |
+| 56 | Desportos de equipa | Em parte: atividades |
+| 57 | Escada e step | Por fazer |
+| 58 | Hyrox completo | Por fazer |
+| 59 | Saltar à corda | Por fazer |
+
+## Nutrição
+| # | Ideia | Estado |
+|---|---|---|
+| 6 | Código de barras | Existe (lib/barcode.js, Open Food Facts) |
+| 7 | Refeições favoritas | Feito (lib/nutrition-plus.js) |
+| 8 | Calorias ligadas ao treino | Feito: Nutrição → Objetivos (lib/nutrition-plus.js) |
+| 9 | Jejum intermitente | Em parte: só ligado ao openNutrition |
+| 27 | Plano semanal e lista de compras | Por fazer |
+| 28 | Receitas com macros | Por fazer |
+| 29 | Fotografar o prato | Por fazer |
+| 30 | Lembrete de proteína | Por fazer |
+| 31 | Suplementos com stock | Por fazer |
+| 60 | Ciclo de carboidratos | Por fazer |
+| 61 | Pré e pós-treino | Por fazer |
+| 62 | Restaurantes e fast food | Por fazer |
+| 63 | Modo bulk, cut, manutenção | Por fazer |
+| 64 | Peso médio semanal | Existe: ritmo semanal do peso |
+
+## Corpo, saúde e recuperação
+| # | Ideia | Estado |
+|---|---|---|
+| 10 | Sono e passos | Em parte: Health Connect / Saúde |
+| 11 | Avaliação corporal | Em parte: Ferramentas (IMC, gordura) |
+| 33 | Semana de descarga | Existe (lib/deload-cycle.js) |
+| 35 | Hidratação ajustada ao treino | Por fazer |
+| 68 | Tensão arterial e pulsação | Em parte (lib/vitals.js) |
+
+## Pequenos detalhes
+| # | Ideia | Estado |
+|---|---|---|
+| 76 | Discos na barra | Existe (lib/plates.js) |
+| 77 | % do 1RM | Existe: Ferramentas |
+| 78 | Descanso inteligente | Por fazer |
+| 80 | Notas por treino | Existe |
+
+## Progresso visual
+| # | Ideia | Estado |
+|---|---|---|
+| 82 | Antes e depois | Existe (lib/photo-compare.js) |
+| 83 | Mapa de calor muscular | Existe |
+| 84 | Linha do tempo da força | Em parte |
+| 85 | Tonelagem total | Por fazer |
+| 86 | Peso corporal × força | Por fazer |
+
+## Motivação
+| # | Ideia | Estado |
+|---|---|---|
+| 13 | Recordes e partilha | Existe (share-image) |
+| 14 | Metas com prazo | Em parte: metas de cardio e de peso |
+| 15 | Widget | Existe na app instalada |
+| 37 | Resumo mensal | Existe (recap) |
+| 38 | Calendário anual | Existe: atividade dos últimos 12 meses |
+| 39 | Conquistas discretas | Em parte |
+
+## Hábitos
+| # | Ideia | Estado |
+|---|---|---|
+| 87 | Checklist diária | Por fazer |
+| 88 | Lembrete pela hora habitual | Em parte (lib/nudge.js) |
+| 89 | Descanso ativo | Por fazer |
+| 90 | Objetivo de passos | Por fazer |
+
+## Programas
+| # | Ideia | Estado |
+|---|---|---|
+| 91 | Programas prontos | Existe (lib/programmes.js) |
+| 92 | Periodização por blocos | Em parte |
+| 93 | Dia de teste de força | Por fazer |
+| 94 | RPE/RIR | Existe |
+
+## Social
+| # | Ideia | Estado |
+|---|---|---|
+| 36 | Desafios com amigos | Por fazer (os desafios são pessoais) |
+| 43 | Modo treinador | Existe |
+| 95 | Partilhar treino por QR | Existe (lib/plan-share.js) |
+| 96 | Treinar a dois | Por fazer |
+| 97 | Ranking privado | Por fazer (precisa de servidor) |
+
+## Organização
+| # | Ideia | Estado |
+|---|---|---|
+| 69 | Pastas personalizadas | Em parte: pastas de rotinas no Plano |
+| 70 | Treinos por local | Existe: ginásios com equipamento |
+| 71 | Calendário de provas | Por fazer |
+| 72 | Arquivo de planos | Existe |
+
+## Fora da app e dados
+| # | Ideia | Estado |
+|---|---|---|
+| 41 | Offline | Existe |
+| 42 | Exportar Excel/PDF | Em parte: CSV |
+| 44 | Tema automático | Existe |
+| 73 | Google Calendar | Por fazer |
+| 74 | Atalho no ecrã bloqueado | Por fazer |
+| 75 | Wear OS | Existe no projeto |
+| 98 | Cópia de segurança | Existe |
+| 99 | Impressão digital | Por fazer |
+| 100 | Exportar para outras apps | Em parte: importa Strong e Hevy, exporta CSV |
+
+## Ordem de trabalho
+1. **Fase 1** (feita): 7 Refeições favoritas, 8 Calorias ligadas ao treino, 1 Temporizador HIIT/WOD.
+2. **Fase 2, nutrição**: 30, 61, 63, 60, 35, 31, 28, 27.
+3. **Fase 3, cardio**: 24, 26, 58, 2, 4, 57, 59.
+4. **Fase 4, progresso**: 45, 85, 86, 84, 14, 39.
+5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.
+6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.
+7. **Depois**: 36, 96, 97 (precisam de servidor), 29, 62.

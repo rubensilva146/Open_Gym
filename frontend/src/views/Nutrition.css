@@ -47,3 +47,4 @@
 .nu-ag.done>svg:last-child{color:var(--green)}
 .nu-ag.late .nu-ag-t{color:var(--orange)}
 .nu-ag:active{background:var(--press-fill)}
+.nu-dayadj{display:flex;align-items:center;gap:6px;margin-top:8px}

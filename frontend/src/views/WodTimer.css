@@ -1,0 +1,14 @@
+.wod-page .seg{margin-bottom:8px}
+.wod-help{margin:0 4px 12px}
+.wod-setup{display:flex;flex-direction:column;gap:12px}
+.wod-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wod-field>span{font-size:var(--fs-callout)}
+.wod-clock{text-align:center;padding:28px 12px 22px;border-radius:var(--r-card,20px);background:var(--surface);margin-bottom:14px}
+.wod-phase{font-size:var(--fs-headline);font-weight:600;color:var(--label-2);text-transform:uppercase;letter-spacing:.06em}
+.wod-time{font-size:clamp(64px,22vw,120px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05;margin:6px 0}
+.wod-round{font-size:var(--fs-callout);color:var(--label-2)}
+.wod-work .wod-phase{color:var(--label)}
+.wod-rest .wod-time{color:var(--label-2)}
+.wod-plus{width:100%;min-height:64px;font-size:var(--fs-title3);margin-bottom:12px}
+.wod-ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wod-ctl>:only-child{grid-column:1/-1}
