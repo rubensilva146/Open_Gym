@@ -55,12 +55,12 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 9 | Jejum intermitente | Em parte: só ligado ao openNutrition |
 | 27 | Plano semanal e lista de compras | Por fazer |
 | 28 | Receitas com macros | Por fazer |
-| 29 | Fotografar o prato | Por fazer |
+| 29 | Fotografar o prato | Posta de parte |
 | 30 | Lembrete de proteína | Por fazer |
 | 31 | Suplementos com stock | Por fazer |
 | 60 | Ciclo de carboidratos | Por fazer |
 | 61 | Pré e pós-treino | Por fazer |
-| 62 | Restaurantes e fast food | Por fazer |
+| 62 | Restaurantes e fast food | Posta de parte |
 | 63 | Modo bulk, cut, manutenção | Por fazer |
 | 64 | Peso médio semanal | Existe: ritmo semanal do peso |
 
@@ -119,11 +119,11 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Social
 | # | Ideia | Estado |
 |---|---|---|
-| 36 | Desafios com amigos | Por fazer (os desafios são pessoais) |
+| 36 | Desafios com amigos | Posta de parte |
 | 43 | Modo treinador | Existe |
 | 95 | Partilhar treino por QR | Existe (lib/plan-share.js) |
-| 96 | Treinar a dois | Por fazer |
-| 97 | Ranking privado | Por fazer (precisa de servidor) |
+| 96 | Treinar a dois | Posta de parte |
+| 97 | Ranking privado | Posta de parte |
 
 ## Organização
 | # | Ideia | Estado |
@@ -153,4 +153,4 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 4. **Fase 4, progresso**: 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.
-7. **Depois**: 36, 96, 97 (precisam de servidor), 29, 62.
+Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.
