@@ -56,3 +56,6 @@ frontend/ios/App/WatchCore/.build/
 /dist/
 .wrangler/
 .taste-skill/
+
+# Screenshots taken to show the app (not part of it)
+/screens/
