@@ -11,7 +11,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 2 | Biblioteca de WODs e Hyrox prontos | Feito (fase 3) |
 | 3 | Corrida com GPS | Feito (fase 6) |
 | 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Feito (fase 3) |
-| 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base |
+| 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base · Fase 7 |
 | 16 | Superséries e circuitos | Existe |
 | 17 | Treino rápido gerado | Feito (fase 5) |
 | 18 | Substituir exercício | Existe (lib/exercise-substitutes.js, active-exercise-swap.js) |
@@ -23,8 +23,8 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | # | Ideia | Estado |
 |---|---|---|
 | 45 | Previsão de recorde | Feito (fase 4) |
-| 46 | Aviso de músculos esquecidos | Em parte: recuperação muscular (lib/recovery.js) |
-| 47 | Equilíbrio empurrar/puxar | Em parte: equilíbrio estrutural |
+| 46 | Aviso de músculos esquecidos | Em parte: recuperação muscular (lib/recovery.js) · Fase 7 |
+| 47 | Equilíbrio empurrar/puxar | Em parte: equilíbrio estrutural · Fase 7 |
 | 48 | Peso pela sensação | Existe: RPE/RIR e progressão |
 | 50 | Aquecimento automático | Existe (lib/warmup-ramp.js) |
 
@@ -37,9 +37,9 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Cardio e desporto
 | # | Ideia | Estado |
 |---|---|---|
-| 23 | Zonas de frequência cardíaca | Em parte: no relógio |
+| 23 | Zonas de frequência cardíaca | Em parte: no relógio · Fase 7 |
 | 24 | Intervalos de corrida | Feito (fase 3) |
-| 25 | Registo de natação | Em parte: atividade natação |
+| 25 | Registo de natação | Em parte: atividade natação · Fase 7 |
 | 26 | Recordes de cardio | Feito (fase 3) |
 | 56 | Desportos de equipa | Em parte: atividades |
 | 57 | Escada e step | Feito (fase 3) |
@@ -52,7 +52,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 6 | Código de barras | Existe (lib/barcode.js, Open Food Facts) |
 | 7 | Refeições favoritas | Feito (lib/nutrition-plus.js) |
 | 8 | Calorias ligadas ao treino | Feito: Nutrição → Objetivos (lib/nutrition-plus.js) |
-| 9 | Jejum intermitente | Em parte: só ligado ao openNutrition |
+| 9 | Jejum intermitente | Em parte: só ligado ao openNutrition · Fase 7 |
 | 27 | Plano semanal e lista de compras | Feito (fase 2) |
 | 28 | Receitas com macros | Feito (fase 2) |
 | 29 | Fotografar o prato | Posta de parte |
@@ -67,8 +67,8 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Corpo, saúde e recuperação
 | # | Ideia | Estado |
 |---|---|---|
-| 10 | Sono e passos | Em parte: Health Connect / Saúde |
-| 11 | Avaliação corporal | Em parte: Ferramentas (IMC, gordura) |
+| 10 | Sono e passos | Em parte: Health Connect / Saúde · Fase 7 |
+| 11 | Avaliação corporal | Em parte: Ferramentas (IMC, gordura) · Fase 7 |
 | 33 | Semana de descarga | Existe (lib/deload-cycle.js) |
 | 35 | Hidratação ajustada ao treino | Feito (fase 2) |
 | 68 | Tensão arterial e pulsação | Em parte (lib/vitals.js) |
@@ -112,7 +112,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | # | Ideia | Estado |
 |---|---|---|
 | 91 | Programas prontos | Existe (lib/programmes.js) |
-| 92 | Periodização por blocos | Em parte |
+| 92 | Periodização por blocos | Em parte · Fase 7 |
 | 93 | Dia de teste de força | Feito (fase 5) |
 | 94 | RPE/RIR | Existe |
 
@@ -130,7 +130,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 |---|---|---|
 | 69 | Pastas personalizadas | Em parte: pastas de rotinas no Plano |
 | 70 | Treinos por local | Existe: ginásios com equipamento |
-| 71 | Calendário de provas | Por fazer |
+| 71 | Calendário de provas | Por fazer · Fase 7 |
 | 72 | Arquivo de planos | Existe |
 
 ## Fora da app e dados
@@ -153,4 +153,5 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 4. **Fase 4** (feita): 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos** (feita): 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados** (feita): 3, 73, 74, 99, 42.
+7. **Fase 7** (por fazer, escolhida a 8 de dezembro): 71, 5, 9, 10, 11, 23, 25, 46, 47, 92.
 Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.

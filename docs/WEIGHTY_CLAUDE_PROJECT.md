@@ -166,6 +166,10 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 **Fase 6 (feita), Telemóvel e dados:** 3 Corrida com GPS · 73 Treinos no Google Calendar ·
 74 Atalho no ecrã bloqueado · 99 Bloqueio por impressão digital · 42 Exportar para Excel/PDF.
 
+**Fase 7 (por fazer, escolhida a 8 de dezembro):** 71 Calendário de provas · 5 Alongamentos guiados ·
+9 Jejum intermitente · 10 Sono (os passos já estão feitos) · 11 Avaliação corporal · 23 Zonas de frequência cardíaca ·
+25 Registo de natação · 46 Aviso de músculos esquecidos · 47 Equilíbrio empurrar/puxar · 92 Periodização por blocos.
+
 **Também escolhidas, já existentes no todo ou em parte:** 5 Alongamentos guiados · 6 Código de barras ·
 9 Jejum · 10 Sono e passos · 11 Avaliação corporal · 13 Recordes e partilha · 15 Widget ·
 16 Superséries · 18 Substituir exercício · 19 Notas de técnica · 20 Vídeo da série · 21 Treino em casa ·
