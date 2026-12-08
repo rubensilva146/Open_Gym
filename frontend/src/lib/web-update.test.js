@@ -5,7 +5,7 @@ const rel = (...names) => ({ assets: names.map(name => ({ name, browser_download
 
 describe('web bundle updates', () => {
   it('takes the newest bundle for this native code only', () => {
-    const list = [rel('openGym-android.apk', 'web-30-abc1234.zip'), rel('web-31-def5678.zip'), rel('web-28-abc1234.zip')]
+    const list = [rel('Weighty.apk', 'web-30-abc1234.zip'), rel('web-31-def5678.zip'), rel('web-28-abc1234.zip')]
     expect(pickWebBundle(list, { native: 'abc1234', current: 20 })).toEqual({ build: 30, url: 'https://github.com/x/y/releases/download/t/web-30-abc1234.zip' })
     expect(pickWebBundle(list, { native: 'abc1234', current: 30 })).toBe(null)
     expect(pickWebBundle(list, { native: 'def5678', current: 20 })?.build).toBe(31)
@@ -16,7 +16,7 @@ describe('web bundle updates', () => {
   it('reads only its own asset names', () => {
     expect(WEB_ZIP.test('web-12-0123abc.zip')).toBe(true)
     expect(WEB_ZIP.test('web-12-../x.zip')).toBe(false)
-    expect(WEB_ZIP.test('openGym-android.apk')).toBe(false)
+    expect(WEB_ZIP.test('Weighty.apk')).toBe(false)
   })
   it('runs the newer of the APK page and the downloaded one', () => {
     expect(runningBuild({ apkBuild: 20, active: 0 })).toBe(20)

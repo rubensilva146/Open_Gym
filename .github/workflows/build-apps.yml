@@ -1,12 +1,12 @@
 # My own phone apps: builds the Android APK and an unsigned iPhone IPA from this fork and puts
 # each on its own GitHub release as soon as it is built (Releases, on the right of the repository
 # page). The newest Android build is always at
-#   https://github.com/<owner>/<repo>/releases/latest/download/openGym-android.apk
+#   https://github.com/<owner>/<repo>/releases/latest/download/Weighty.apk
 #
-#   Android: openGym-android.apk, a debug build of the Play flavour (no auto-updater; Garmin, Health
+#   Android: Weighty.apk, a debug build of the Play flavour (no auto-updater; Garmin, Health
 #            Connect, Wear OS and the barcode scanner in). Its own app id (ch.duartesantos.opengym.test), so it installs next to the
 #            official app instead of over it.
-#   iPhone:  openGym-iphone.ipa, unsigned. Sign and install it from a computer with Sideloadly or
+#   iPhone:  Weighty-iphone.ipa, unsigned. Sign and install it from a computer with Sideloadly or
 #            AltStore and a free Apple ID (Apple makes it stop opening after 7 days; reinstall then).
 #
 # Runs on every push to main that touches the app, or by hand: Actions → Build my apps → Run workflow.
@@ -62,10 +62,24 @@ jobs:
       - name: Phone bundle + cap sync
         run: npm run build:mobile
         working-directory: frontend
+      # Same signing key on every build, so a new APK installs over the old one and the data stays.
+      # Gradle signs debug builds with ~/.android/debug.keystore (alias androiddebugkey, password
+      # android); without the secret each runner makes a new key and Android refuses the update.
+      - name: Fixed signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK gets a new key and will not install over the previous one."
+            exit 0
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tail -1
       - name: Build the APK
         working-directory: frontend/android
         run: ./gradlew --no-daemon assemblePlayDebug
-      - run: cp frontend/android/app/build/outputs/apk/play/debug/app-play-debug.apk openGym-android.apk
+      - run: cp frontend/android/app/build/outputs/apk/play/debug/app-play-debug.apk Weighty.apk
       # The page alone, without the exercise media (those stay in the APK): the in-app update.
       - name: Pack the web update
         run: |
@@ -76,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: android
-          path: openGym-android.apk
+          path: Weighty.apk
           retention-days: 7
       # Its own release, marked latest, so the fixed link above always gives the newest APK.
       - name: Publish the APK
@@ -84,9 +98,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-${{ github.run_number }}"
-          gh release create "$TAG" openGym-android.apk "$WEBZIP" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+          gh release create "$TAG" Weighty.apk "$WEBZIP" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "Android ($TAG)" \
-            --notes "Abre este ficheiro no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam. Com a app já instalada, esta versão chega sozinha (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
+            --notes "Abre o Weighty.apk no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam. Com a app já instalada, esta versão chega sozinha (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
 
   iphone:
     runs-on: macos-26
@@ -125,17 +139,17 @@ jobs:
         run: |
           mkdir Payload
           cp -R frontend/ios/App/build/dd/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry openGym-iphone.ipa Payload
+          zip -qry Weighty-iphone.ipa Payload
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: iphone
-          path: openGym-iphone.ipa
+          path: Weighty-iphone.ipa
           retention-days: 7
       - name: Publish the IPA
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="iphone-${{ github.run_number }}"
-          gh release create "$TAG" openGym-iphone.ipa --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest=false \
+          gh release create "$TAG" Weighty-iphone.ipa --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest=false \
             --title "iPhone ($TAG)" \
-            --notes "Instala openGym-iphone.ipa a partir do computador com o Sideloadly e um Apple ID gratuito."
+            --notes "Instala Weighty-iphone.ipa a partir do computador com o Sideloadly e um Apple ID gratuito."

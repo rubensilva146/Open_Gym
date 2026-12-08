@@ -50,7 +50,7 @@ Não precisa de conta e não tem publicidade. Os dados ficam no dispositivo, e �
 sincronizar com um servidor próprio.
 
 - Web: https://rubensilva146.github.io/Open_Gym/
-- Android (APK): https://github.com/rubensilva146/Open_Gym/releases/latest/download/openGym-android.apk
+- Android (APK): https://github.com/rubensilva146/Open_Gym/releases/latest/download/Weighty.apk
 - Tecnologia: React + Vite; Capacitor para Android e iPhone; servidor opcional em Node.
 - Línguas: 26, incluindo português de Portugal e do Brasil.
 
