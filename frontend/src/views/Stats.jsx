@@ -914,6 +914,7 @@ export default function Stats() {
   // Each row can be switched off in Customize, and the whole list hidden there (lib/page-layout.js).
   const keep = id => linkShown(S, id)
   const linkRows = [
+    keep('progress') && workouts.length > 0 && <Row key="pr" title={t('Strength progress')} subtitle={t('Trends, predictions, goals and milestones.')} accessory="chevron" className="stats-link" onClick={() => nav('/progress')} />,
     keep('exercises') && <Row key="x" icon="dumbbell" tour="stats-exercises" title={t('Exercises')} subtitle={t('Browse and create exercises.')} accessory="chevron" className="stats-link" onClick={() => nav('/library')} />,
     keep('measurements') && bodyOn && <Row key="m" title={t('Body measurements')} accessory="chevron" tour="stats-measure" className="stats-link"
       value={(S.measurements || []).length ? fmtDate(S.measurements[S.measurements.length - 1].d, true) : null}

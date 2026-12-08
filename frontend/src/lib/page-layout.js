@@ -61,6 +61,8 @@ export const groupOf = (c, S) => (typeof c?.group === 'function' ? c.group(S) : 
 export const STATS_LINKS = [
   // The exercise library, out of the tab bar since Weighty: reached from Profile.
   { id: 'exercises', label: 'Exercises' },
+  // Weighty phase 4: trends, predictions, goals with a date and milestones (views/Progress.jsx).
+  { id: 'progress', label: 'Strength progress' },
   { id: 'measurements', label: 'Body measurements', needs: 'body' },
   { id: 'photos', label: 'Progress photos', needs: 'body' },
   { id: 'balance', label: 'Structural balance' },

@@ -124,6 +124,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - Partilha de recordes em imagem.
 - Ferramentas: tabela 1RM, carga por RPE, DOTS, IMC, gordura corporal e ritmo.
 - Diário de notas.
+- **Progresso de força** (Perfil → Mais): tendência do 1RM estimado e **previsão do próximo recorde**, **força relativa ao peso corporal**, **tonelagem semanal e mensal**, **linha do tempo da força**, **metas com prazo** (no bom caminho ou atrasada) e **marcos discretos**.
 
 **Dados e sistema**
 - Funciona offline e como app instalável no navegador. Widgets e Live Activity no telemóvel.
@@ -147,7 +148,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 58 Hyrox completo (8 estações e parciais) · 2 Biblioteca de WODs e Hyrox prontos ·
 4 Planos de cardio (sofá aos 5 km, 10 km, meia maratona) · 57 Escada e step · 59 Saltar à corda.
 
-**Fase 4, Progresso:** 45 Previsão de recorde · 85 Tonelagem total · 86 Gráfico peso corporal × força ·
+**Fase 4 (feita), Progresso:** 45 Previsão de recorde · 85 Tonelagem total · 86 Gráfico peso corporal × força ·
 84 Linha do tempo da força · 14 Metas com prazo · 39 Conquistas discretas.
 
 **Fase 5, Hábitos:** 87 Checklist diária · 89 Dia de descanso ativo · 90 Objetivo de passos ·

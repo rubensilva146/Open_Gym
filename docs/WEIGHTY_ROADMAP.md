@@ -22,7 +22,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Inteligência do treino
 | # | Ideia | Estado |
 |---|---|---|
-| 45 | Previsão de recorde | Por fazer |
+| 45 | Previsão de recorde | Feito (fase 4) |
 | 46 | Aviso de músculos esquecidos | Em parte: recuperação muscular (lib/recovery.js) |
 | 47 | Equilíbrio empurrar/puxar | Em parte: equilíbrio estrutural |
 | 48 | Peso pela sensação | Existe: RPE/RIR e progressão |
@@ -86,19 +86,19 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 |---|---|---|
 | 82 | Antes e depois | Existe (lib/photo-compare.js) |
 | 83 | Mapa de calor muscular | Existe |
-| 84 | Linha do tempo da força | Em parte |
-| 85 | Tonelagem total | Por fazer |
-| 86 | Peso corporal × força | Por fazer |
+| 84 | Linha do tempo da força | Feito (fase 4) |
+| 85 | Tonelagem total | Feito (fase 4) |
+| 86 | Peso corporal × força | Feito (fase 4) |
 
 ## Motivação
 | # | Ideia | Estado |
 |---|---|---|
 | 13 | Recordes e partilha | Existe (share-image) |
-| 14 | Metas com prazo | Em parte: metas de cardio e de peso |
+| 14 | Metas com prazo | Feito (fase 4) |
 | 15 | Widget | Existe na app instalada |
 | 37 | Resumo mensal | Existe (recap) |
 | 38 | Calendário anual | Existe: atividade dos últimos 12 meses |
-| 39 | Conquistas discretas | Em parte |
+| 39 | Conquistas discretas | Feito (fase 4) |
 
 ## Hábitos
 | # | Ideia | Estado |
@@ -150,7 +150,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 1. **Fase 1** (feita): 7 Refeições favoritas, 8 Calorias ligadas ao treino, 1 Temporizador HIIT/WOD.
 2. **Fase 2** (feita): 30, 61, 63, 60, 35, 31, 28, 27.
 3. **Fase 3** (feita): 24, 26, 58, 2, 4, 57, 59.
-4. **Fase 4, progresso**: 45, 85, 86, 84, 14, 39.
+4. **Fase 4** (feita): 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.
 Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.
