@@ -74,7 +74,7 @@ const PER_KEY = new Set(['week', 'dayPlan', 'exNotes', 'barWeights', 'exAliases'
 // The maps whose every entry carries its own edit time (sync-merge.js STAMPED_MAPS): merged per
 // key by the app, so never stamped here as a whole setting. dayNotes is a note per day off,
 // dayPhotos a progress photo filed under a day (#557), one entry per photo.
-export const STAMPED_MAPS = ['balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog', 'foods', 'supplements', 'suppLog', 'water', 'trainingPlan', 'trainingDone', 'routineKinds', 'mealFavs', 'mealPlan', 'hyroxRuns', 'liftGoals'];
+export const STAMPED_MAPS = ['balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities', 'foodLog', 'foods', 'supplements', 'suppLog', 'water', 'trainingPlan', 'trainingDone', 'routineKinds', 'mealFavs', 'mealPlan', 'hyroxRuns', 'liftGoals', 'habits', 'habitLog', 'steps'];
 const ENTRY_META = new Set(['id', '_ts', '_f', '_u']);
 const ENTRY_LISTS = ['routines', 'customEx', 'equipProfiles', 'gymCards', 'workouts'];
 

@@ -18,6 +18,7 @@ import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import NutritionHomeCard from '../components/NutritionHomeCard.jsx'
 import { homeMenuItems } from '../components/HomeMenu.jsx'
+import ChecklistCard from '../components/ChecklistCard.jsx'
 import { minimalOn } from '../lib/minimal.js'
 import QueueRow from '../components/QueueRow.jsx'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
@@ -268,7 +269,9 @@ export default function Home() {
     <Arranged page="home" S={S} items={[
       // The main menu (lib/training-menu.js): Today, Strength, Cardio, Nutrition, Stretching,
       // then the week, each yours to move like the cards below them.
-      ...(menu ? [...homeMenuItems({ S, today: todayBlock, nav }), { id: 'week', node: weekCard }] : []),
+      ...(menu ? homeMenuItems({ S, today: todayBlock, nav }) : []),
+      { id: 'checklist', node: <ChecklistCard S={S} /> },
+      ...(menu ? [{ id: 'week', node: weekCard }] : []),
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
       { id: 'recap', node: <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).

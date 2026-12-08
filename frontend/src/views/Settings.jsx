@@ -628,6 +628,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       </Section>}
       <Section title={t('Rest')} footer={t('Each exercise can have its own rest too. Set it in the exercise settings of a routine.')}>
         {restRow}
+        <Row icon="gauge" iconTint="var(--orange)" title={t('Smart rest')} subtitle={t('A heavy set rests 30% longer, a light one 25% shorter.')}>
+          <Switch checked={S.smartRest === true} onChange={v => update(s => { s.smartRest = v })} aria-label={t('Smart rest')} />
+        </Row>
         {warmupRestRow}
         {nextRestRow}
         {restPauseRow}

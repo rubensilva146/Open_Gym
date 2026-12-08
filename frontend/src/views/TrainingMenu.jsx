@@ -19,6 +19,10 @@ import { CARDIO_PLANS, planProgress, stepText } from '../lib/cardio-plans.js'
 import { cardioRecords, runBests, hyroxBest, paceText } from '../lib/cardio-records.js'
 import { SPORT_LABEL, SPORT_ICON } from '../lib/activities.js'
 import { clockText } from '../lib/wod-timer.js'
+import { QUICK_MINUTES, QUICK_EQUIP, QUICK_FOCUS, quickWorkout, strengthTest, lastTest, makeRoutine, TEST_NAME, TEST_EVERY_WEEKS } from '../lib/habits.js'
+import { mainLifts } from '../lib/progress.js'
+import { exOr } from '../lib/exercises.js'
+import { exerciseNameText } from '../lib/format.js'
 import { workoutDetailSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
@@ -275,10 +279,83 @@ function Section({ S, section, nav }) {
         sub={t('WODs, intervals and Hyrox')} open={{ onClick: () => nav('/train/timer?from=' + section) }} action={<Icon name="chevronRight" className="chev" />} />
     </div>}
     {section === 'cardio' && <CardioPlanCard S={S} nav={nav} />}
+    {section === 'strength' && <QuickWorkoutCard />}
+    {section === 'strength' && <StrengthTestCard S={S} />}
     {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
     <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
     {section === 'cardio' && <CardioRecordsCard S={S} />}
   </>
+}
+
+/** Puts a made-up routine into S.routines (replacing the last one with its id) and starts it. */
+function startMade(id, name, ex) {
+  useStore.getState().update(s => {
+    s.routines = (Array.isArray(s.routines) ? s.routines : []).filter(r => r?.id !== id)
+    s.routines.push(makeRoutine(id, name, ex))
+  })
+  startOrPreview([id])
+}
+
+const QUICK_LABEL = {
+  bodyweight: 'Body weight', dumbbells: 'Dumbbells', gym: 'Gym',
+  full: 'Full body', upper: 'Upper body', lower: 'Lower body',
+}
+
+/** A quick workout (lib/habits.js): the time, the kit and the focus, and it is made up for you. */
+function QuickSheet({ close }) {
+  const [minutes, setMinutes] = useState(30)
+  const [equip, setEquip] = useState('dumbbells')
+  const [focus, setFocus] = useState('full')
+  const [seed, setSeed] = useState(() => Math.floor(Date.now() / 86400e3))
+  const ex = quickWorkout({ minutes, equip, focus, seed })
+  const chips = (list, value, set, label) => <div className="chips fit" style={{ marginBottom: 12 }}>
+    {list.map(v => <button key={v} type="button" aria-pressed={value === v} className={'chip nocap' + (value === v ? ' on' : '')} onClick={() => set(v)}>{label(v)}</button>)}
+  </div>
+  return <>
+    <h3>{t('Quick workout')}</h3>
+    <h4 className="sec">{t('Time')}</h4>
+    {chips(QUICK_MINUTES, minutes, setMinutes, m => t('{0} min', m))}
+    <h4 className="sec">{t('Equipment')}</h4>
+    {chips(QUICK_EQUIP, equip, setEquip, v => t(QUICK_LABEL[v]))}
+    <h4 className="sec">{t('Focus')}</h4>
+    {chips(QUICK_FOCUS, focus, setFocus, v => t(QUICK_LABEL[v]))}
+    <div className="sect-b">{ex.map((x, i) => <Row key={i} title={exerciseNameText(exOr(x.id))} value={x.sets + ' × ' + x.reps} />)}</div>
+    <div style={{ marginTop: 10 }}>
+      <Button size="sm" variant="ghost" icon="shuffle" onClick={() => setSeed(n => n + 1)}>{t('Another one')}</Button>
+    </div>
+    <div style={{ height: 10 }} />
+    <Button variant="primary" icon="play" onClick={() => { close(); startMade('quick', t('Quick workout'), ex) }}>{t('Start')}</Button>
+  </>
+}
+
+function QuickWorkoutCard() {
+  return <div className="card tap-host hmenu-card">
+    <CardHead icon="bolt" tint="var(--orange)" title={t('Quick workout')} sub={t('No plan? Pick the time and the kit, and go.')}
+      open={{ onClick: () => useUI.getState().openSheet(close => <QuickSheet close={close} />) }} action={<Icon name="chevronRight" className="chev" />} />
+  </div>
+}
+
+/** Strength test day (lib/habits.js): a heavy set of 5 of each main lift, every few weeks. */
+function StrengthTestCard({ S }) {
+  const lifts = mainLifts(S, 4)
+  const ex = strengthTest(S, lifts)
+  if (!ex.length) return null
+  const last = lastTest(S)
+  const weeks = last ? Math.floor((Date.now() - new Date(last + 'T12:00:00').getTime()) / (7 * 86400e3)) : null
+  const due = weeks == null || weeks >= TEST_EVERY_WEEKS
+  const nextIso = last ? shiftDay(last, TEST_EVERY_WEEKS * 7) : null
+  const open = () => useUI.getState().openSheet(close => <>
+    <h3>{t('Strength test')}</h3>
+    <div className="muted small" style={{ marginBottom: 10 }}>{t('Warm up well, then one set of each lift at about 85% of your estimated 1RM. Do as many good reps as you can: your 1RM updates from them.')}</div>
+    <div className="sect-b">{ex.map(x => <Row key={x.id} title={exerciseNameText(exOr(x.id))} value={fmtNum(x.weight) + ' ' + (S.unit || 'kg') + ' × 5+'} />)}</div>
+    <div style={{ height: 12 }} />
+    <Button variant="primary" icon="play" onClick={() => { close(); startMade('strength-test', t(TEST_NAME), ex) }}>{t('Start the test')}</Button>
+  </>)
+  return <div className="card tap-host hmenu-card">
+    <CardHead icon="gauge" tint="var(--purple)" title={t('Strength test')}
+      sub={last ? (due ? t('Last test on {0}. Time for a new one.', fmtDate(last, true)) : t('Last test on {0}. Next one around {1}.', fmtDate(last, true), fmtDate(nextIso, true))) : t('See where your main lifts stand, every 8 weeks.')}
+      open={{ onClick: open }} action={<Icon name="chevronRight" className="chev" />} />
+  </div>
 }
 
 /** A running plan (lib/cardio-plans.js): pick one, then the next session is one tap away. */

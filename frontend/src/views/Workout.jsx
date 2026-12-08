@@ -71,6 +71,7 @@ import { bindWatchActions, markDiscarded, watchTickRest, applyRestStep, restAtFo
 import { bestSetFor } from '../lib/exercise-history.js'
 import { bindLiveActions } from '../lib/live-activity.js'
 import { bindWidgetActions } from '../lib/widget-logger.js'
+import { smartRestSec } from '../lib/habits.js'
 import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited } from '../lib/workout-model.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo } from '../lib/active-workout-order.js'
 import { useListReorder } from '../lib/use-list-reorder.js'
@@ -2392,6 +2393,8 @@ function ActiveWorkout() {
       // A set given its own rest in its menu (#609) keeps it, whatever the exercise would rest.
       const ownRest = ownSetRest(fresh.entries[idx].sets[setSpanAt(fresh.entries[idx].sets, i)[0]])
       let restAfter = ownRest ?? warmupRestSecFor(fresh.entries[idx], i, restSec, useStore.getState().S.warmupRestSec)
+      // Settings → Workout → Smart rest (lib/habits.js): a heavy set rests longer, a light one shorter.
+      if (ownRest == null && useStore.getState().S.smartRest === true && !isWarmupRow(fresh.entries[idx].sets[i])) restAfter = smartRestSec(restAfter, fresh.entries[idx].sets[i])
       // The exercise is done and another follows: the rest into it may be a transition of its
       // own (D#487), the exercise's or the profile's. A set given its own rest still keeps that.
       if (ownRest == null && freshUnitDone && nextUnit) {

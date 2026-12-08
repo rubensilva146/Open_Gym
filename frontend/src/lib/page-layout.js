@@ -23,6 +23,8 @@ export const PAGES = {
     { id: 'cardio', label: 'Cardio' },
     { id: 'nutrition', label: 'Nutrition', needs: 'nutrition' },
     { id: 'stretch', label: 'Stretching' },
+    // Weighty phase 5: the day's few things, ticked off by what you log (components/ChecklistCard.jsx).
+    { id: 'checklist', label: 'Today’s checklist' },
     { id: 'week', label: 'Week' },
     { id: 'recap', label: 'Your week' },
     { id: 'recovery', label: 'Recovery tips', needs: 'health' },

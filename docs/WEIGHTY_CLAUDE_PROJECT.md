@@ -126,6 +126,10 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - Diário de notas.
 - **Progresso de força** (Perfil → Mais): tendência do 1RM estimado e **previsão do próximo recorde**, **força relativa ao peso corporal**, **tonelagem semanal e mensal**, **linha do tempo da força**, **metas com prazo** (no bom caminho ou atrasada) e **marcos discretos**.
 
+- **Checklist de hoje** (Início): treino ou descanso, proteína, água, passos e hábitos próprios editáveis; **objetivo de passos** (lidos do Saúde ou escritos à mão) e **descanso ativo** sugerido nos dias de descanso.
+- **Treino rápido gerado** (Musculação): escolhe tempo, equipamento e foco e a app monta o treino. **Teste de força** a cada 8 semanas com os básicos a 85% do 1RM estimado.
+- **Descanso inteligente** (Definições): o descanso ajusta-se ao esforço da série.
+
 **Dados e sistema**
 - Funciona offline e como app instalável no navegador. Widgets e Live Activity no telemóvel.
 - Cópias de segurança (JSON, ZIP, WebDAV, automáticas no Android), exportação CSV e relatório PDF.
@@ -151,7 +155,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 **Fase 4 (feita), Progresso:** 45 Previsão de recorde · 85 Tonelagem total · 86 Gráfico peso corporal × força ·
 84 Linha do tempo da força · 14 Metas com prazo · 39 Conquistas discretas.
 
-**Fase 5, Hábitos:** 87 Checklist diária · 89 Dia de descanso ativo · 90 Objetivo de passos ·
+**Fase 5 (feita), Hábitos:** 87 Checklist diária · 89 Dia de descanso ativo · 90 Objetivo de passos ·
 17 Treino rápido gerado · 78 Descanso inteligente · 93 Dia de teste de força.
 
 **Fase 6, Telemóvel e dados:** 3 Corrida com GPS · 73 Treinos no Google Calendar ·

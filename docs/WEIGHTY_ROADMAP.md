@@ -13,7 +13,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Feito (fase 3) |
 | 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base |
 | 16 | Superséries e circuitos | Existe |
-| 17 | Treino rápido gerado | Por fazer |
+| 17 | Treino rápido gerado | Feito (fase 5) |
 | 18 | Substituir exercício | Existe (lib/exercise-substitutes.js, active-exercise-swap.js) |
 | 19 | Notas de técnica por exercício | Existe |
 | 20 | Vídeo da série | Existe (lib/set-videos.js) |
@@ -78,7 +78,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 |---|---|---|
 | 76 | Discos na barra | Existe (lib/plates.js) |
 | 77 | % do 1RM | Existe: Ferramentas |
-| 78 | Descanso inteligente | Por fazer |
+| 78 | Descanso inteligente | Feito (fase 5) |
 | 80 | Notas por treino | Existe |
 
 ## Progresso visual
@@ -103,17 +103,17 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Hábitos
 | # | Ideia | Estado |
 |---|---|---|
-| 87 | Checklist diária | Por fazer |
+| 87 | Checklist diária | Feito (fase 5) |
 | 88 | Lembrete pela hora habitual | Em parte (lib/nudge.js) |
-| 89 | Descanso ativo | Por fazer |
-| 90 | Objetivo de passos | Por fazer |
+| 89 | Descanso ativo | Feito (fase 5) |
+| 90 | Objetivo de passos | Feito (fase 5) |
 
 ## Programas
 | # | Ideia | Estado |
 |---|---|---|
 | 91 | Programas prontos | Existe (lib/programmes.js) |
 | 92 | Periodização por blocos | Em parte |
-| 93 | Dia de teste de força | Por fazer |
+| 93 | Dia de teste de força | Feito (fase 5) |
 | 94 | RPE/RIR | Existe |
 
 ## Social
@@ -151,6 +151,6 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 2. **Fase 2** (feita): 30, 61, 63, 60, 35, 31, 28, 27.
 3. **Fase 3** (feita): 24, 26, 58, 2, 4, 57, 59.
 4. **Fase 4** (feita): 45, 85, 86, 84, 14, 39.
-5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.
+5. **Fase 5, hábitos** (feita): 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.
 Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.

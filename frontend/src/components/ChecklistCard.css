@@ -1,0 +1,11 @@
+.ck-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;background:none;border:0;color:inherit;text-align:start;font:inherit;cursor:pointer}
+.ck-row+.ck-row{border-top:1px solid var(--sep)}
+.ck-row .grow{flex:1;min-width:0}
+.ck-row .tt{font-size:var(--fs-callout)}
+.ck-check{font-size:1.35rem;color:var(--label-3);display:flex}
+.ck-row.on .ck-check{color:var(--green)}
+.ck-row.on .tt{color:var(--label-2)}
+.ck-row:active{background:var(--press-fill)}
+.ck-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.ck-field{display:flex;flex-direction:column;gap:6px}
+.ck-field>span{font-size:var(--fs-footnote);color:var(--label-2)}
