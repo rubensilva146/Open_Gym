@@ -12,3 +12,10 @@
 .wod-plus{width:100%;min-height:64px;font-size:var(--fs-title3);margin-bottom:12px}
 .wod-ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wod-ctl>:only-child{grid-column:1/-1}
+.wod-modes{margin-bottom:8px}
+.wod-title{font-size:var(--fs-title3);font-weight:600}
+.wod-steps{display:flex;flex-wrap:wrap;gap:6px}
+.wod-step{font-size:var(--fs-footnote);padding:4px 8px;border-radius:999px;background:var(--fill-2,rgba(127,127,127,.15));font-variant-numeric:tabular-nums}
+.wod-s-work{background:var(--label);color:var(--bg)}
+.wod-lib-h{margin:22px 4px 4px}
+.tm-plan-steps{margin-top:6px}

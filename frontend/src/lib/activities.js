@@ -25,15 +25,15 @@
 import { NOTE_MAX } from './history.js'
 import { hashId } from './weigh-ins.js'
 
-export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'other']
+export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'stairs', 'rope', 'hyrox', 'other']
 export const SPORT_LABEL = {
   run: 'Run', ride: 'Ride', swim: 'Swim', hike: 'Hike', row: 'Rowing', ski: 'Skiing', football: 'Football',
   racket: 'Racket sports', ball: 'Ball games', climb: 'Climbing', fight: 'Boxing & martial arts', yoga: 'Yoga & pilates',
-  dance: 'Dance', other: 'Other sport',
+  dance: 'Dance', stairs: 'Stairs & step', rope: 'Jump rope', hyrox: 'Hyrox', other: 'Other sport',
 }
 export const SPORT_ICON = {
   run: 'figureRun', ride: 'bike', swim: 'swim', hike: 'tree', row: 'arm', ski: 'snowflake', football: 'target',
-  racket: 'bolt', ball: 'trophy', climb: 'pullup', fight: 'boxing', yoga: 'stretch', dance: 'sparkles', other: 'flag',
+  racket: 'bolt', ball: 'trophy', climb: 'pullup', fight: 'boxing', yoga: 'stretch', dance: 'sparkles', stairs: 'stairs', rope: 'repeat', hyrox: 'flame', other: 'flag',
 }
 // The durations the sheet offers in one tap, in minutes.
 export const SPORT_PRESETS = [30, 60, 90]
@@ -60,6 +60,9 @@ export const SPORT_LOAD = {
   fight: { sets: 2.5, muscles: { 'front-delts': 0.5, 'side-delts': 0.3, triceps: 0.3, obliques: 0.4, abs: 0.3, calves: 0.3 } },
   yoga: { sets: 0.5, muscles: { abs: 0.3, 'hip-flexors': 0.3, hamstring: 0.2 } },
   dance: { sets: 1.5, muscles: { calves: 0.5, quadriceps: 0.4, gluteal: 0.3 } },
+  stairs: { sets: 2.5, muscles: { quadriceps: 0.8, gluteal: 0.7, calves: 0.5, hamstring: 0.3 } },
+  rope: { sets: 2, muscles: { calves: 1, quadriceps: 0.3, forearm: 0.3, 'front-delts': 0.2 } },
+  hyrox: { sets: 4, muscles: { quadriceps: 0.8, gluteal: 0.6, calves: 0.5, hamstring: 0.4, 'upper-back': 0.4, lats: 0.3, 'front-delts': 0.3, forearm: 0.4 } },
   other: { sets: 1, muscles: { quadriceps: 0.3, calves: 0.3 } },
 }
 
@@ -292,8 +295,8 @@ const HK_SPORT = {
   SocialDance: 'dance', CardioDance: 'dance', Dance: 'dance', DanceInspiredTraining: 'dance', Barre: 'dance',
   Walking: 'walk', WheelchairWalkPace: 'walk', WheelchairRunPace: 'walk',
   TraditionalStrengthTraining: 'strength', FunctionalStrengthTraining: 'strength', CoreTraining: 'strength',
-  Elliptical: 'gym', StairClimbing: 'gym', Stairs: 'gym', StepTraining: 'gym', HighIntensityIntervalTraining: 'gym',
-  MixedCardio: 'gym', MixedMetabolicCardioTraining: 'gym', CrossTraining: 'gym', JumpRope: 'gym', Flexibility: 'gym',
+  Elliptical: 'gym', StairClimbing: 'stairs', Stairs: 'stairs', StepTraining: 'stairs', HighIntensityIntervalTraining: 'gym',
+  MixedCardio: 'gym', MixedMetabolicCardioTraining: 'gym', CrossTraining: 'gym', JumpRope: 'rope', Flexibility: 'gym',
   Cooldown: 'gym', PreparationAndRecovery: 'gym', FitnessGaming: 'gym',
 }
 export const hkSportName = type => HK_SPORT[String(type || '').replace(/^HKWorkoutActivityType/, '')] || 'other'

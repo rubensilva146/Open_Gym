@@ -98,6 +98,10 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 **Cardio e atividades**
 - Registo de atividades (corrida, natação, bike, caminhada, yoga, etc.) com tempo e km.
 - Metas de cardio. Importação do Health Connect (Android) e da Saúde (iPhone).
+- **Escada/step, saltar à corda e Hyrox** como desportos.
+- Temporizador com **intervalos de corrida**, **biblioteca de WODs, Hyrox e intervalos prontos** e **simulação de Hyrox com parciais** e melhores tempos.
+- **Planos de corrida** (do zero aos 5 km, 5 aos 10 km, 10 km à meia maratona) que tocam no temporizador.
+- **Recordes de cardio**: mais longo, mais longe, mais rápido, e tempos estimados de 5 km, 10 km, meia e maratona.
 - Relógios: Apple Watch, Wear OS e Garmin, com o descanso a vibrar no pulso.
 
 **Nutrição**
@@ -139,7 +143,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 60 Ciclo de hidratos · 35 Água ajustada ao treino · 31 Suplementos com stock · 28 Receitas com macros ·
 27 Plano de refeições semanal e lista de compras.
 
-**Fase 3, Cardio:** 24 Intervalos de corrida com aviso sonoro · 26 Recordes de cardio (1 km, 5 km, 10 km) ·
+**Fase 3 (feita), Cardio:** 24 Intervalos de corrida com aviso sonoro · 26 Recordes de cardio (1 km, 5 km, 10 km) ·
 58 Hyrox completo (8 estações e parciais) · 2 Biblioteca de WODs e Hyrox prontos ·
 4 Planos de cardio (sofá aos 5 km, 10 km, meia maratona) · 57 Escada e step · 59 Saltar à corda.
 

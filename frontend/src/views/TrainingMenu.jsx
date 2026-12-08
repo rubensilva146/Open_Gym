@@ -14,7 +14,11 @@ import { shiftDay } from '../lib/nutrition.js'
 import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { startOrPreview } from '../components/StartSheets.jsx'
-import { ActivityRow } from '../components/ActivitySheet.jsx'
+import { ActivityRow, distText } from '../components/ActivitySheet.jsx'
+import { CARDIO_PLANS, planProgress, stepText } from '../lib/cardio-plans.js'
+import { cardioRecords, runBests, hyroxBest, paceText } from '../lib/cardio-records.js'
+import { SPORT_LABEL, SPORT_ICON } from '../lib/activities.js'
+import { clockText } from '../lib/wod-timer.js'
 import { workoutDetailSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
@@ -267,12 +271,57 @@ function Section({ S, section, nav }) {
     </div>
     {/* The HIIT / WOD timer (views/WodTimer.jsx): for the classes and WODs that need only a clock. */}
     {section !== 'stretch' && <div className="card tap-host hmenu-card">
-      <CardHead icon="timer" tint="var(--acc)" eyebrow="EMOM · AMRAP · Tabata · For Time" title={t('Timer')}
-        open={{ onClick: () => nav('/train/timer') }} action={<Icon name="chevronRight" className="chev" />} />
+      <CardHead icon="timer" tint="var(--acc)" eyebrow={section === 'cardio' ? t('Intervals · Hyrox') : 'EMOM · AMRAP · Tabata · Hyrox'} title={t('Timer')}
+        sub={t('WODs, intervals and Hyrox')} open={{ onClick: () => nav('/train/timer?from=' + section) }} action={<Icon name="chevronRight" className="chev" />} />
     </div>}
+    {section === 'cardio' && <CardioPlanCard S={S} nav={nav} />}
     {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
     <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
+    {section === 'cardio' && <CardioRecordsCard S={S} />}
   </>
+}
+
+/** A running plan (lib/cardio-plans.js): pick one, then the next session is one tap away. */
+function CardioPlanCard({ S, nav }) {
+  const pr = planProgress(S)
+  const pick = () => useUI.getState().openSheet(close => <>
+    <h3>{t('Running plans')}</h3>
+    <div className="sect-b">{CARDIO_PLANS.map(p => <Row key={p.id} icon="figureRun" iconTint="var(--red)" title={t(p.name)} subtitle={t(p.desc)} accessory="chevron"
+      onClick={() => { useStore.getState().update(s => { s.cardioPlan = { id: p.id, start: todayISO(), done: {} } }); close() }} />)}</div>
+    {pr && <><div style={{ height: 10 }} /><Button variant="ghost" className="danger" onClick={() => { useStore.getState().update(s => { s.cardioPlan = null }); close() }}>{t('Stop the plan')}</Button></>}
+    <div style={{ height: 8 }} /><Button variant="ghost" onClick={close}>{t('Cancel')}</Button>
+  </>)
+  if (!pr) return <div className="card tap-host hmenu-card">
+    <CardHead icon="flag" tint="var(--red)" title={t('Running plans')} sub={t('From zero to 5 km, to 10 km, to a half marathon.')}
+      open={{ onClick: pick }} action={<Icon name="chevronRight" className="chev" />} />
+  </div>
+  const nx = pr.next
+  return <div className="card">
+    <CardHead icon="flag" tint="var(--red)" eyebrow={t(pr.plan.name)} title={nx ? t('Week {0}, session {1}', nx.week, nx.n) : t('Plan finished')}
+      sub={t('{0} of {1} sessions done', pr.done, pr.total)} action={<Button size="sm" variant="ghost" icon="pencil" onClick={pick}>{t('Change')}</Button>} />
+    <div className="tm-bar" aria-hidden="true"><i style={{ width: (pr.done / pr.total * 100) + '%' }} /></div>
+    {nx && <>
+      <div className="small" style={{ marginTop: 8 }}><b>{t(nx.title)}</b> · {t('{0} min', nx.min)}</div>
+      <div className="wod-steps tm-plan-steps">{nx.steps.map((x, i) => <span key={i} className={'wod-step wod-s-' + x.kind}>{stepText(x.sec)}</span>)}</div>
+      <div style={{ height: 10 }} />
+      <Button variant="primary" icon="play" onClick={() => nav('/train/timer?from=cardio&plan=' + pr.plan.id + ':' + nx.key)}>{t('Start the session')}</Button>
+    </>}
+  </div>
+}
+
+/** The longest, farthest and fastest of each sport, and the best running times. */
+function CardioRecordsCard({ S }) {
+  const recs = cardioRecords(S).filter(r => r.sport !== 'other').slice(0, 6)
+  const bests = runBests(S)
+  const hx = hyroxBest(S)
+  if (!recs.length && hx == null) return null
+  return <div className="card">
+    <CardHead icon="trophy" tint="var(--yellow)" title={t('Cardio records')} sub={t('From the activities you logged')} />
+    {bests.length > 0 && <div className="sect-b">{bests.map(b => <Row key={b.label} icon="figureRun" title={t(b.label)} subtitle={fmtDate(b.from.d, true)} value={clockText(b.sec)} />)}</div>}
+    {hx != null && <div className="sect-b"><Row icon="flame" title="Hyrox" subtitle={t('Best time')} value={clockText(hx)} /></div>}
+    <div className="sect-b">{recs.map(r => <Row key={r.sport} icon={SPORT_ICON[r.sport]} title={t(SPORT_LABEL[r.sport])}
+      subtitle={[t('Longest: {0} min', r.longest.min), r.farthest ? t('Farthest: {0}', distText(S, r.farthest.km)) : null, r.fastest ? t('Fastest: {0}', paceText(r.sport, r.pace, fmtNum)) : null].filter(Boolean).join(' · ')} />)}</div>
+  </div>
 }
 
 const SUBTITLE = {

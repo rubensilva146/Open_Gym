@@ -8,9 +8,9 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | # | Ideia | Estado |
 |---|---|---|
 | 1 | Temporizador HIIT/WOD (EMOM, AMRAP, Tabata, For Time) | Feito: Musculação → Temporizador (lib/wod-timer.js, views/WodTimer.jsx) |
-| 2 | Biblioteca de WODs e Hyrox prontos | Por fazer |
+| 2 | Biblioteca de WODs e Hyrox prontos | Feito (fase 3) |
 | 3 | Corrida com GPS | Por fazer (só na app instalada) |
-| 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Por fazer |
+| 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Feito (fase 3) |
 | 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base |
 | 16 | Superséries e circuitos | Existe |
 | 17 | Treino rápido gerado | Por fazer |
@@ -38,13 +38,13 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | # | Ideia | Estado |
 |---|---|---|
 | 23 | Zonas de frequência cardíaca | Em parte: no relógio |
-| 24 | Intervalos de corrida | Por fazer |
+| 24 | Intervalos de corrida | Feito (fase 3) |
 | 25 | Registo de natação | Em parte: atividade natação |
-| 26 | Recordes de cardio | Por fazer |
+| 26 | Recordes de cardio | Feito (fase 3) |
 | 56 | Desportos de equipa | Em parte: atividades |
-| 57 | Escada e step | Por fazer |
-| 58 | Hyrox completo | Por fazer |
-| 59 | Saltar à corda | Por fazer |
+| 57 | Escada e step | Feito (fase 3) |
+| 58 | Hyrox completo | Feito (fase 3) |
+| 59 | Saltar à corda | Feito (fase 3) |
 
 ## Nutrição
 | # | Ideia | Estado |
@@ -149,7 +149,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 ## Ordem de trabalho
 1. **Fase 1** (feita): 7 Refeições favoritas, 8 Calorias ligadas ao treino, 1 Temporizador HIIT/WOD.
 2. **Fase 2** (feita): 30, 61, 63, 60, 35, 31, 28, 27.
-3. **Fase 3, cardio**: 24, 26, 58, 2, 4, 57, 59.
+3. **Fase 3** (feita): 24, 26, 58, 2, 4, 57, 59.
 4. **Fase 4, progresso**: 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.

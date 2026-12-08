@@ -29,22 +29,22 @@ export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', ca
 
 export const KINDS = {
   strength: ['gym', 'hiit', 'crossfit', 'wod', 'hyrox', 'functional'],
-  cardio: ['run', 'swim', 'ride', 'row', 'walk', 'elliptical'],
+  cardio: ['run', 'swim', 'ride', 'row', 'walk', 'elliptical', 'stairs', 'rope'],
   stretch: ['stretching', 'mobility', 'yoga'],
 }
 export const KIND_LABEL = {
   gym: 'Gym training', hiit: 'HIIT', crossfit: 'CrossFit', wod: 'WOD', hyrox: 'Hyrox', functional: 'Functional',
-  run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking', elliptical: 'Elliptical',
+  run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking', elliptical: 'Elliptical', stairs: 'Stairs & step', rope: 'Jump rope',
   stretching: 'Stretching', mobility: 'Mobility', yoga: 'Yoga & pilates',
 }
 export const KIND_ICON = {
   gym: 'dumbbell', hiit: 'bolt', crossfit: 'kettlebell', wod: 'timer', hyrox: 'flame', functional: 'figureStrength',
-  run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps', elliptical: 'gauge',
+  run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps', elliptical: 'gauge', stairs: 'stairs', rope: 'repeat',
   stretching: 'stretch', mobility: 'person', yoga: 'sun',
 }
 // The activity (lib/activities.js SPORTS) a cardio or stretching kind is logged as.
 export const KIND_SPORT = {
-  run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike', elliptical: 'other',
+  run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike', elliptical: 'other', stairs: 'stairs', rope: 'rope',
   stretching: 'yoga', mobility: 'yoga', yoga: 'yoga',
 }
 const ALL_KINDS = Object.values(KINDS).flat()
@@ -71,6 +71,7 @@ const GUESS = [
   [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
   [/corrida|running|\brun\b|jog/i, 'run'], [/nata[cç][aã]o|swim/i, 'swim'], [/bike|bicicleta|cycl|spinning/i, 'ride'],
   [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'], [/el[ií]ptic/i, 'elliptical'],
+  [/escada|stair|\bstep\b/i, 'stairs'], [/corda|jump\s?rope|skipping/i, 'rope'],
 ]
 
 /** The kind of a routine: the one chosen for it, else guessed from its name and folder, else 'gym'. */
