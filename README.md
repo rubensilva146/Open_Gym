@@ -6,7 +6,10 @@ Minimalista, cores neutras, sem conta e sem publicidade. Os dados ficam no telem
 ## Instalar
 
 - **Android:** [descarregar a APK](https://github.com/rubensilva146/Open_Gym/releases/latest/download/Weighty.apk)
-  e instalar. Depois disso as atualizações chegam dentro da app (só a parte que muda, ~10 MB).
+  e instalar. É a app final, assinada sempre com a mesma chave: cada APK nova instala por cima.
+  Depois disso as atualizações chegam dentro da app (só a parte que muda, ~10 MB).
+  Vens da versão de teste ("Weighty" com id `.test`)? Exporta uma cópia de segurança nela,
+  instala esta, importa a cópia e só depois desinstala a de teste.
 - **iPhone:** o ficheiro `Weighty-iphone.ipa` nas [releases](https://github.com/rubensilva146/Open_Gym/releases),
   instalado com Sideloadly ou AltStore.
 - **No navegador:** [rubensilva146.github.io/Open_Gym](https://rubensilva146.github.io/Open_Gym/)

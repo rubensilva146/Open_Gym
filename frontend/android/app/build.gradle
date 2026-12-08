@@ -7,7 +7,8 @@ android {
         buildConfig = true
     }
     defaultConfig {
-        applicationId "ch.duartesantos.opengym"
+        // Weighty's own id: the final app is its own app, next to any openGym install.
+        applicationId "app.weighty"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 57
@@ -19,8 +20,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Weighty's fixed key (CI writes the ANDROID_DEBUG_KEYSTORE secret to $WEIGHTY_KEYSTORE), so
+    // every release build installs over the one before. Without it the release build is unsigned.
+    signingConfigs {
+        weighty {
+            def ks = System.getenv('WEIGHTY_KEYSTORE')
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signingConfigs.weighty.storeFile) signingConfig signingConfigs.weighty
             minifyEnabled false
             // The plugin's own META-INF/version-control-info.textproto. The release machine builds
             // outside a git checkout, so it only ever said NO_SUPPORTED_VCS_FOUND.

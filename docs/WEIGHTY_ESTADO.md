@@ -13,7 +13,7 @@
   - armazenamento seguro, leitor de código de barras (ML Kit);
   - leaflet (mapas), jsqr e lean-qr (QR);
   - cerca de 25 módulos nativos próprios: Health Connect, widgets, relógios, descanso, backup em pasta, bloqueio, atualização web, entre outros.
-- APK: o GitHub faz a build sozinho a cada envio para `main` e põe-na nas Releases. É uma build de teste (debug), com o nome de pacote do openGym mais ".test". Link fixo: github.com/rubensilva146/Open_Gym/releases/latest/download/Weighty.apk
+- APK: o GitHub faz a build sozinho a cada envio para `main` e põe-na nas Releases. É uma build de teste (debug), a app final tem o id app.weighty (build release com chave fixa). Link fixo: github.com/rubensilva146/Open_Gym/releases/latest/download/Weighty.apk
 - iPhone: o mesmo processo gera um .ipa sem assinatura, instalado com Sideloadly ou AltStore. Deixa de abrir ao fim de 7 dias.
 - Atualizações sem reinstalar: configuradas. Cada build publica também um pacote web (cerca de 10 MB); a app descarrega-o e usa-o quando volta a abrir. Ainda não foram testadas num telemóvel.
 
