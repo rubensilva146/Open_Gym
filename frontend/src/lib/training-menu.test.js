@@ -93,3 +93,19 @@ describe('training menu', () => {
     expect(buildPlanNotifications(S, now).map(x => x.body)).toEqual(['Running, at 07:00', 'Peito, at 18:00'])
   })
 })
+
+describe('stretching library', () => {
+  it('lists only catalogue stretches, by body part and search', async () => {
+    const { CATALOGUE } = await import('./exercises.js')
+    const { stretchesOf, stretchParts } = await import('./training-menu.js')
+    const all = stretchesOf(CATALOGUE)
+    expect(all.length).toBeGreaterThan(300)
+    expect(all.every(e => e.cat === 'stretching')).toBe(true)
+    const parts = stretchParts(CATALOGUE)
+    expect(parts.length).toBeGreaterThan(3)
+    const one = stretchesOf(CATALOGUE, { bp: parts[0] })
+    expect(one.length).toBeGreaterThan(0)
+    expect(one.every(e => e.bp === parts[0])).toBe(true)
+    expect(stretchesOf(CATALOGUE, { match: () => false })).toEqual([])
+  })
+})

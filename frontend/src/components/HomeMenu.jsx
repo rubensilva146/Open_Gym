@@ -44,7 +44,7 @@ export function homeMenuItems({ S, today, nav }) {
     food = t('{0} of {1} kcal', Math.round(kcal), goalsOn(S, iso).kcal)
   }
   return [
-    { id: 'today', node: <div className="card hmenu-today" data-menu="today">
+    { id: 'today', node: <div className="card tap-host hmenu-today" data-menu="today">
       <CardHead icon={SECTION_ICON.today} tint={SECTION_TINT.today} title={t(SECTION_LABEL.today)} sub={todaySub}
         open={{ onClick: () => nav('/train/today') }} action={<Icon name="chevronRight" className="chev" />} />
       {today}

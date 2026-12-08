@@ -61,8 +61,9 @@ export const groupOf = (c, S) => (typeof c?.group === 'function' ? c.group(S) : 
 // The rows of Stats' More list, each one yours to keep or drop (owner 2026-11-24). Stored as the
 // ids switched off, S.statsLinksOff, so a row new in a later version shows up on its own.
 export const STATS_LINKS = [
-  // The exercise library, out of the tab bar since Weighty: reached from Profile.
-  { id: 'exercises', label: 'Exercises' },
+  // Weighty: Plan is out of the tab bar, so its row is here. The exercise library is reached
+  // from a routine or a workout (the exercise picker), not from Profile.
+  { id: 'plan', label: 'Plan' },
   // Weighty phase 4: trends, predictions, goals with a date and milestones (views/Progress.jsx).
   { id: 'progress', label: 'Strength progress' },
   { id: 'measurements', label: 'Body measurements', needs: 'body' },

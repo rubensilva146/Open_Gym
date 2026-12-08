@@ -49,7 +49,11 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TextScalePlugin.class);
         // Settings → Screen orientation (#821), before the first frame: no turn on the way in.
         OrientationPlugin.applySaved(this);
+        // Weighty: the page from a newer downloaded bundle, when there is one (WebBundle.java).
+        registerPlugin(WebBundlePlugin.class);
+        WebBundle.boot(this);
         super.onCreate(savedInstanceState);
+        WebBundle.attach(getBridge(), getAssets());
         // After super: BridgeActivity swaps the splash theme for the app's own there, and the
         // overlay has to go on top of that one (AccentTheme.java, #980).
         AccentTheme.apply(this);

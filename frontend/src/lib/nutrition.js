@@ -21,9 +21,14 @@
 //
 // Pure: no React, no store. The view (views/Nutrition.jsx) does the writing.
 
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks']
-export const MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' }
-export const MEAL_ICON = { breakfast: 'sunrise', lunch: 'sun', dinner: 'moon', snacks: 'apple' }
+// Six meals in the order of the day. 'snacks' keeps its old key (it was the one snack before the
+// morning and evening ones came) so entries logged then land in the afternoon snack.
+export const MEALS = ['breakfast', 'morningSnack', 'lunch', 'snacks', 'dinner', 'eveningSnack']
+export const MEAL_LABEL = {
+  breakfast: 'Breakfast', morningSnack: 'Morning snack', lunch: 'Lunch',
+  snacks: 'Afternoon snack', dinner: 'Dinner', eveningSnack: 'Evening snack',
+}
+export const MEAL_ICON = { breakfast: 'sunrise', morningSnack: 'apple', lunch: 'sun', snacks: 'apple', dinner: 'moon', eveningSnack: 'apple' }
 
 export const UNITS = ['g', 'ml']
 export const NUTRIENTS = ['kcal', 'p', 'c', 'f', 'fib', 'sug', 'salt']
@@ -35,6 +40,9 @@ export const SUPP_TIME_LABEL = {
 
 export const DEFAULT_GOALS = { kcal: 2000, p: 140, c: 220, f: 70, water: 2500 }
 export const WATER_STEPS = [250, 500]
+export const WATER_GOAL_MIN = 500
+export const WATER_GOAL_MAX = 6000
+export const WATER_GOAL_CHOICES = [1500, 2000, 2500, 3000, 3500, 4000]
 
 const NAME_MAX = 80
 const AMOUNT_MAX = 10000

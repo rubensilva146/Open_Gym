@@ -92,7 +92,7 @@ describe('Stats redesign: Overview', () => {
     mount(Object.assign(clone(DEF), buildDemoState()))
     const list = card('#stats-body [data-stats-links]')
     const titles = [...list.querySelectorAll('.lrow-t')].map(t => t.textContent)
-    expect(titles.slice(0, 4)).toEqual(['Strength progress', 'Exercises', 'Body measurements', 'Progress photos'])
+    expect(titles.slice(0, 4)).toEqual(['Plan', 'Strength progress', 'Body measurements', 'Progress photos'])
     expect(titles).toContain('Your year')
     // rows, not cards with a paragraph and an Open button
     expect(btn(host, 'Open')).toBeUndefined()

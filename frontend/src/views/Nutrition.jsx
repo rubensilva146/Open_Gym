@@ -5,7 +5,8 @@ import { useUI } from '../store/useUI.js'
 import { t, getLang, useLang } from '../lib/i18n.js'
 import { fmtDate, fmtNum, todayISO, uid, DAYS } from '../lib/format.js'
 import {
-  MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, WATER_STEPS,
+  MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, WATER_STEPS, DEFAULT_GOALS,
+  WATER_GOAL_MIN, WATER_GOAL_MAX, WATER_GOAL_CHOICES,
   mealsOn, entryTotals, sumTotals, goalsOf, foodsOf, recentFoods, matchesQuery, withStamped,
   entryFromFood, quickEntry, readEntry, readFood, copyMeal, supplementsOf, suppTaken, withSuppTaken,
   waterOn, withWater, shiftDay, macroKcal, macrosFromSplit, progressOf, averageTotals, readSupp,
@@ -21,7 +22,7 @@ import { scanCode, webScanner, MODULE_MISSING } from '../lib/scan.js'
 import Icon from '../components/Icon.jsx'
 import CameraScan from '../components/CameraScan.jsx'
 import CardHead from '../components/CardHead.jsx'
-import { Button, NumberField, Row, Segmented, SearchField, SelectRow, Switch, TextField } from '../components/ui.jsx'
+import { Button, NumberField, Row, Segmented, SearchField, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
 import './Nutrition.css'
 
@@ -568,6 +569,27 @@ function Goals({ close }) {
 
 const goalsSheet = () => openSheet(close => <Goals close={close} />)
 
+// The water goal on its own: the one goal people change often, one tap from the water card.
+function WaterGoal({ close }) {
+  const S = useStore(s => s.S)
+  const [ml, setMl] = useState(goalsOf(S).water || DEFAULT_GOALS.water)
+  const save = () => {
+    update(s => { s.nutritionGoals = { ...goalsOf(s), water: Math.min(WATER_GOAL_MAX, Math.max(WATER_GOAL_MIN, Math.round(Number(ml) || 0))) } })
+    close()
+    toast(t('Goals saved'))
+  }
+  return <>
+    <h3>{t('Water per day')}</h3>
+    <p className="muted small">{t('How much water you want to drink each day.')}</p>
+    <Stepper value={ml} min={WATER_GOAL_MIN} max={WATER_GOAL_MAX} step={250} decimal={false} unit="ml" ariaLabel={t('Water per day')} onChange={setMl} />
+    <div className="nu-actions">
+      {WATER_GOAL_CHOICES.map(x => <Button key={x} size="sm" variant={x === ml ? 'primary' : undefined} onClick={() => setMl(x)}>{fmtNum(x / 1000)} L</Button>)}
+    </div>
+    <Button variant="primary" onClick={save}>{t('Save')}</Button>
+  </>
+}
+const waterGoalSheet = () => openSheet(close => <WaterGoal close={close} />)
+
 function SuppEditor({ id, supp, close }) {
   const [name, setName] = useState(supp?.name || '')
   const [dose, setDose] = useState(supp?.dose || '')
@@ -707,7 +729,7 @@ const remindersSheet = () => openSheet(close => <Reminders close={close} />)
 
 const AG_ICON = { water: 'drop', supp: 'pill', protein: 'target', pre: 'dumbbell', post: 'dumbbell' }
 /** The meal a time of day falls in, for adding food from the agenda. */
-const mealAt = m => (m < 10 * 60 + 30 ? 'breakfast' : m < 15 * 60 ? 'lunch' : m < 18 * 60 ? 'snacks' : 'dinner')
+const mealAt = m => (m < 9 * 60 + 30 ? 'breakfast' : m < 12 * 60 ? 'morningSnack' : m < 15 * 60 ? 'lunch' : m < 18 * 60 + 30 ? 'snacks' : m < 21 * 60 + 30 ? 'dinner' : 'eveningSnack')
 
 function AgendaCard({ S, d }) {
   const label = it => it.kind === 'water' ? t('A glass of water')
@@ -855,9 +877,10 @@ export function Nutrition() {
 
     <div className="card">
       <CardHead icon="drop" tint="var(--blue)" title={t('Water')} sub={fmtNum(water) + ' / ' + fmtNum(goals.water) + ' ml'}
-        action={water > 0 ? <Button size="sm" variant="ghost" icon="minus" onClick={() => addWater(-WATER_STEPS[0])} aria-label={t('Less water')} /> : null} />
+        action={<Button size="sm" variant="ghost" icon="target" onClick={waterGoalSheet}>{t('Goal')}</Button>} />
       <Bar value={water} goal={goals.water} color="var(--blue)" />
       <div className="nu-actions">
+        {water > 0 && <Button size="sm" variant="ghost" icon="minus" onClick={() => addWater(-WATER_STEPS[0])} aria-label={t('Less water')} />}
         {WATER_STEPS.map(ml => <Button key={ml} size="sm" icon="plus" onClick={() => addWater(ml)}>{fmtNum(ml)} ml</Button>)}
       </div>
     </div>

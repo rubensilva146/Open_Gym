@@ -33,7 +33,8 @@ import './Tour.css'
 // What each stop says. Literal t() calls, so check-source-strings sees every one.
 const COPY = {
   today: () => [t('Today at a glance'), t('Today’s session lives here. One tap and you’re lifting. On a rest day it says so, no guilt trip.')],
-  'go-plan': () => [t('Off to Plan'), t('Your routines live behind this tab. Tap Plan.')],
+  'go-profile-plan': () => [t('Off to Plan'), t('Your plan lives in your profile. Tap Profile.')],
+  'go-plan': () => [t('Off to Plan'), t('Your routines and your week are here. Tap Plan.')],
   'plan-mode': () => [t('Week or rotation'), t('Train on fixed weekdays, or run your routines in a loop where the next one waits for you.')],
   'plan-views': () => [t('Your routines'), t('Schedule says when, Routines says what. Build your own or grab a starter plan.')],
   'plan-body': () => [t('Muscles at a glance'), t('The little body shows what each day works, so leg day can’t hide.')],
@@ -57,6 +58,7 @@ const COPY = {
   done: () => [t('You’re set'), t('Want more? Each of these is a short guided run. You’ll find them again in Settings → About & updates.')],
 
   'p-intro': () => [t('Build your first plan'), t('This one is for real: we build a routine together and it lands in your plan when you tap Save. Bail before that and nothing stays behind.')],
+  'p-go-profile': () => [t('Off to Plan'), t('Routines are made in Plan, in your profile. Tap Profile.')],
   'p-go': () => [t('Off to Plan'), t('Routines are made in Plan. Tap it.')],
   'p-views': () => [t('Routines'), t('New routines start on the Routines side. Tap Routines.')],
   'p-new': () => [t('A new routine'), t('Tap New routine. It stays a draft until you save it.')],
@@ -71,8 +73,6 @@ const COPY = {
   'p-loop': () => [t('Add it to the loop'), t('Tap Add and pick your new routine. The loop runs in that order.')],
   'p-done': () => [t('That’s a plan'), t('Home shows it on its day and Start opens it. Change it any time right here.')],
 
-  'c-go-profile': () => [t('The exercise library'), t('Custom exercises live with the rest, in your profile. Tap it.')],
-  'c-go': () => [t('The exercise library'), t('Every exercise is one tap away. Tap Exercises.')],
   'c-intro': () => [t('Your own exercise'), t('Missing one? Make it. It works like any other: routines, workouts, records, the body map, backups and sync. Nothing is created until you tap Create.')],
   'c-new': () => [t('Create your own exercise'), t('It’s the first row of the list. Tap it.')],
   'c-name': () => [t('Name it'), t('Call it what you call it. Other names you add help the search find it.')],

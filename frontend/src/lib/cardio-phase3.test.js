@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { CARDIO_PLANS, sessionsOf, planProgress, sessionTimer, withSessionDone, cardioPlanOf } from './cardio-plans.js'
+import { CARDIO_PLANS, sessionsOf, planProgress, sessionTimer, withSessionDone, cardioPlanOf, planById, zoneBpm, maxHrOf } from './cardio-plans.js'
 import { LIBRARY, libraryItem } from './wod-library.js'
 import { PARTS, splitsOf, racesOf, bestOf } from './hyrox.js'
 import { cardioRecords, runBests, paceText } from './cardio-records.js'
-import { cleanWod, segmentsOf, roundsOf, cuesBetween, minutesOf, PREP } from './wod-timer.js'
+import { cleanWod, segmentsOf, roundsOf, cuesBetween, minutesOf, PREP, stateAt } from './wod-timer.js'
 import { SPORTS } from './activities.js'
 
 describe('running intervals and steps in the timer', () => {
@@ -22,17 +22,29 @@ describe('running intervals and steps in the timer', () => {
 })
 
 describe('cardio plans', () => {
-  it('gives every plan three sessions a week, each a usable timer', () => {
+  it('gives every plan three or four sessions a week, each a usable timer with its zones', () => {
     for (const p of CARDIO_PLANS) {
-      for (const wk of p.weeks) expect(wk).toHaveLength(3)
+      for (const wk of p.weeks) expect(wk.length === 3 || (p.zones && wk.length === 4), p.id).toBe(true)
       for (const s of sessionsOf(p)) {
         const c = cleanWod(sessionTimer(p, s))
         expect(c.mode).toBe('steps')
+        expect(c.steps.length).toBe(s.steps.length)   // nothing cut off
         expect(c.steps.at(-2).kind).toBe('work')   // no walk right before the cool-down
+        for (const x of c.steps) expect(x.z >= 1 && x.z <= 5, p.id + ' ' + s.key).toBe(true)
       }
     }
+    expect(CARDIO_PLANS.map(p => p.id)).toEqual(['c5k', 'c10k', 'chalf', 'base', 'vo2', 'f5k', 'cmar'])
+    expect(sessionsOf(planById('cmar')).at(-1)).toMatchObject({ title: 'Race: marathon', min: 250 })
     expect(sessionsOf(CARDIO_PLANS[0])).toHaveLength(27)
     expect(sessionsOf(CARDIO_PLANS[0]).at(-1).min).toBe(40)
+  })
+  it('gives each zone its beats per minute from the maximum heart rate', () => {
+    expect(zoneBpm(2, 190)).toEqual([114, 133])
+    expect(zoneBpm(5, 190)).toEqual([171, 190])
+    expect(zoneBpm(2, null)).toBe(null)
+    expect(maxHrOf({ maxHr: 188 })).toBe(188)
+    expect(maxHrOf({ maxHr: 90 })).toBe(null)
+    expect(stateAt(sessionTimer(planById('vo2'), sessionsOf(planById('vo2'))[0]), 10000 + 5 * 60000 + 1000)).toMatchObject({ kind: 'work', z: 5 })
   })
   it('follows where you are', () => {
     let S = { cardioPlan: { id: 'c5k', start: '2026-12-01', done: {} } }

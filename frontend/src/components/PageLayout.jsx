@@ -94,9 +94,9 @@ function LayoutGroup({ page, group, cards, S, update }) {
             </button>}
             <span className="lay-name">{name}{empty && <span className="lay-hint">{t('Shows up when there is something to show')}</span>}{note && <span className="lay-hint" data-dismissed>{t(note)}</span>}</span>
             <span className="lay-move">
-              <button type="button" className="vh" aria-label={t('Move {0} up', name)} disabled={i === 0}
+              <button type="button" className="iconbtn lay-arrow" aria-label={t('Move {0} up', name)} disabled={i === 0}
                 onClick={() => update(s => { moveCard(s, page, c.id, -1) })}><Icon name="chevronUp" /></button>
-              <button type="button" className="vh" aria-label={t('Move {0} down', name)} disabled={i === cards.length - 1}
+              <button type="button" className="iconbtn lay-arrow" aria-label={t('Move {0} down', name)} disabled={i === cards.length - 1}
                 onClick={() => update(s => { moveCard(s, page, c.id, 1) })}><Icon name="chevronDown" /></button>
             </span>
           </div>

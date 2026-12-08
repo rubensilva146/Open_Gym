@@ -34,7 +34,7 @@ export function cleanWod(c = {}) {
   if (c.mode === 'steps') {
     const steps = (Array.isArray(c.steps) ? c.steps : [])
       .filter(x => x && STEP_KINDS.includes(x.kind) && Number(x.sec) >= 1)
-      .map(x => ({ kind: x.kind, sec: Math.min(7200, Math.round(Number(x.sec))) })).slice(0, STEPS_MAX)
+      .map(x => ({ kind: x.kind, sec: Math.min(7200, Math.round(Number(x.sec))), ...(x.z >= 1 && x.z <= 5 ? { z: Math.round(x.z) } : {}) })).slice(0, STEPS_MAX)
     if (steps.length) return { mode: 'steps', steps, title: String(c.title || '').slice(0, 80), sport: String(c.sport || 'run').slice(0, 20), ...(c.plan ? { plan: String(c.plan).slice(0, 40) } : {}) }
   }
   const mode = WOD_MODES.includes(c.mode) ? c.mode : 'emom'
@@ -50,7 +50,7 @@ export function segmentsOf(cfg) {
   const out = [{ kind: 'prep', sec: PREP, round: 0 }]
   if (c.mode === 'steps') {
     let r = 0
-    for (const x of c.steps) { if (x.kind === 'work') r++; out.push({ kind: x.kind, sec: x.sec, round: r }) }
+    for (const x of c.steps) { if (x.kind === 'work') r++; out.push({ kind: x.kind, sec: x.sec, round: r, ...(x.z ? { z: x.z } : {}) }) }
     return out
   }
   if (c.mode === 'intervals') {
@@ -96,7 +96,7 @@ export function stateAt(cfg, ms) {
     const s = segs[i]
     if (t < start + s.sec) {
       const inSeg = t - start
-      return { i, kind: s.kind, round: s.round, left: Math.ceil(s.sec - inSeg), inSeg, elapsed: Math.max(0, t - PREP), done: false }
+      return { i, kind: s.kind, round: s.round, ...(s.z ? { z: s.z } : {}), left: Math.ceil(s.sec - inSeg), inSeg, elapsed: Math.max(0, t - PREP), done: false }
     }
     start += s.sec
   }

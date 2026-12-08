@@ -38,11 +38,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # the whole history: NATIVE_REV below is the last commit that changed the native code
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # Updates without a new APK (lib/web-update.js): this build's number, and the last commit that
+      # touched the native side. A phone takes a newer page only when that commit is its APK's own.
+      - name: Build stamp
+        run: |
+          echo "WEB_BUILD=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "NATIVE_REV=$(git log -1 --format=%h -- frontend/android frontend/ios frontend/package.json frontend/package-lock.json frontend/capacitor.config.json frontend/capacitor.config.ts)" >> "$GITHUB_ENV"
+          echo "VITE_UPDATE_REPO=${{ github.repository }}" >> "$GITHUB_ENV"
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
@@ -57,6 +66,13 @@ jobs:
         working-directory: frontend/android
         run: ./gradlew --no-daemon assemblePlayDebug
       - run: cp frontend/android/app/build/outputs/apk/play/debug/app-play-debug.apk openGym-android.apk
+      # The page alone, without the exercise media (those stay in the APK): the in-app update.
+      - name: Pack the web update
+        run: |
+          WEBZIP="web-${WEB_BUILD}-${NATIVE_REV}.zip"
+          (cd frontend/dist && zip -qr -9 "../../$WEBZIP" . -x 'exercise-media/*')
+          echo "WEBZIP=$WEBZIP" >> "$GITHUB_ENV"
+          ls -l "$WEBZIP"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: android
@@ -68,9 +84,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-${{ github.run_number }}"
-          gh release create "$TAG" openGym-android.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+          gh release create "$TAG" openGym-android.apk "$WEBZIP" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "Android ($TAG)" \
-            --notes "Abre este ficheiro no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam."
+            --notes "Abre este ficheiro no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam. Com a app já instalada, esta versão chega sozinha (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
 
   iphone:
     runs-on: macos-26

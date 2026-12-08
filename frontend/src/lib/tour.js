@@ -40,7 +40,9 @@ const KEY = 'gym_tour_v1'
      tick, a row this device does not have) is passed over rather than shown pointing at nothing. */
 export const STEPS = [
   { id: 'today', route: '/home', anchor: 'today' },
-  { id: 'go-plan', route: '/home', anchor: 'tab-plan', go: '/plan' },
+  // Weighty: Plan left the tab bar for a row in Profile, so the way there is Profile, then Plan.
+  { id: 'go-profile-plan', route: '/home', anchor: 'tab-stats', go: '/stats' },
+  { id: 'go-plan', route: '/stats', anchor: 'stats-plan', go: '/plan' },
   { id: 'plan-mode', route: '/plan', anchor: 'plan-mode' },
   { id: 'plan-views', route: '/plan', anchor: 'plan-views' },
   { id: 'plan-body', route: '/plan', anchor: 'plan-body', when: c => c.plannedDays, optional: true },
@@ -74,7 +76,8 @@ const scheduled = c => c.has('plan-week') || c.has('plan-loop-add')
 // leaves nothing behind, and saved into the real plan only by the Save on its card.
 const PLAN = [
   { id: 'p-intro', route: null, anchor: null },
-  { id: 'p-go', route: null, anchor: 'tab-plan', go: '/plan' },
+  { id: 'p-go-profile', route: null, anchor: 'tab-stats', go: '/stats', skip: c => /^\/plan(\/|$)/.test(c.path || '') },
+  { id: 'p-go', route: null, anchor: 'stats-plan', go: '/plan' },
   // "New routine" is on the Routines side of Plan; already there, this one is passed over.
   { id: 'p-views', route: '/plan', anchor: 'plan-views', open: true, until: c => c.has('plan-new'), skip: c => c.has('plan-new') },
   { id: 'p-new', route: '/plan', anchor: 'plan-new', go: /^\/plan\/r\/[^/]+$/, sandbox: 'plan' },
@@ -99,8 +102,6 @@ const madeEx = c => (c.S?.customEx?.length || 0) > (c.entry.customEx || 0)
 const CUSTOM = [
   { id: 'c-intro', route: null, anchor: null },
   // The library sits in Profile: there first, then its Exercises row (both passed over once there).
-  { id: 'c-go-profile', route: null, anchor: 'tab-stats', go: '/stats', skip: c => /^\/library(\/|$)/.test(c.path || '') },
-  { id: 'c-go', route: null, anchor: 'stats-exercises', go: '/library' },
   { id: 'c-new', route: '/library', anchor: 'lib-new', open: true, until: c => c.sheets > 0 },
   { id: 'c-name', route: '/library', anchor: 'cx-name', open: true, sheet: true, lost: c => !c.sheets, back: 'c-new' },
   { id: 'c-bp', route: '/library', anchor: 'cx-bp', open: true, sheet: true, lost: c => !c.sheets, back: 'c-new' },
@@ -129,7 +130,7 @@ const EDIT = [
   { id: 'e-options', route: '/history', anchor: 'wd-options', sheet: true, sandbox: 'edit', lost: c => !c.sheets, back: 'e-row' },
   { id: 'e-back', route: '/history', anchor: 'history-back', go: '/stats', sandbox: 'edit' },
   { id: 'e-measure', route: '/stats', anchor: 'stats-measure', sandbox: 'edit' },
-  { id: 'e-routines', route: '/stats', anchor: 'tab-plan', sandbox: 'edit' },
+  { id: 'e-routines', route: '/stats', anchor: 'stats-plan', sandbox: 'edit', optional: true },
   { id: 'e-cant', route: null, anchor: null, sandbox: 'edit' },
   { id: 'e-done', route: null, anchor: null },
 ]

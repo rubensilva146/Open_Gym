@@ -29,8 +29,8 @@ import Tour, { _setAnchorWait } from './Tour.jsx'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 const ANCHORS = ['today', 'start', 'plan-mode', 'plan-views', 'plan-menu', 'lib-search', 'lib-filters', 'set', 'tick', 'swipe', 'workout-more', 'finish', 'stats-tiles',
-  'settings-look', 'settings-units', 'settings-data', 'tab-home', 'tab-plan', 'tab-stats', 'stats-exercises', 'settings-gear']
-const TABS = { 'tab-home': '/home', 'tab-plan': '/plan', 'tab-stats': '/stats', 'stats-exercises': '/library', 'settings-gear': '/settings' }
+  'settings-look', 'settings-units', 'settings-data', 'tab-home', 'tab-stats', 'stats-plan', 'settings-gear']
+const TABS = { 'tab-home': '/home', 'tab-stats': '/stats', 'stats-plan': '/plan', 'settings-gear': '/settings' }
 let root, host, where, tapped, made
 function Screens({ skip = [] }) {
   const nav = useNavigate()
@@ -176,7 +176,7 @@ describe('the stops', () => {
     expect(card().textContent).toMatch(/Step 1 of \d+/)
     expect(btn('Back')).toBeUndefined()
     await click(btn('Next'))
-    expect(step()).toBe('go-plan')
+    expect(step()).toBe('go-profile-plan')
     await click(btn('Back'))
     expect(step()).toBe('today')
     expect(readTour().at).toBe('today')
@@ -247,7 +247,7 @@ describe('the stops', () => {
 describe('the ways between screens', () => {
   it('points at the real tab and waits for the tap, then goes on on the new screen', async () => {
     await run('go-plan')
-    expect(where).toBe('/home')
+    expect(where).toBe('/stats')
     expect(card().textContent).toContain('Tap Plan')
     expect(btn('Next')).toBeUndefined()
     expect(btn('Show me')).toBeTruthy()
@@ -255,14 +255,14 @@ describe('the ways between screens', () => {
     expect(document.querySelectorAll('.tour-block').length).toBe(4)
     await settle(300)
     expect(step()).toBe('go-plan')   // it waits
-    await click(anchor('tab-plan'))
-    expect(tapped).toBe('tab-plan')
+    await click(anchor('stats-plan'))
+    expect(tapped).toBe('stats-plan')
     expect(where).toBe('/plan')
     expect(step()).toBe('plan-mode')
     // Back takes the tour to the screen the way started from, to be shown again
     await click(btn('Back'))
     expect(step()).toBe('go-plan')
-    expect(where).toBe('/home')
+    expect(where).toBe('/stats')
   })
   it('Show me taps it for you', async () => {
     await run('go-stats')
@@ -389,8 +389,10 @@ describe('Build your first plan', () => {
     await run(null, 'plan')
     expect(step()).toBe('p-intro')
     await click(btn('Next'))
+    expect(step()).toBe('p-go-profile')
+    await click(anchor('tab-stats'))
     expect(step()).toBe('p-go')
-    await click(anchor('tab-plan'))
+    await click(anchor('stats-plan'))
     // already on the Routines side: straight to New routine, in the copy
     expect(step()).toBe('p-new')
     expect(useStore.getState().tourSandbox).toBe(true)
@@ -435,7 +437,8 @@ describe('Build your first plan', () => {
   it('quitting halfway (Escape on the name) leaves nothing either, and keeps no resume point', async () => {
     await run(null, 'plan')
     await click(btn('Next'))
-    await click(anchor('tab-plan'))
+    await click(anchor('tab-stats'))
+    await click(anchor('stats-plan'))
     await click(anchor('plan-new'))
     expect(step()).toBe('p-name')
     await key('Escape')
@@ -457,7 +460,8 @@ describe('Build your first plan', () => {
   it('Save waits for an exercise, and closing the picker empty goes back to Add exercise', async () => {
     await run(null, 'plan')
     await click(btn('Next'))
-    await click(anchor('tab-plan'))
+    await click(anchor('tab-stats'))
+    await click(anchor('stats-plan'))
     await click(anchor('plan-new'))
     await click(btn('Next'))
     await click(anchor('routine-add'))
@@ -505,10 +509,6 @@ describe('Create your own exercise', () => {
   const toForm = async () => {
     await run(null, 'custom')
     await click(btn('Next'))
-    expect(step()).toBe('c-go-profile')
-    await click(anchor('tab-stats'))
-    expect(step()).toBe('c-go')
-    await click(anchor('stats-exercises'))
     expect(step()).toBe('c-new')
     await click(anchor('lib-new'))
     await settle(300)

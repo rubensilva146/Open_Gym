@@ -154,4 +154,5 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 5. **Fase 5, hábitos** (feita): 87, 89, 90, 17, 78, 93.
 6. **Fase 6, nativo e dados** (feita): 3, 73, 74, 99, 42.
 7. **Fase 7** (por fazer, escolhida a 8 de dezembro): 71, 5, 9, 10, 11, 23, 25, 46, 47, 92.
+Correções de 8 de dezembro (feitas): barra só com Início, Começar e Perfil; escolher o rigor da sequência já não abre o dia; Musculação "Meus" só com os treinos do utilizador; Cardio sem temporizador e com planos por zonas cardíacas; nutrição com meta de água e 6 refeições; biblioteca só de alongamentos; setas para ordenar as caixas do Início; Exercícios fora do Perfil; atualizações sem reinstalar a APK.
 Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.

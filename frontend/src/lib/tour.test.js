@@ -13,7 +13,7 @@ afterEach(() => { localStorage.clear(); closeTour() })
 describe('steps', () => {
   it('runs Home, Plan, the workout, Stats, Settings and a closing card, in that order', () => {
     const routes = tourSteps({}).map(s => s.route).filter((r, i, all) => r !== all[i - 1])
-    expect(routes).toEqual(['/home', '/plan', '/workout', '/home', '/stats', '/home', '/settings', null])
+    expect(routes).toEqual(['/home', '/stats', '/plan', '/workout', '/home', '/stats', '/home', '/settings', null])
     expect(tourSteps({}).at(-1)).toMatchObject({ id: 'done', anchor: null })
   })
   it('never jumps between screens: each change of screen is a stop on the real control that leads there', () => {
@@ -28,7 +28,7 @@ describe('steps', () => {
       })
     }
     // the tab bar's own buttons, the gear and the back buttons
-    expect(STEPS.filter(s => s.go).map(s => s.anchor)).toEqual(['tab-plan', 'tab-stats', 'tab-home', 'settings-gear'])
+    expect(STEPS.filter(s => s.go).map(s => s.anchor)).toEqual(['tab-stats', 'stats-plan', 'tab-stats', 'tab-home', 'settings-gear'])
     // into the practice workout through the Start button, which the tour takes for itself
     expect(STEPS.find(s => s.id === 'start')).toMatchObject({ anchor: 'start', intercept: true, route: '/plan' })
   })
@@ -162,8 +162,8 @@ describe('ways to another screen', () => {
   })
   it('is passed over when that screen is on already, or by its own rule', () => {
     const has = () => false
-    expect(passOver(step('c-go'), { path: '/library', has })).toBe(true)
-    expect(passOver(step('c-go'), { path: '/home', has })).toBe(false)
+    expect(passOver(step('p-go-profile'), { path: '/plan', has })).toBe(true)
+    expect(passOver(step('p-go-profile'), { path: '/home', has })).toBe(false)
     expect(passOver(step('b-up'), { path: '/settings', has })).toBe(true)
     expect(passOver(step('b-up'), { path: '/settings/about', has })).toBe(false)
     expect(passOver(step('p-views'), { path: '/plan', has: n => n === 'plan-new' })).toBe(true)

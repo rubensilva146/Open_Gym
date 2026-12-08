@@ -51,6 +51,12 @@ startMediaSync(useStore)
 startNativeKeyboard()
 // The daily-form check-in feeds the automatic deload suggestion (lib/deload-cycle.js).
 registerDailyFormSource()
+// Weighty: a newer page without a new APK (lib/web-update.js, Android only), with a longer toast.
+if (MOBILE) {
+  Promise.all([import('./lib/web-update.js'), import('./store/useUI.js')])
+    .then(([w, ui]) => w.startWebUpdates((msg, o) => ui.useUI.getState().toast(msg, { ...o, ms: 12000 })))
+    .catch(() => {})
+}
 
 // Not in the mobile build: the native shell already serves everything from disk.
 if (!MOBILE && 'serviceWorker' in navigator && location.protocol === 'https:') {

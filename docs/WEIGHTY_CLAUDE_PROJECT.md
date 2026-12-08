@@ -64,19 +64,19 @@ sincronizar com um servidor próprio.
 - As imagens dos exercícios têm licença própria e não podem ser usadas em ferramentas de IA nem em tamanhos maiores fora das apps oficiais.
 
 ### Estrutura da app
-Barra de baixo: **Início · Plano · Começar · Perfil**.
+Barra de baixo: **Início · Começar · Perfil** (o Plano está no Perfil).
 
-**Início**: cartões que se podem reordenar, recolher ou esconder (Personalizar):
+**Início**: cartões que se podem reordenar (setas), recolher ou esconder: botão no topo, ao lado da roda dentada:
 - **Hoje**: os treinos planeados para o dia, com hora, alarme e Começar.
-- **Musculação**: treinos criados, por divisão (Ginásio, HIIT, CrossFit, WOD, Hyrox, Funcional), botão "Novo treino" e o **Temporizador**.
-- **Cardio**: treinos criados, por divisão (Corrida, Natação, Bicicleta, Remo, Caminhada, Elíptica), mais o Temporizador.
+- **Musculação**: "Meus" mostra só os treinos criados por ti; os prontos ficam na divisão (Ginásio, HIIT, CrossFit, WOD, Hyrox, Funcional). Botão "Novo treino" e o **Temporizador**.
+- **Cardio**: treinos criados, por divisão (Corrida, Natação, Bicicleta, Remo, Caminhada, Elíptica), Corrida com GPS e Planos de corrida (sem temporizador).
 - **Nutrição**: as calorias do dia; abre o diário.
-- **Alongamento**: rotinas de Alongamentos, Mobilidade e Yoga.
+- **Alongamento**: rotinas e uma **biblioteca só de alongamentos** (466, do catálogo aberto), por zona do corpo e com pesquisa.
 - A semana, Check-in do ginásio (QR), Peso corporal e a Sequência de semanas.
 
-**Plano**: semana fixa ou rotação, as rotinas e os programas.
+**Plano** (Perfil → Plano): semana fixa ou rotação, as rotinas e os programas.
 **Começar**: inicia ou retoma o treino.
-**Perfil**: estatísticas, corpo, exercícios e definições.
+**Perfil**: estatísticas, Plano, corpo e definições (os exercícios veem-se ao criar um treino ou no próprio treino).
 
 ---
 
@@ -100,16 +100,16 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - Metas de cardio. Importação do Health Connect (Android) e da Saúde (iPhone).
 - **Escada/step, saltar à corda e Hyrox** como desportos.
 - Temporizador com **intervalos de corrida**, **biblioteca de WODs, Hyrox e intervalos prontos** e **simulação de Hyrox com parciais** e melhores tempos.
-- **Planos de corrida** (do zero aos 5 km, 5 aos 10 km, 10 km à meia maratona) que tocam no temporizador.
+- **Planos de corrida** (do zero aos 5 km, 5 aos 10 km, 10 km à meia maratona) e **planos por zonas cardíacas como no Garmin** (base aeróbica em zona 2, VO2 máx., 5 km mais rápidos, meia à maratona), com a FC máxima definida pelo utilizador e cada passo com a zona e os bpm.
 - **Recordes de cardio**: mais longo, mais longe, mais rápido, e tempos estimados de 5 km, 10 km, meia e maratona.
 - Relógios: Apple Watch, Wear OS e Garmin, com o descanso a vibrar no pulso.
 
 **Nutrição**
-- Diário com 4 refeições, calorias, proteína, hidratos, gordura, fibra, açúcar e sal.
+- Diário com 6 refeições (pequeno-almoço, lanche da manhã, almoço, lanche da tarde, jantar, lanche da noite), calorias, proteína, hidratos, gordura, fibra, açúcar e sal.
 - Base de alimentos comuns, alimentos próprios, Open Food Facts e leitor de código de barras.
 - Adição rápida, "igual a ontem" e **refeições favoritas**.
 - Metas diárias, com **mais calorias em dias de treino e menos em dias de descanso**.
-- Água com metas e lembretes; suplementos com hora e lembretes; agenda do dia.
+- Água com meta diária escolhida no próprio cartão (botão Meta) e lembretes; suplementos com hora e lembretes; agenda do dia.
 - **Objetivo cut/manter/bulk** que preenche as metas a partir do peso; **ciclo de hidratos** e **mais água em dias de treino**.
 - **Lembrete de proteína** (só quando falta) e **lembretes para comer antes e depois do treino**.
 - **Stock de suplementos** com aviso quando está a acabar.
@@ -136,7 +136,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - **Exportar para Excel** (.xlsx com uma folha para treinos, corpo, atividades e alimentação), além do CSV e do relatório em PDF.
 
 **Dados e sistema**
-- Funciona offline e como app instalável no navegador. Widgets e Live Activity no telemóvel.
+- Funciona offline e como app instalável no navegador. **Atualizações sem reinstalar** no Android: a app descarrega a parte nova sozinha e usa-a ao reabrir (só mudanças nativas pedem APK nova). Widgets e Live Activity no telemóvel.
 - Cópias de segurança (JSON, ZIP, WebDAV, automáticas no Android), exportação CSV e relatório PDF.
 - Importação de Strong, Hevy e outras apps.
 - Partilha de treinos e planos por QR ou link.

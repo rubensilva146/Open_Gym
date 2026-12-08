@@ -8,6 +8,7 @@ import {
   SECTION_LABEL, SECTION_ICON, SECTION_TINT, KINDS, KIND_LABEL, KIND_ICON,
   sectionOfKind, kindOfRoutine, routinesOf, withPlanItem, withRoutineKind, dayPlanOf,
   doneOn, planDone, withPlanDone, activityFor,
+  isStarterRoutine, stretchParts, stretchesOf,
 } from '../lib/training-menu.js'
 import { withActivity } from '../lib/activities.js'
 import { shiftDay } from '../lib/nutrition.js'
@@ -15,18 +16,20 @@ import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { startOrPreview } from '../components/StartSheets.jsx'
 import { ActivityRow, distText } from '../components/ActivitySheet.jsx'
-import { CARDIO_PLANS, planProgress, stepText } from '../lib/cardio-plans.js'
+import { CARDIO_PLANS, planProgress, stepText, maxHrOf, zoneBpm, ZONE_NAME, MAX_HR_MIN, MAX_HR_MAX } from '../lib/cardio-plans.js'
 import { cardioRecords, runBests, hyroxBest, paceText } from '../lib/cardio-records.js'
 import { SPORT_LABEL, SPORT_ICON } from '../lib/activities.js'
 import { clockText } from '../lib/wod-timer.js'
 import { QUICK_MINUTES, QUICK_EQUIP, QUICK_FOCUS, quickWorkout, strengthTest, lastTest, makeRoutine, TEST_NAME, TEST_EVERY_WEEKS } from '../lib/habits.js'
 import { mainLifts } from '../lib/progress.js'
-import { exOr } from '../lib/exercises.js'
+import { exOr, allExercises, matchExercise } from '../lib/exercises.js'
+import { Thumb } from '../components/Media.jsx'
+import { exerciseNameFor } from '../lib/i18n.js'
 import { exerciseNameText } from '../lib/format.js'
-import { workoutDetailSheet, confirmSheet } from '../sheets.jsx'
+import { workoutDetailSheet, confirmSheet, exerciseDetailSheet, addToRoutineSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
-import { Button, NumberField, Row, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
+import { Button, NumberField, Row, SearchField, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
 import WodTimer from './WodTimer.jsx'
 import GpsRun from './GpsRun.jsx'
 import './TrainingMenu.css'
@@ -208,7 +211,7 @@ function DayItem({ x, d }) {
 }
 
 function RoutinesCard({ S, section, kind, nav }) {
-  const list = routinesOf(S, section, kind)
+  const list = routinesOf(S, section, kind).filter(r => kind || !isStarterRoutine(r))
   const add = () => {
     const r = { id: uid(), name: kind ? t(KIND_LABEL[kind]) : t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
     const k = kind || KINDS[section][0]
@@ -270,7 +273,8 @@ function Section({ S, section, nav }) {
   const [kind, setKind] = useState(null)
   return <>
     <div className="chips tm-kinds" role="radiogroup" aria-label={t('Division')}>
-      <button type="button" role="radio" aria-checked={!kind} className={'chip nocap' + (!kind ? ' on' : '')} onClick={() => setKind(null)}>{t('All')}</button>
+      {/* Weighty: the first chip is the workouts you made; the ready-made ones are under their kind. */}
+      <button type="button" role="radio" aria-checked={!kind} className={'chip nocap' + (!kind ? ' on' : '')} onClick={() => setKind(null)}>{t('Mine')}</button>
       {KINDS[section].map(k => <button key={k} type="button" role="radio" aria-checked={kind === k}
         className={'chip nocap ichip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}><Icon name={KIND_ICON[k]} />{t(KIND_LABEL[k])}</button>)}
     </div>
@@ -280,7 +284,7 @@ function Section({ S, section, nav }) {
         sub={t('Distance, pace and route')} open={{ onClick: () => nav('/train/gps') }} action={<Icon name="chevronRight" className="chev" />} />
     </div>}
     {/* The HIIT / WOD timer (views/WodTimer.jsx): for the classes and WODs that need only a clock. */}
-    {section !== 'stretch' && <div className="card tap-host hmenu-card">
+    {section === 'strength' && <div className="card tap-host hmenu-card">
       <CardHead icon="timer" tint="var(--acc)" eyebrow={section === 'cardio' ? t('Intervals · Hyrox') : 'EMOM · AMRAP · Tabata · Hyrox'} title={t('Timer')}
         sub={t('WODs, intervals and Hyrox')} open={{ onClick: () => nav('/train/timer?from=' + section) }} action={<Icon name="chevronRight" className="chev" />} />
     </div>}
@@ -289,8 +293,34 @@ function Section({ S, section, nav }) {
     {section === 'strength' && <StrengthTestCard S={S} />}
     {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
     <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
+    {section === 'stretch' && <StretchLibraryCard S={S} />}
     {section === 'cardio' && <CardioRecordsCard S={S} />}
   </>
+}
+
+// Weighty: the stretches only (catalogue "stretching"), by body part, to read or add to a routine.
+function StretchLibraryCard({ S }) {
+  const [bp, setBp] = useState('')
+  const [q, setQ] = useState('')
+  const [shown, setShown] = useState(20)
+  const all = allExercises(S)
+  const parts = stretchParts(all)
+  const list = stretchesOf(all, { bp, match: q.trim() ? e => matchExercise(e, q) : null })
+  return <div className="card tm-stretch">
+    <CardHead icon="stretch" tint="var(--teal)" title={t('Stretches')} sub={t('{0} stretches, with how to do each one', list.length)} />
+    <SearchField value={q} onChange={e => { setQ(e.target.value); setShown(20) }} onClear={() => setQ('')} placeholder={t('Search stretches')} aria-label={t('Search stretches')} />
+    <div className="chips tm-kinds" style={{ marginTop: 8 }}>
+      <button type="button" aria-pressed={!bp} className={'chip nocap' + (!bp ? ' on' : '')} onClick={() => { setBp(''); setShown(20) }}>{t('All')}</button>
+      {parts.map(b => <button key={b} type="button" aria-pressed={bp === b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => { setBp(b); setShown(20) }}>{t(b)}</button>)}
+    </div>
+    {list.length ? <div className="list">{list.slice(0, shown).map(e => <div key={e.id} className="item tap-host">
+      <Thumb ex={e} />
+      <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseDetailSheet(e)}>
+        <span className="tt">{exerciseNameFor(e)}</span><span className="ss capitalize">{t(e.bp)}</span></button>
+      <button type="button" className="iconbtn lib-add" aria-label={t('Add to my plan')} onClick={() => addToRoutineSheet(e)}><Icon name="plus" /></button>
+    </div>)}</div> : <div className="muted small">{t('No stretches match.')}</div>}
+    {list.length > shown && <Button variant="ghost" onClick={() => setShown(n => n + 40)}>{t('Show more')}</Button>}
+  </div>
 }
 
 /** Puts a made-up routine into S.routines (replacing the last one with its id) and starts it. */
@@ -367,15 +397,20 @@ function StrengthTestCard({ S }) {
 /** A running plan (lib/cardio-plans.js): pick one, then the next session is one tap away. */
 function CardioPlanCard({ S, nav }) {
   const pr = planProgress(S)
+  const choose = p => useStore.getState().update(s => { s.cardioPlan = { id: p.id, start: todayISO(), done: {} } })
   const pick = () => useUI.getState().openSheet(close => <>
     <h3>{t('Running plans')}</h3>
-    <div className="sect-b">{CARDIO_PLANS.map(p => <Row key={p.id} icon="figureRun" iconTint="var(--red)" title={t(p.name)} subtitle={t(p.desc)} accessory="chevron"
-      onClick={() => { useStore.getState().update(s => { s.cardioPlan = { id: p.id, start: todayISO(), done: {} } }); close() }} />)}</div>
+    <div className="sect-b">{CARDIO_PLANS.filter(p => !p.zones).map(p => <Row key={p.id} icon="figureRun" iconTint="var(--red)" title={t(p.name)} subtitle={t(p.desc)} accessory="chevron"
+      onClick={() => { choose(p); close() }} />)}</div>
+    <h4 className="sec">{t('By heart-rate zone')}</h4>
+    <div className="sect-b">{CARDIO_PLANS.filter(p => p.zones).map(p => <Row key={p.id} icon="heart" iconTint="var(--red)" title={t(p.name)} subtitle={t(p.desc)} accessory="chevron"
+      onClick={() => { choose(p); close() }} />)}</div>
+    <MaxHrField />
     {pr && <><div style={{ height: 10 }} /><Button variant="ghost" className="danger" onClick={() => { useStore.getState().update(s => { s.cardioPlan = null }); close() }}>{t('Stop the plan')}</Button></>}
     <div style={{ height: 8 }} /><Button variant="ghost" onClick={close}>{t('Cancel')}</Button>
   </>)
   if (!pr) return <div className="card tap-host hmenu-card">
-    <CardHead icon="flag" tint="var(--red)" title={t('Running plans')} sub={t('From zero to 5 km, to 10 km, to a half marathon.')}
+    <CardHead icon="flag" tint="var(--red)" title={t('Running plans')} sub={t('From zero to a marathon, and by heart-rate zone like a Garmin.')}
       open={{ onClick: pick }} action={<Icon name="chevronRight" className="chev" />} />
   </div>
   const nx = pr.next
@@ -385,11 +420,35 @@ function CardioPlanCard({ S, nav }) {
     <div className="tm-bar" aria-hidden="true"><i style={{ width: (pr.done / pr.total * 100) + '%' }} /></div>
     {nx && <>
       <div className="small" style={{ marginTop: 8 }}><b>{t(nx.title)}</b> · {t('{0} min', nx.min)}</div>
-      <div className="wod-steps tm-plan-steps">{nx.steps.map((x, i) => <span key={i} className={'wod-step wod-s-' + x.kind}>{stepText(x.sec)}</span>)}</div>
+      <div className="wod-steps tm-plan-steps">{nx.steps.map((x, i) => <span key={i} className={'wod-step wod-s-' + x.kind}>{stepText(x.sec)}{x.z ? ' Z' + x.z : ''}</span>)}</div>
+      <ZoneKey steps={nx.steps} maxHr={maxHrOf(S)} />
       <div style={{ height: 10 }} />
       <Button variant="primary" icon="play" onClick={() => nav('/train/timer?from=cardio&plan=' + pr.plan.id + ':' + nx.key)}>{t('Start the session')}</Button>
     </>}
   </div>
+}
+
+/** The zones a session uses, with their beats per minute once the maximum heart rate is set. */
+function ZoneKey({ steps, maxHr }) {
+  const zs = [...new Set(steps.map(x => x.z).filter(Boolean))].sort()
+  if (!zs.length) return null
+  return <div className="small dim tm-zones">{zs.map(z => { const b = zoneBpm(z, maxHr); return 'Z' + z + ' ' + t(ZONE_NAME[z]) + (b ? ' ' + b[0] + '–' + b[1] : '') }).join(' · ')}{maxHr ? ' bpm' : ''}</div>
+}
+
+/** The maximum heart rate the zones are worked out from (a plain setting, S.maxHr). */
+function MaxHrField() {
+  const maxHr = useStore(s => maxHrOf(s.S))
+  return <>
+    <h4 className="sec">{t('Maximum heart rate')}</h4>
+    <div className="card" style={{ padding: 12 }}>
+      <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <span>{t('Max HR')}</span>
+        <Stepper value={maxHr || 190} min={MAX_HR_MIN} max={MAX_HR_MAX} decimal={false} unit="bpm" ariaLabel={t('Maximum heart rate')}
+          onChange={v => useStore.getState().update(s => { s.maxHr = v })} />
+      </label>
+      <div className="small dim" style={{ marginTop: 8 }}>{maxHr ? t('Your watch shows it, or use 220 minus your age.') : t('Not set yet. Your watch shows it, or use 220 minus your age.')}</div>
+    </div>
+  </>
 }
 
 /** The longest, farthest and fastest of each sport, and the best running times. */

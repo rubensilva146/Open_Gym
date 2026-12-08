@@ -20,6 +20,8 @@
 import { effectiveRoutines } from './history.js'
 import { activitiesOn } from './activities.js'
 
+import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
+
 export const SECTIONS = ['today', 'strength', 'cardio', 'stretch', 'nutrition']
 export const SECTION_LABEL = {
   today: 'Today', strength: 'Strength training', cardio: 'Cardio', stretch: 'Stretching', nutrition: 'Nutrition',
@@ -83,6 +85,13 @@ export function kindOfRoutine(S, r) {
   for (const [re, kind] of GUESS) if (re.test(text)) return kind
   return 'gym'
 }
+
+// The starter plans' routines (Settings → Load starter plan, the onboarding): their names are the
+// canonical English ones and never translated, so a routine named like one came from there.
+const STARTER_NAMES = new Set(Object.values(STARTER_PLANS).flatMap(p => p.routines.map(r => r[1])))
+
+/** Whether a routine is one of the ready-made ones rather than one you made yourself. */
+export const isStarterRoutine = r => r?.starter === true || STARTER_NAMES.has(String(r?.name || ''))
 
 /** The routines of a section (strength, cardio or stretch), optionally of one kind, in Plan's order. Archived ones left out. */
 export function routinesOf(S, section, kind = null) {
@@ -225,3 +234,20 @@ export const planRemindersOn = S => planItemsOf(S).some(it => it.remind && it.ti
 
 /** Every id this can ever queue, so a resync cancels them all first. */
 export const ALL_PLAN_IDS = Array.from({ length: PLAN_WINDOW_DAYS * PLAN_SLOTS_PER_DAY }, (_, i) => ({ id: PLAN_ID_BASE + i }))
+
+// ---- the stretching library ----
+// The Stretching page lists only stretches: the catalogue's "stretching" exercises (open text,
+// from the free exercise databases the catalogue is built on), by body part, searchable.
+
+/** The body parts the stretches cover, in the catalogue's order. */
+export function stretchParts(list) {
+  const have = new Set((list || []).filter(e => e?.cat === 'stretching').map(e => e.bp).filter(Boolean))
+  return [...have].sort()
+}
+
+/** The stretches in `list`, of one body part (or all) and matching `match` (a search test), by name. */
+export function stretchesOf(list, { bp = '', match = null } = {}) {
+  return (list || [])
+    .filter(e => e?.cat === 'stretching' && (!bp || e.bp === bp) && (!match || match(e)))
+    .sort((a, b) => String(a.n || a.name || '').localeCompare(String(b.n || b.name || '')))
+}

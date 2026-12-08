@@ -179,3 +179,15 @@ describe('sync', () => {
     expect(merged.foodLog.b).toEqual({ _ts: 20 })
   })
 })
+
+describe('six meals', () => {
+  it('runs through the day and keeps old snacks as the afternoon snack', async () => {
+    const n = await import('./nutrition.js')
+    expect(n.MEALS).toEqual(['breakfast', 'morningSnack', 'lunch', 'snacks', 'dinner', 'eveningSnack'])
+    expect(n.MEAL_LABEL.snacks).toBe('Afternoon snack')
+    expect(n.readEntry({ d: '2026-12-08', meal: 'eveningSnack', name: 'Iogurte', amount: 100, unit: 'g', per: { kcal: 60 } }).meal).toBe('eveningSnack')
+    expect(n.readEntry({ d: '2026-12-08', meal: 'brunch', name: 'x', amount: 1, unit: 'g', per: { kcal: 1 } }).meal).toBe('snacks')
+    expect(Object.keys(n.mealsOn({ food: {} }, '2026-12-08'))).toEqual(n.MEALS)
+    expect(n.WATER_GOAL_CHOICES.every(x => x >= n.WATER_GOAL_MIN && x <= n.WATER_GOAL_MAX)).toBe(true)
+  })
+})

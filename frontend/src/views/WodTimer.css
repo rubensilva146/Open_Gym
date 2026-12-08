@@ -19,3 +19,5 @@
 .wod-s-work{background:var(--label);color:var(--bg)}
 .wod-lib-h{margin:22px 4px 4px}
 .tm-plan-steps{margin-top:6px}
+.wod-zone{font-size:var(--fs-callout);color:var(--label-2);margin-top:4px;font-variant-numeric:tabular-nums}
+.tm-zones{margin-top:6px}

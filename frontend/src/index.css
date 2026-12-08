@@ -563,7 +563,10 @@ h4.sec{
 .lay-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px;color:var(--label)}
 .lay-sub+.lay-sub{box-shadow:inset 0 .5px 0 var(--separator)}
 @media (hover:hover) and (pointer:fine){.lay-subs{margin-inline-start:38px}}
-.lay-move{display:contents}
+.lay-move{display:flex;gap:6px;flex:none}
+/* Weighty: the arrows show on phones too; holding a row to drag it was too hard to find. */
+.lay-arrow{width:36px;height:36px;font-size:15px}
+.lay-arrow:disabled{opacity:.3}
 /* A whole card that opens something (check-in, the streak's calendar, the advent card) answers the
    press the way a button does. A scale, not a fill: the seasonal cards bring their own ground. */
 .card.tappable{transition:transform var(--fast) var(--ease)}

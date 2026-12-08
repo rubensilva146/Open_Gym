@@ -8,7 +8,7 @@ import { beep, unlock, vibrate } from '../lib/sound.js'
 import { useWakeLock } from '../lib/wakelock.js'
 import { WOD_MODES, cleanWod, stateAt, cuesBetween, roundsOf, totalOf, clockText, minutesOf, PREP } from '../lib/wod-timer.js'
 import { LIBRARY, LIBRARY_TAGS, TAG_LABEL, libraryItem } from '../lib/wod-library.js'
-import { planById, sessionsOf, sessionTimer, withSessionDone, stepText } from '../lib/cardio-plans.js'
+import { planById, sessionsOf, sessionTimer, withSessionDone, stepText, ZONE_NAME, zoneBpm, maxHrOf } from '../lib/cardio-plans.js'
 import { PARTS, splitsOf, bestOf } from '../lib/hyrox.js'
 import { withActivity, SPORT_LABEL } from '../lib/activities.js'
 import { withStamped } from '../lib/nutrition.js'
@@ -32,6 +32,7 @@ const HELP = {
   hyrox: '8 × 1 km running, each followed by a station. Tap at the end of each part for your splits.',
 }
 const PHASE = { prep: 'Get ready', work: 'Work', rest: 'Rest', warm: 'Warm-up', cool: 'Cool-down', done: 'Done' }
+const zoneText = (z, maxHr) => { const b = zoneBpm(z, maxHr); return t('Zone {0}', z) + ' · ' + t(ZONE_NAME[z]) + (b ? ' · ' + b[0] + '–' + b[1] + ' bpm' : '') }
 const STEP_LABEL = { warm: 'Warm-up', work: 'Fast', rest: 'Easy', cool: 'Cool-down' }
 
 const update = fn => useStore.getState().update(fn)
@@ -141,11 +142,12 @@ function Clock({ cfg, onMode }) {
   const phase = finished != null ? 'done' : st.kind
   const phaseLabel = (cfg.mode === 'intervals' || cfg.mode === 'steps') && STEP_LABEL[phase] ? STEP_LABEL[phase] : PHASE[phase]
   const preset = cfg.mode === 'steps' || !!cfg.title
+  const maxHr = useStore(s => maxHrOf(s.S))
 
   if (!run) return <>
     {preset ? <div className="card wod-setup">
       <div className="wod-title">{t(cfg.title || 'Session')}</div>
-      {cfg.mode === 'steps' && <div className="wod-steps">{cfg.steps.map((x, i) => <span key={i} className={'wod-step wod-s-' + x.kind}>{stepText(x.sec)} {t(STEP_LABEL[x.kind])}</span>)}</div>}
+      {cfg.mode === 'steps' && <div className="wod-steps">{cfg.steps.map((x, i) => <span key={i} className={'wod-step wod-s-' + x.kind}>{stepText(x.sec)} {x.z ? 'Z' + x.z : t(STEP_LABEL[x.kind])}</span>)}</div>}
       {cfg.mode !== 'steps' && <div className="muted small">{t(MODE_LABEL[cfg.mode])}</div>}
       <div className="muted small">{t('Total {0}, with {1} seconds to get ready.', clockText(totalOf(cfg)), PREP)}</div>
     </div> : <>
@@ -177,6 +179,8 @@ function Clock({ cfg, onMode }) {
   return <>
     <div className={'wod-clock wod-' + phase} role="timer" aria-live="off">
       <div className="wod-phase">{t(phaseLabel)}</div>
+      {/* A plan's step says its heart-rate zone, with the beats when the maximum is set. */}
+      {st.z && !over && <div className="wod-zone">{zoneText(st.z, maxHr)}</div>}
       <div className="wod-time">{over && cfg.mode !== 'fortime' ? clockText(st.elapsed) : big}</div>
       {total > 1 && st.round > 0 && <div className="wod-round">{t('Round {0} of {1}', st.round, total)}</div>}
       {cfg.mode === 'amrap' && <div className="wod-round">{t('Rounds: {0}', rounds)}</div>}
