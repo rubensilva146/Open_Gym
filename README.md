@@ -10,8 +10,7 @@ Minimalista, cores neutras, sem conta e sem publicidade. Os dados ficam no telem
   Depois disso as atualizações chegam dentro da app (só a parte que muda, ~10 MB).
   Vens da versão de teste ("Weighty" com id `.test`)? Exporta uma cópia de segurança nela,
   instala esta, importa a cópia e só depois desinstala a de teste.
-- **iPhone:** o ficheiro `Weighty-iphone.ipa` nas [releases](https://github.com/rubensilva146/Open_Gym/releases),
-  instalado com Sideloadly ou AltStore.
+- **iPhone:** em pausa por agora.
 - **No navegador:** [rubensilva146.github.io/Open_Gym](https://rubensilva146.github.io/Open_Gym/)
 
 ## O que tem

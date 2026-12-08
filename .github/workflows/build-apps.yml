@@ -1,5 +1,4 @@
-# My own phone apps: builds the Android APK and an unsigned iPhone IPA from this fork and puts
-# each on its own GitHub release as soon as it is built (Releases, on the right of the repository
+# My own phone app: builds the Android APK from this fork and puts it on its own GitHub release as soon as it is built (Releases, on the right of the repository
 # page). The newest Android build is always at
 #   https://github.com/<owner>/<repo>/releases/latest/download/Weighty.apk
 #
@@ -7,8 +6,7 @@
 #            Connect, Wear OS and the barcode scanner in), app id app.weighty, signed with Weighty's
 #            fixed key, so each new APK installs over the last one. Web-only changes also reach it
 #            by themselves (the web-…zip next to it, lib/web-update.js).
-#   iPhone:  Weighty-iphone.ipa, unsigned. Sign and install it from a computer with Sideloadly or
-#            AltStore and a free Apple ID (Apple makes it stop opening after 7 days; reinstall then).
+#   iPhone:  paused for now (the job is gone; git history has it if it comes back).
 #
 # Runs on every push to main that touches the app, or by hand: Actions → Build my apps → Run workflow.
 name: Build my apps
@@ -99,54 +97,3 @@ jobs:
             --title "Android ($TAG)" \
             --notes "Abre o Weighty.apk no telemóvel Android e instala. É a app final (app.weighty): instala por cima da versão anterior e os dados ficam. Com a app já instalada, esta versão chega sozinha (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
 
-  iphone:
-    runs-on: macos-26
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --no-audit --no-fund
-        working-directory: frontend
-      # cap sync runs pod install, which clones some pods from GitHub: retried on a dropped connection.
-      - name: Phone bundle + cap sync
-        run: for i in 1 2 3; do npm run build:mobile && break; [ "$i" = 3 ] && exit 1; echo "retry $i"; sleep 30; done
-        working-directory: frontend
-      # Garmin's Connect IQ Mobile SDK (a Swift package fetched at build time, docs/GARMIN.md).
-      - run: ruby ios/ci/add-garmin.rb
-        working-directory: frontend
-      - name: Build for iPhone (unsigned)
-        working-directory: frontend/ios/App
-        run: |
-          set -o pipefail
-          mkdir -p build
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -derivedDataPath build/dd \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
-            | tee build/xcodebuild.log | grep -E "error:|BUILD" || true
-          test -d build/dd/Build/Products/Release-iphoneos/App.app
-      - name: Pack the IPA
-        run: |
-          mkdir Payload
-          cp -R frontend/ios/App/build/dd/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry Weighty-iphone.ipa Payload
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: iphone
-          path: Weighty-iphone.ipa
-          retention-days: 7
-      - name: Publish the IPA
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="iphone-${{ github.run_number }}"
-          gh release create "$TAG" Weighty-iphone.ipa --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest=false \
-            --title "iPhone ($TAG)" \
-            --notes "Instala Weighty-iphone.ipa a partir do computador com o Sideloadly e um Apple ID gratuito."

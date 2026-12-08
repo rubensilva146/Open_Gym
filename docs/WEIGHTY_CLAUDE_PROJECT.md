@@ -44,7 +44,7 @@ Regras:
 
 ## A app em resumo
 
-**Weighty** é uma app de treino e nutrição minimalista para Android, iPhone e navegador.
+**Weighty** é uma app de treino e nutrição minimalista para Android e navegador (iPhone em pausa).
 É um fork do projeto open source openGym (licença AGPL-3.0), adaptado pelo dono.
 Não precisa de conta e não tem publicidade. Os dados ficam no dispositivo, e é opcional
 sincronizar com um servidor próprio.
