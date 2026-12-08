@@ -100,7 +100,7 @@ jobs:
           TAG="android-${{ github.run_number }}"
           gh release create "$TAG" Weighty.apk "$WEBZIP" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "Android ($TAG)" \
-            --notes "Abre o Weighty.apk no telemóvel Android e instala. Instala por cima da versão anterior: os dados ficam. Com a app já instalada, esta versão chega sozinha (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
+            --notes "Abre o Weighty.apk no telemóvel Android e instala. Desde o android-23 todas as APKs têm a mesma assinatura: instalam por cima da anterior e os dados ficam. Se tens uma versão mais antiga (android-22 ou antes), o Android recusa instalar por cima: exporta primeiro uma cópia (Definições, Exportar cópia), desinstala a app, instala esta e importa a cópia. Com a app já instalada, as mudanças só de ecrã chegam sozinhas (o ficheiro web-…zip); só uma mudança nativa pede a APK nova."
 
   iphone:
     runs-on: macos-26
