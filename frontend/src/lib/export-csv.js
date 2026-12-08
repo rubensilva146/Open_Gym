@@ -153,7 +153,7 @@ export const workoutsCSV = (S, range) => csvText(WORKOUT_COLUMNS, workoutRows(S,
  * column each, under their own name with their unit in brackets and their values in it (#718;
  * lib/measurements.js customCsvColumn).
  */
-export function bodyCSV(S, { from = null, to = null } = {}) {
+export function bodyTable(S, { from = null, to = null } = {}) {
   const unit = S.unit === 'lb' ? 'lb' : 'kg'
   const inside = d => d && (!from || d >= from) && (!to || d <= to)
   const days = new Map()
@@ -183,6 +183,11 @@ export function bodyCSV(S, { from = null, to = null } = {}) {
     if (!rs.length) { rows.push([d, '', ...meas]); continue }
     rs.forEach((r, i) => rows.push([r.at ? `${d} ${r.at}` : d, n(r.w), ...(i ? meas.map(() => '') : meas)]))
   }
+  return { header, rows }
+}
+
+export function bodyCSV(S, range) {
+  const { header, rows } = bodyTable(S, range)
   return csvText(header, rows)
 }
 

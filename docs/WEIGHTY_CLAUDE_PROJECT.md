@@ -130,6 +130,11 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - **Treino rápido gerado** (Musculação): escolhe tempo, equipamento e foco e a app monta o treino. **Teste de força** a cada 8 semanas com os básicos a 85% do 1RM estimado.
 - **Descanso inteligente** (Definições): o descanso ajusta-se ao esforço da série.
 
+- **Corrida com GPS** (Cardio): corrida, caminhada ou bicicleta com distância, ritmo, parciais por km e o desenho do percurso (sem mapa, funciona offline); fica guardada como atividade.
+- **Adicionar ao calendário** (Plano → partilhar): os treinos planeados no Google Calendar um a um, ou todos num ficheiro .ics com lembrete, sem conta.
+- **Bloqueio com impressão digital** e **atalho no ecrã bloqueado** (Definições → Dados, só na app instalada): Face ID, digital ou PIN para abrir; mosaico "Começar treino" nas definições rápidas do Android e botão no ecrã bloqueado do iPhone (iOS 18).
+- **Exportar para Excel** (.xlsx com uma folha para treinos, corpo, atividades e alimentação), além do CSV e do relatório em PDF.
+
 **Dados e sistema**
 - Funciona offline e como app instalável no navegador. Widgets e Live Activity no telemóvel.
 - Cópias de segurança (JSON, ZIP, WebDAV, automáticas no Android), exportação CSV e relatório PDF.
@@ -158,7 +163,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 **Fase 5 (feita), Hábitos:** 87 Checklist diária · 89 Dia de descanso ativo · 90 Objetivo de passos ·
 17 Treino rápido gerado · 78 Descanso inteligente · 93 Dia de teste de força.
 
-**Fase 6, Telemóvel e dados:** 3 Corrida com GPS · 73 Treinos no Google Calendar ·
+**Fase 6 (feita), Telemóvel e dados:** 3 Corrida com GPS · 73 Treinos no Google Calendar ·
 74 Atalho no ecrã bloqueado · 99 Bloqueio por impressão digital · 42 Exportar para Excel/PDF.
 
 **Também escolhidas, já existentes no todo ou em parte:** 5 Alongamentos guiados · 6 Código de barras ·

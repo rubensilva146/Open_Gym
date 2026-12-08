@@ -15,6 +15,12 @@ const LPROJ = ['de', 'fr', 'es', 'it', 'pt-PT', 'pt-BR', 'pl', 'hu', 'tr', 'ru',
 
 // The Swift source's key → its words per .lproj.
 export const STRINGS = {
+  // The Lock Screen and Control Centre button (iOS 18, StartWorkoutControl).
+  'Start workout': {
+    de: 'Training starten', fr: 'Commencer la séance', es: 'Empezar entreno', it: 'Inizia allenamento', 'pt-PT': 'Começar treino', 'pt-BR': 'Começar treino',
+    pl: 'Zacznij trening', hu: 'Edzés indítása', tr: 'Antrenmana başla', ru: 'Начать тренировку', uk: 'Почати тренування', ar: 'ابدأ التمرين',
+    hi: 'वर्कआउट शुरू करें', bn: 'ওয়ার্কআউট শুরু করুন', th: 'เริ่มการฝึก', ko: '운동 시작', 'zh-Hans': '开始训练', 'zh-Hant': '開始訓練',
+  },
   'Today’s workout': {
     de: 'Heutiges Training', fr: 'Séance du jour', es: 'Entreno de hoy', it: 'Allenamento di oggi', 'pt-PT': 'Treino de hoje', 'pt-BR': 'Treino de hoje',
     pl: 'Dzisiejszy trening', hu: 'Mai edzés', tr: 'Bugünün antrenmanı', ru: 'Тренировка на сегодня', uk: 'Тренування на сьогодні', ar: 'تمرين اليوم',

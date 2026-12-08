@@ -9,7 +9,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 |---|---|---|
 | 1 | Temporizador HIIT/WOD (EMOM, AMRAP, Tabata, For Time) | Feito: Musculação → Temporizador (lib/wod-timer.js, views/WodTimer.jsx) |
 | 2 | Biblioteca de WODs e Hyrox prontos | Feito (fase 3) |
-| 3 | Corrida com GPS | Por fazer (só na app instalada) |
+| 3 | Corrida com GPS | Feito (fase 6) |
 | 4 | Planos de cardio (sofá aos 5 km, 10 km, meia) | Feito (fase 3) |
 | 5 | Rotinas de alongamento guiadas | Em parte: o leitor de circuitos serve de base |
 | 16 | Superséries e circuitos | Existe |
@@ -137,13 +137,13 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | # | Ideia | Estado |
 |---|---|---|
 | 41 | Offline | Existe |
-| 42 | Exportar Excel/PDF | Em parte: CSV |
+| 42 | Exportar Excel/PDF | Feito (fase 6) |
 | 44 | Tema automático | Existe |
-| 73 | Google Calendar | Por fazer |
-| 74 | Atalho no ecrã bloqueado | Por fazer |
+| 73 | Google Calendar | Feito (fase 6) |
+| 74 | Atalho no ecrã bloqueado | Feito (fase 6) |
 | 75 | Wear OS | Existe no projeto |
 | 98 | Cópia de segurança | Existe |
-| 99 | Impressão digital | Por fazer |
+| 99 | Impressão digital | Feito (fase 6) |
 | 100 | Exportar para outras apps | Em parte: importa Strong e Hevy, exporta CSV |
 
 ## Ordem de trabalho
@@ -152,5 +152,5 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 3. **Fase 3** (feita): 24, 26, 58, 2, 4, 57, 59.
 4. **Fase 4** (feita): 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos** (feita): 87, 89, 90, 17, 78, 93.
-6. **Fase 6, nativo e dados**: 3, 73, 74, 99, 42.
+6. **Fase 6, nativo e dados** (feita): 3, 73, 74, 99, 42.
 Fora do plano (decisão do dono, 7 de dezembro): 36, 96, 97, 29, 62.

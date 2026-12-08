@@ -257,6 +257,18 @@
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/opengym/event/" />
             </intent-filter>
         </service>
+        <!-- The Start workout tile in quick settings (StartTileService): the shortcut from the lock
+             screen. Only the system binds it (BIND_QUICK_SETTINGS_TILE). -->
+        <service
+            android:name=".StartTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_dumbbell"
+            android:label="@string/shortcut_start"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <service
             android:name=".RestTimerService"
             android:exported="false"

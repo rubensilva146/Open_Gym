@@ -1,4 +1,5 @@
 /* Written by ios/ci/widget-strings.mjs: change it there. */
+"Start workout" = "Commencer la séance";
 "Today’s workout" = "Séance du jour";
 "Your plan for today, the week ahead and your streak." = "Ton programme du jour, la semaine à venir et ta série.";
 "Streak" = "Série";

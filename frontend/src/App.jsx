@@ -63,6 +63,7 @@ import ScrollTopButton from './components/ScrollTopButton.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
+import { AppLockGate } from './components/AppLock.jsx'
 import SyncBanner from './components/SyncBanner.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
@@ -496,6 +497,8 @@ function Shell() {
       <Modals />
       <Toast />
       <TimerFlash />
+      {/* The app lock (lib/app-lock.js): phone app only, over everything when it is on. */}
+      {MOBILE && <AppLockGate />}
       {tour && authed && <Suspense fallback={null}><Tour /></Suspense>}
       {/* Seasonal decoration (lib/seasonal.js): nothing, and nothing loaded, out of season. Never
           over a running workout or the first-launch screens. */}

@@ -23,6 +23,7 @@
 // came from the health store keeps its id (derived from the store's own id), so reading it again
 // never makes a second one, and a removed one is never brought back (the stamp stays).
 import { NOTE_MAX } from './history.js'
+import { readRoute } from './gps-run.js'
 import { hashId } from './weigh-ins.js'
 
 export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'stairs', 'rope', 'hyrox', 'other']
@@ -38,7 +39,7 @@ export const SPORT_ICON = {
 // The durations the sheet offers in one tap, in minutes.
 export const SPORT_PRESETS = [30, 60, 90]
 export const ACTIVITY_MIN_MAX = 24 * 60
-export const SOURCES = ['hc', 'ah', 'import', 'manual', 'or']
+export const SOURCES = ['hc', 'ah', 'import', 'manual', 'or', 'gps']
 const TITLE_MAX = 80
 
 // What a sport asks of the muscles, for the recovery model: per 30 minutes, in hard-set
@@ -80,12 +81,14 @@ export function readActivity(entry) {
   const at = Number(entry.at)
   const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, TITLE_MAX) : ''
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
+  const route = readRoute(entry.route)
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < 1000 ? { km: roundKm(km) } : {}),
     ...(at > 0 ? { at } : {}),
     ...(title ? { title } : {}),
     ...(note ? { note } : {}),
+    ...(route ? { route } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
 }

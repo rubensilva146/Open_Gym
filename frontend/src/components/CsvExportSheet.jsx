@@ -8,7 +8,7 @@ import { t, tn } from '../lib/i18n.js'
 import { todayISO, fmtDate } from '../lib/format.js'
 import { reportRange } from '../lib/report.js'
 import { workoutsCSV, bodyCSV, csvCounts } from '../lib/export-csv.js'
-import { MOBILE, shareExport } from '../lib/mobile.js'
+import { MOBILE, shareExport, shareExportBlob } from '../lib/mobile.js'
 import { Button, Segmented, Row } from './ui.jsx'
 import DateField from './DateField.jsx'
 
@@ -37,8 +37,21 @@ export function CsvExportSheet({ close }) {
     close()
     try { await saveCSV(text, name); toast?.(t('CSV exported')) } catch (e) { /* share sheet dismissed */ }
   }
+  // Everything in one Excel file, a sheet each (lib/export-xlsx.js), loaded only when asked for.
+  const saveXlsx = async () => {
+    const st = useStore.getState().S
+    const { buildXlsx, workbookSheets } = await import('../lib/export-xlsx.js')
+    const blob = await buildXlsx(workbookSheets(st, r, { workouts: t('Workouts'), body: t('Body'), activities: t('Activities'), food: t('Food') }))
+    const name = 'weighty-' + today + '.xlsx'
+    close()
+    try {
+      if (MOBILE) await shareExportBlob(blob, name)
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) }
+      toast?.(t('Excel file exported'))
+    } catch (e) { /* share sheet dismissed */ }
+  }
   return <>
-    <h3>{t('Export as spreadsheet (CSV)')}</h3>
+    <h3>{t('Export as spreadsheet')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>
       {t('One row per set, for Excel, Sheets, your coach or another app. openGym reads it back too.')}
     </div>
@@ -57,8 +70,12 @@ export function CsvExportSheet({ close }) {
     <div className="small dim" style={{ margin: '10px 2px 14px' }} data-csv-summary>
       {range === 'all' ? t('All') : r.from === r.to ? fmtDate(r.from, true, true) : fmtDate(r.from, false, true) + ' – ' + fmtDate(r.to, false, true)}
     </div>
+    <Button variant="primary" icon="share" onClick={saveXlsx}>{t('Everything in Excel (.xlsx)')}</Button>
+    <div className="small dim" style={{ margin: '4px 2px 12px' }} data-csv-count="xlsx">
+      {t('A sheet each: workouts, body, activities and food.')}
+    </div>
     {/* Each file says what it holds: sets don't go into the body file, weigh-ins don't go into the workouts one. */}
-    <Button variant="primary" icon="share" onClick={() => save('workouts')}>{t('Workouts (CSV)')}</Button>
+    <Button icon="share" onClick={() => save('workouts')}>{t('Workouts (CSV)')}</Button>
     <div className="small dim" style={{ margin: '4px 2px 12px' }} data-csv-count="workouts">
       {tn('{0} workout', '{0} workouts', counts.workouts) + ' · ' + tn('{0} set', '{0} sets', counts.sets)}
     </div>

@@ -8,6 +8,7 @@ import { tappable, useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
 import { SPORTS, SPORT_LABEL, SPORT_ICON, SPORT_PRESETS, ACTIVITY_MIN_MAX, activitiesOf, withActivity, activityName } from '../lib/activities.js'
 import DateField from './DateField.jsx'
 import Icon from './Icon.jsx'
+import RouteSketch from './RouteSketch.jsx'
 import { Button, Stepper } from './ui.jsx'
 
 // Activities (lib/activities.js): a run, a ride, a padel match. Most arrive by themselves from
@@ -19,6 +20,7 @@ const SOURCE_LINE = {
   ah: 'From Apple Health',
   import: 'From an import',
   or: 'From openRunning',
+  gps: 'Recorded with GPS',
 }
 
 // Distances in the profile's unit: km, or miles next to lb.
@@ -53,6 +55,7 @@ function ActivityLog({ id = null, day = null, sport: sport0 = null, close }) {
       {had && SOURCE_LINE[had.src] ? t(SOURCE_LINE[had.src]) + '. ' : ''}
       {t('Sport outside the gym. It shows in your history and calendar and tires the muscles it used, but adds no sets.')}
     </div>
+    {had?.route && <div className="card" style={{ padding: 10, marginBottom: 12 }}><RouteSketch route={had.route} /></div>}
     <div className="chips rec-kinds" role="radiogroup" aria-label={t('Sport')} style={{ margin: '0 0 12px', flexWrap: 'wrap' }}>
       {SPORTS.map(k => <button key={k} type="button" role="radio" aria-checked={sport === k}
         className={'chip nocap ichip' + (sport === k ? ' on' : '')} onClick={() => setSport(k)}>

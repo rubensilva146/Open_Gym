@@ -1,4 +1,5 @@
 /* Written by ios/ci/widget-strings.mjs: change it there. */
+"Start workout" = "운동 시작";
 "Today’s workout" = "오늘의 운동";
 "Your plan for today, the week ahead and your streak." = "오늘의 계획, 다가오는 한 주, 연속 기록.";
 "Streak" = "연속 기록";

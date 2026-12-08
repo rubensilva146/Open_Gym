@@ -1,4 +1,5 @@
 /* Written by ios/ci/widget-strings.mjs: change it there. */
+"Start workout" = "เริ่มการฝึก";
 "Today’s workout" = "การฝึกวันนี้";
 "Your plan for today, the week ahead and your streak." = "แผนวันนี้ สัปดาห์ข้างหน้า และสถิติต่อเนื่องของคุณ";
 "Streak" = "ต่อเนื่อง";

@@ -18,6 +18,36 @@ struct OpenGymWidgets: WidgetBundle {
         StreakWidget()
         ConfigurableWidget()
         WorkoutLiveActivity()
+        if #available(iOSApplicationExtension 18.0, *) {
+            StartWorkoutControl()
+        }
+    }
+}
+
+/// The Start workout button for the Lock Screen and Control Centre (iOS 18): the shortcut that
+/// opens today's plan without finding the app first (Settings → Data → Lock screen shortcut,
+/// components/AppLock.jsx). It opens the same link as the long-press shortcut and the widgets
+/// (opengym://start?today=1, lib/widget-links.js), so it does no more than a tap in the app; iOS
+/// asks for Face ID first when the phone is locked.
+@available(iOSApplicationExtension 18.0, *)
+struct StartWorkoutControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "OpenGymStartControl") {
+            ControlWidgetButton(action: OpenStartWorkoutIntent()) {
+                Label(String(localized: "Start workout"), systemImage: "dumbbell.fill")
+            }
+        }
+        .displayName("Start workout")
+    }
+}
+
+@available(iOSApplicationExtension 18.0, *)
+struct OpenStartWorkoutIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start workout"
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(URL(string: "opengym://start?today=1")!))
     }
 }
 
