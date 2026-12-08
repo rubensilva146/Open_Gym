@@ -91,7 +91,7 @@
     <string name="not_now">暂不</string>
     <string name="not_synced">尚未同步</string>
     <string name="notif_running">训练进行中。点按返回。</string>
-    <string name="open_phone_once">在手机上打开一次 openGym，你的训练计划就会出现在这里。</string>
+    <string name="open_phone_once">在手机上打开一次 Weighty，你的训练计划就会出现在这里。</string>
     <string name="overview">概览</string>
     <string name="personal_records">纪录</string>
     <string name="phone_away">手机不在范围内。你的组数先存在这里。</string>

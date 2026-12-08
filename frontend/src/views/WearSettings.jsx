@@ -16,17 +16,17 @@ import WatchPill from '../components/WatchPill.jsx'
 // The next step under the pill, on trouble: one short line. (F-Droid builds have no Google Play
 // services, the only way to a Wear OS watch; a watch app pairs only with the phone app from the same place.)
 const lineOf = key => ({
-  build: t('This version can’t reach a watch. Get openGym from Google Play or opengym.ch.'),
+  build: t('This version can’t reach a watch. Get Weighty from Google Play or opengym.ch.'),
   'no-watch': t('Pair your watch in its own app, like Galaxy Wearable.'),
-  'get-app-play': t('On the watch, install openGym from the Play Store.'),
+  'get-app-play': t('On the watch, install Weighty from the Play Store.'),
   'get-app-apk': t('Install the Wear OS APK of this release. The Play Store one won’t pair.'),
-  'on-watch-away': t('Open openGym on the watch, or bring it closer.'),
+  'on-watch-away': t('Open Weighty on the watch, or bring it closer.'),
 }[key] || '')
 
 const watchLine = w => ({
   connected: t('Connected'),
   away: t('Not in reach'),
-  'not-installed': t('openGym isn’t on it yet'),
+  'not-installed': t('Weighty isn’t on it yet'),
 }[wearWatchLine(w)])
 
 /** `api`: the phone's answer and where the app came from (a test hands in its own). */
@@ -62,8 +62,8 @@ export default function WearSettingsPage ({ api = { status: wearStatus, channel:
   const sent = readRoutinesSent()
   const rs = routinesSync({ link: there ? { paired: true, installed: true } : null, phone: sent, status: heard, enabled: prefs.enabled })
   const todo = link === 'live'
-    ? { sending: t('Keep openGym open on the watch for a moment.'), unknown: t('Update openGym on the watch.') }[rs]
-    : link === 'silent' ? t('Open openGym on the watch once.') : lineOf(view.key)
+    ? { sending: t('Keep Weighty open on the watch for a moment.'), unknown: t('Update Weighty on the watch.') }[rs]
+    : link === 'silent' ? t('Open Weighty on the watch once.') : lineOf(view.key)
 
   return <>
     {prefs.enabled && <WatchPill link={link} routines={rs} count={sent?.count} heardAt={heardAt} todo={todo} round />}
@@ -77,7 +77,7 @@ export default function WearSettingsPage ({ api = { status: wearStatus, channel:
         title={w.name || t('Wear OS watch')} subtitle={watchLine(w)} />)}
     </Section>}
     {view.getApp && <Section>
-      <Row icon="download" iconTint="var(--green)" accessory="chevron" title={t('Get openGym for Wear OS')}
+      <Row icon="download" iconTint="var(--green)" accessory="chevron" title={t('Get Weighty for Wear OS')}
         onClick={() => window.open(WEAR_DOCS, '_blank', 'noopener,noreferrer')} />
     </Section>}
     {prefs.enabled && view.key !== 'build' && <>

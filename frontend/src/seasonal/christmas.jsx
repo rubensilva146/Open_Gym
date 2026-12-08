@@ -1089,8 +1089,8 @@ function PresentDoor({ present, did }) {
       <span className="xm-gift-i" aria-hidden="true"><Icon name="apple" /></span>
       <div className="xm-gift-t">
         <div className="ttl">{t('Meet openNutrition')}</div>
-        <div className="muted small">{t('openGym has a little sister. Food, supplements and body weight, on your own server like openGym, no ads, nobody reading along. It is in private beta, and you are early.')}</div>
-        <div className="muted small">{t('News about it lands in #announcements on the openGym Discord. Come say hi.')}</div>
+        <div className="muted small">{t('Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.')}</div>
+        <div className="muted small">{t('News about it lands in #announcements on the Weighty Discord. Come say hi.')}</div>
       </div>
     </div>
     <div className="xm-actions">
@@ -1135,7 +1135,7 @@ function PresentDoor({ present, did }) {
 /* Door 24: a thank-you, from the person who makes openGym, to everyone who helped it along. */
 function SpecialDoor() {
   return <div className="xm-thanks" data-thanks>
-    <p className="xm-reveal-text">{t('Thank you. To everyone who left a star on GitHub, told a friend, shared openGym online, helped someone out on Discord, sent a fix or a translation, reported a bug, or bought me a coffee: openGym would not exist without you.')}</p>
+    <p className="xm-reveal-text">{t('Thank you. To everyone who left a star on GitHub, told a friend, shared Weighty online, helped someone out on Discord, sent a fix or a translation, reported a bug, or bought me a coffee: Weighty would not exist without you.')}</p>
     <p className="xm-reveal-text">{t('My career is only just starting, and what you have built around this project means more to me than I can put into words. Thank you to the whole community.')}</p>
     <p className="xm-reveal-text">{t('Merry Christmas, rest well, and see you in the new year.')}</p>
     <p className="xm-thanks-sig">Duarte Santos</p>

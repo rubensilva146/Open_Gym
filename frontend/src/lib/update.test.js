@@ -5,7 +5,7 @@ import { checkForUpdate, sha256, resetUpdateCheck, fetchChecksum, pickApk, APK_V
 // In the test environment vitest applies the same define, so it's available here.
 
 describe('updateRepo', () => {
-  it('is openGym\'s own repository, or the one the build names (a fork\'s)', () => {
+  it('is Weighty\'s own repository, or the one the build names (a fork\'s)', () => {
     expect(updateRepo({})).toBe('DuarteSantos8/openGym')
     expect(updateRepo({ VITE_UPDATE_REPO: 'someone/openGym' })).toBe('someone/openGym')
   })
@@ -275,7 +275,7 @@ describe('pickApk: Standard and HD APKs', () => {
   // #1359: the watch APK has the phone's applicationId and a higher versionCode, so a phone that
   // installed it lost the phone app. Listed first, it must still never be the phone's update.
   it('the Wear OS, Offline and F-Droid APKs are never a phone\'s update, whatever the order', () => {
-    const others = ['openGym-Wear-1.4.6.apk', 'openGym-WearOS-watch-only-1.4.6.apk', 'openGym-Offline-1.4.6.apk', 'openGym-FDroid-1.4.6.apk']
+    const others = ['openGym-Wear-1.4.6.apk', 'openGym-WearOS-watch-only-1.4.6.apk', 'Weighty-Offline-1.4.6.apk', 'Weighty-FDroid-1.4.6.apk']
     const list = [...others, 'openGym-1.4.6.apk', 'openGym-1.4.6.apk.sha256'].map(a)
     expect(pickApk(list, 'standard').apk.name).toBe('openGym-1.4.6.apk')
     expect(pickApk(others.map(a), 'standard').apk).toBe(null)
@@ -288,7 +288,7 @@ describe('pickApk: Standard and HD APKs', () => {
   })
 
   it('names that only contain the letters hd are not HD', () => {
-    expect(pickApk([a('openGym-shdw-1.4.2.apk')], 'standard').apk.name).toBe('openGym-shdw-1.4.2.apk')
+    expect(pickApk([a('Weighty-shdw-1.4.2.apk')], 'standard').apk.name).toBe('Weighty-shdw-1.4.2.apk')
   })
 
   it('a checksum that belongs to another APK is not used', () => {
@@ -309,7 +309,7 @@ describe('pickApk: Standard, Plus and HD', () => {
     expect(apkKind('openGym-Plus-1.4.2.apk')).toBe('plus')
     expect(apkKind('openGym-HD-1.4.2.apk')).toBe('hd')
     expect(apkKind('openGym-1.5.0-plus.apk')).toBe('plus')
-    expect(apkKind('openGym-surplus-1.4.2.apk')).toBe('standard')
+    expect(apkKind('Weighty-surplus-1.4.2.apk')).toBe('standard')
   })
 
   it('each kind updates only to itself, with its own checksum, in any order', () => {

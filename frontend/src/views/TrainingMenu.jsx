@@ -103,7 +103,7 @@ function PlanEditor({ id, item, section: section0, kind: kind0 = null, close }) 
     update(s => { s.trainingPlan = withPlanItem(s.trainingPlan, id || uid(), value) })
     close()
     toast(t('Planned'))
-    if (MOBILE && value.remind) syncReminder({ ...useStore.getState().S }, true).then(ok => { if (ok === false) toast(t('Allow notifications for openGym in your phone’s settings.')) }).catch(() => {})
+    if (MOBILE && value.remind) syncReminder({ ...useStore.getState().S }, true).then(ok => { if (ok === false) toast(t('Allow notifications for Weighty in your phone’s settings.')) }).catch(() => {})
   }
   const remove = () => confirmSheet({
     title: t('Remove from the plan?'), message: t('What you already did stays in your history.'), confirmText: t('Remove'), danger: true,

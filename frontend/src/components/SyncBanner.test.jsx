@@ -163,10 +163,10 @@ describe('not connected — it says so, and what to do', () => {
     expect(bar().className).toContain('bad')
   })
 
-  it('an answer that is not openGym\'s (a proxy\'s login page) is named as such', () => {
+  it('an answer that is not Weighty\'s (a proxy\'s login page) is named as such', () => {
     mocks.sync = sync('error', { lastError: { status: 200, code: 'bad-response' } })
     render()
-    expect(text()).toBe('Your server’s address answered with something other than openGym (HTTP 200). Your changes are kept here.')
+    expect(text()).toBe('Your server’s address answered with something other than Weighty (HTTP 200). Your changes are kept here.')
   })
 
   it('Cloudflare Access saying no is named as such, not "unreachable" (#1529)', () => {

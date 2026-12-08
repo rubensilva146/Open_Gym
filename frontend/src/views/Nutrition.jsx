@@ -680,7 +680,7 @@ function Reminders({ close }) {
     })
     // On the phone the alerts are queued at once, asking for permission the first time.
     const turnedOn = Object.values(patch).some(x => x?.on === true)
-    if (MOBILE) syncReminder({ ...useStore.getState().S }, turnedOn).then(ok => { if (turnedOn && ok === false) toast(t('Allow notifications for openGym in your phone’s settings.')) }).catch(() => {})
+    if (MOBILE) syncReminder({ ...useStore.getState().S }, turnedOn).then(ok => { if (turnedOn && ok === false) toast(t('Allow notifications for Weighty in your phone’s settings.')) }).catch(() => {})
   }
   const everyLabel = m => (m % 60 ? t('Every {0} min', m) : m === 60 ? t('Every hour') : t('Every {0} hours', m / 60))
   const timed = supplementsOf(S).filter(s => s.time)

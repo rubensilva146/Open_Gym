@@ -91,7 +91,7 @@ const mount = async () => {
   await act(async () => { root.render(<Settings page="about" />) })
   await act(async () => { for (let i = 0; i < 4; i++) await Promise.resolve() })
 }
-const updateRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Update to openGym v9.9.9'))
+const updateRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Update to Weighty v9.9.9'))
 const checkRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Check for updates'))
 const webRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Get the Android app'))
 
@@ -205,7 +205,7 @@ describe('Settings: support links', () => {
     expect(row('Buy me a coffee')).toBeTruthy()
     expect(row('Ko-fi')).toBeTruthy()
     expect(row('GitHub Sponsors')).toBeTruthy()
-    expect(row('Rate openGym on Google Play')).toBeUndefined()
+    expect(row('Rate Weighty on Google Play')).toBeUndefined()
   })
   it('the Google Play build shows only the rating row', async () => {
     mocks.MOBILE = true
@@ -215,13 +215,13 @@ describe('Settings: support links', () => {
     expect(row('Buy me a coffee')).toBeUndefined()
     expect(row('Ko-fi')).toBeUndefined()
     expect(row('GitHub Sponsors')).toBeUndefined()
-    expect(row('Rate openGym on Google Play')).toBeTruthy()
+    expect(row('Rate Weighty on Google Play')).toBeTruthy()
     expect(host.textContent).not.toContain('A coffee keeps it that way')
   })
   it('the web keeps the donation links', async () => {
     await mount()
     expect(row('Buy me a coffee')).toBeTruthy()
-    expect(row('Rate openGym on Google Play')).toBeUndefined()
+    expect(row('Rate Weighty on Google Play')).toBeUndefined()
   })
 })
 
@@ -240,7 +240,7 @@ describe('Settings — Report a problem', () => {
       expect(u.pathname).toMatch(/\/issues\/new$/)
       expect(u.searchParams.get('template')).toBe('bug_report.yml')
       expect(u.searchParams.get('version')).toBe(__APP_VERSION__ + ' (Google Play)')
-      expect(u.searchParams.get('environment')).toMatch(/^openGym app/)
+      expect(u.searchParams.get('environment')).toMatch(/^Weighty app/)
       expect([...u.searchParams.keys()].sort()).toEqual(['environment', 'template', 'version'])
     } finally { open.mockRestore() }
   })

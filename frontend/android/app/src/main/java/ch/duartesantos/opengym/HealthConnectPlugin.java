@@ -269,7 +269,7 @@ public class HealthConnectPlugin extends Plugin {
                     }
                 }
                 if (!batch.skipped.isEmpty() || !failed.isEmpty())
-                    android.util.Log.w("openGym", "Health Connect: " + batch.skipped.size() + " left out, " + failed.size() + " refused");
+                    android.util.Log.w("Weighty", "Health Connect: " + batch.skipped.size() + " left out, " + failed.size() + " refused");
                 // lib/health-sync.js keeps both as written: a bad record is not tried at every sync.
                 JSObject out = new JSObject();
                 out.put("skipped", new JSArray(batch.skipped));

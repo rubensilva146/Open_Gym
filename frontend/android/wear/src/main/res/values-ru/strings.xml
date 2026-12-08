@@ -91,7 +91,7 @@
     <string name="not_now">Не сейчас</string>
     <string name="not_synced">Ещё не синхронизировано</string>
     <string name="notif_running">Тренировка идёт. Нажмите, чтобы вернуться.</string>
-    <string name="open_phone_once">Откройте openGym на телефоне один раз, и ваши программы появятся здесь.</string>
+    <string name="open_phone_once">Откройте Weighty на телефоне один раз, и ваши программы появятся здесь.</string>
     <string name="overview">Обзор</string>
     <string name="personal_records">Рекорды</string>
     <string name="phone_away">Телефон вне зоны. Ваши подходы ждут здесь.</string>
