@@ -14,7 +14,7 @@
   - leaflet (mapas), jsqr e lean-qr (QR);
   - cerca de 25 módulos nativos próprios: Health Connect, widgets, relógios, descanso, backup em pasta, bloqueio, atualização web, entre outros.
 - APK: o GitHub faz a build sozinho a cada envio para `main` e põe-na nas Releases. É uma build de teste (debug), a app final tem o id app.weighty (build release com chave fixa). Link fixo: github.com/rubensilva146/Open_Gym/releases/latest/download/Weighty.apk
-- iPhone: o mesmo processo gera um .ipa sem assinatura, instalado com Sideloadly ou AltStore. Deixa de abrir ao fim de 7 dias.
+- iPhone: em pausa. O GitHub já não faz o ficheiro do iPhone; o workflow iOS só corre à mão.
 - Atualizações sem reinstalar: configuradas. Cada build publica também um pacote web (cerca de 10 MB); a app descarrega-o e usa-o quando volta a abrir. Ainda não foram testadas num telemóvel.
 
 ## 3. Ecrãs e abas
@@ -69,7 +69,6 @@
 - Assinatura da APK: confirmado que até à android-21 cada build tinha uma chave nova (não instalava por cima). A build passa a usar uma chave fixa guardada no segredo ANDROID_DEBUG_KEYSTORE do GitHub. Sem esse segredo, a build avisa e volta ao comportamento antigo.
 - A primeira APK com a chave fixa ainda pede desinstalar uma vez (cópia de segurança antes); daí em diante instala por cima.
 - Atualizações sem reinstalar por testar num telemóvel a sério.
-- iPhone: a build do último envio ainda estava na fila. O .ipa sem assinatura deixa de abrir ao fim de 7 dias.
 - GitHub por arrumar:
   - 18 releases antigas, com mais de 4 GB;
   - 8 workflows do projeto original ainda ligados: CLA, CLA (issue), Mirror to GitLab, Publish Docker images, Release files, Release check, Weekly audit e iOS;
