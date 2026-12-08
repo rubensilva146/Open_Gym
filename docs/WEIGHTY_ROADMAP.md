@@ -53,15 +53,15 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 7 | Refeições favoritas | Feito (lib/nutrition-plus.js) |
 | 8 | Calorias ligadas ao treino | Feito: Nutrição → Objetivos (lib/nutrition-plus.js) |
 | 9 | Jejum intermitente | Em parte: só ligado ao openNutrition |
-| 27 | Plano semanal e lista de compras | Por fazer |
-| 28 | Receitas com macros | Por fazer |
+| 27 | Plano semanal e lista de compras | Feito (fase 2) |
+| 28 | Receitas com macros | Feito (fase 2) |
 | 29 | Fotografar o prato | Posta de parte |
-| 30 | Lembrete de proteína | Por fazer |
-| 31 | Suplementos com stock | Por fazer |
-| 60 | Ciclo de carboidratos | Por fazer |
-| 61 | Pré e pós-treino | Por fazer |
+| 30 | Lembrete de proteína | Feito (fase 2) |
+| 31 | Suplementos com stock | Feito (fase 2) |
+| 60 | Ciclo de carboidratos | Feito (fase 2) |
+| 61 | Pré e pós-treino | Feito (fase 2) |
 | 62 | Restaurantes e fast food | Posta de parte |
-| 63 | Modo bulk, cut, manutenção | Por fazer |
+| 63 | Modo bulk, cut, manutenção | Feito (fase 2) |
 | 64 | Peso médio semanal | Existe: ritmo semanal do peso |
 
 ## Corpo, saúde e recuperação
@@ -70,7 +70,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 | 10 | Sono e passos | Em parte: Health Connect / Saúde |
 | 11 | Avaliação corporal | Em parte: Ferramentas (IMC, gordura) |
 | 33 | Semana de descarga | Existe (lib/deload-cycle.js) |
-| 35 | Hidratação ajustada ao treino | Por fazer |
+| 35 | Hidratação ajustada ao treino | Feito (fase 2) |
 | 68 | Tensão arterial e pulsação | Em parte (lib/vitals.js) |
 
 ## Pequenos detalhes
@@ -148,7 +148,7 @@ As ideias que o dono escolheu (7 de dezembro de 2026), com o estado de cada uma 
 
 ## Ordem de trabalho
 1. **Fase 1** (feita): 7 Refeições favoritas, 8 Calorias ligadas ao treino, 1 Temporizador HIIT/WOD.
-2. **Fase 2, nutrição**: 30, 61, 63, 60, 35, 31, 28, 27.
+2. **Fase 2** (feita): 30, 61, 63, 60, 35, 31, 28, 27.
 3. **Fase 3, cardio**: 24, 26, 58, 2, 4, 57, 59.
 4. **Fase 4, progresso**: 45, 85, 86, 84, 14, 39.
 5. **Fase 5, hábitos**: 87, 89, 90, 17, 78, 93.

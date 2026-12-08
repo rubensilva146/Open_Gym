@@ -70,7 +70,15 @@ describe('training-day calories', () => {
   })
 
   it('reads the setting safely', () => {
-    expect(dayAdjustOf({ nutritionDayAdjust: { train: -5, rest: 99999 } })).toEqual({ train: 0, rest: 2000 })
-    expect(dayAdjustOf({})).toEqual({ train: 0, rest: 0 })
+    expect(dayAdjustOf({ nutritionDayAdjust: { train: -5, rest: 99999 } })).toEqual({ train: 0, rest: 2000, water: 0, cycle: false })
+    expect(dayAdjustOf({})).toEqual({ train: 0, rest: 0, water: 0, cycle: false })
+  })
+
+  it('cycles carbs against fat, and adds water on a training day', () => {
+    const base = { routines: [], week: {}, dayPlan: {}, nutritionGoals: { kcal: 2400, p: 160, c: 240, f: 80, water: 2500 },
+      nutritionDayAdjust: { cycle: true, water: 500 }, trainingPlan: { p1: { kind: 'run', days: [1], title: 'Run', _ts: 1 } } }
+    const train = goalsOn(base, '2026-12-07'), rest = goalsOn(base, '2026-12-08')
+    expect(train).toMatchObject({ day: 'train', kcal: 2400, c: 300, f: 53, water: 3000 })
+    expect(rest).toMatchObject({ day: 'rest', kcal: 2400, c: 180, f: 107, water: 2500 })
   })
 })

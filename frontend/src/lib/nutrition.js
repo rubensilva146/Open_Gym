@@ -70,7 +70,21 @@ export function readFood(e) {
     ...(cleanText(e.servingName, 40) ? { servingName: cleanText(e.servingName, 40) } : {}),
     ...(cleanText(e.code, 32) ? { code: cleanText(e.code, 32) } : {}),
     src: ['own', 'off', 'base'].includes(e.src) ? e.src : 'own',
+    // A recipe (lib/nutrition-more.js) keeps what it is made of, so it can be opened and changed.
+    ...(readRecipe(e.recipe) ? { recipe: readRecipe(e.recipe) } : {}),
   }
+}
+
+/** The ingredients and servings of a recipe food, or null. Each ingredient is { name, unit, amount, per }. */
+export function readRecipe(r) {
+  if (!isMap(r) || !Array.isArray(r.items)) return null
+  const items = r.items.filter(isMap).map(x => ({
+    name: cleanText(x.name), unit: UNITS.includes(x.unit) ? x.unit : 'g',
+    amount: Math.min(AMOUNT_MAX, round1(num(x.amount))), per: readPer(x.per),
+  })).filter(x => x.name && x.amount > 0).slice(0, 40)
+  if (!items.length) return null
+  const servings = Math.min(50, Math.max(1, Math.round(num(r.servings)) || 1))
+  return { items, servings }
 }
 
 /** Your own foods, by name. */
@@ -254,6 +268,9 @@ export function readSupp(e) {
     ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(String(e.time || '')) ? { time: e.time } : {}),
     ...(Array.isArray(e.days) && e.days.some(d => Number.isInteger(d) && d >= 0 && d <= 6)
       ? { days: [...new Set(e.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() } : {}),
+    // Its stock (lib/nutrition-more.js suppStock): doses in the pack, counted down from a day.
+    ...(Number.isInteger(Number(e.stock)) && Number(e.stock) > 0 && ISO.test(String(e.stockFrom || ''))
+      ? { stock: Math.min(9999, Number(e.stock)), stockFrom: e.stockFrom } : {}),
   }
 }
 

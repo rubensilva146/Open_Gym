@@ -106,6 +106,10 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 - Adição rápida, "igual a ontem" e **refeições favoritas**.
 - Metas diárias, com **mais calorias em dias de treino e menos em dias de descanso**.
 - Água com metas e lembretes; suplementos com hora e lembretes; agenda do dia.
+- **Objetivo cut/manter/bulk** que preenche as metas a partir do peso; **ciclo de hidratos** e **mais água em dias de treino**.
+- **Lembrete de proteína** (só quando falta) e **lembretes para comer antes e depois do treino**.
+- **Stock de suplementos** com aviso quando está a acabar.
+- **Receitas** com ingredientes e doses; **plano semanal de refeições** com **lista de compras**.
 - Média dos últimos 7 dias. Ligação opcional à app irmã openNutrition (jejum).
 
 **Corpo e progresso**
@@ -131,7 +135,7 @@ Barra de baixo: **Início · Plano · Começar · Perfil**.
 
 **Fase 1 (feita):** 1 Temporizador HIIT/WOD · 7 Refeições favoritas · 8 Calorias ligadas ao treino.
 
-**Fase 2, Nutrição:** 30 Lembrete de proteína · 61 Lembrete pré e pós-treino · 63 Modo bulk/cut/manutenção ·
+**Fase 2 (feita), Nutrição:** 30 Lembrete de proteína · 61 Lembrete pré e pós-treino · 63 Modo bulk/cut/manutenção ·
 60 Ciclo de hidratos · 35 Água ajustada ao treino · 31 Suplementos com stock · 28 Receitas com macros ·
 27 Plano de refeições semanal e lista de compras.
 

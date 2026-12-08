@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { remindersOf, waterTimes, agendaOn, buildNutritionNotifications, plannedOn, ALL_NUTRITION_IDS, WATER_ID_BASE, SUPP_ID_BASE } from './nutrition-reminders.js'
+import { remindersOf, waterTimes, agendaOn, buildNutritionNotifications, plannedOn, ALL_NUTRITION_IDS, WATER_ID_BASE, SUPP_ID_BASE, PROTEIN_ID_BASE, MEALTIME_ID_BASE } from './nutrition-reminders.js'
 import { readSupp, supplementsOf } from './nutrition.js'
 
 // Monday 7 December 2026, 09:30 local time.
@@ -17,7 +17,7 @@ const S = {
 
 describe('nutrition reminders', () => {
   it('reads the settings with defaults, and never ends before it starts', () => {
-    expect(remindersOf({})).toEqual({ water: { on: false, from: '08:00', to: '22:00', every: 120 }, supps: { on: false } })
+    expect(remindersOf({})).toEqual({ water: { on: false, from: '08:00', to: '22:00', every: 120 }, supps: { on: false }, protein: { on: false, at: '19:00' }, meals: { on: false } })
     expect(remindersOf({ nutritionReminders: { water: { from: '21:00', to: '07:00', every: 7 } } }).water).toMatchObject({ from: '21:00', to: '22:00', every: 120 })
     expect(waterTimes(S)).toEqual([480, 660, 840, 1020, 1200])
   })
@@ -60,5 +60,30 @@ describe('nutrition reminders', () => {
     const today = buildNutritionNotifications(done, now).filter(n => n.schedule.at.getDate() === 7)
     expect(today.map(n => n.body)).toEqual(['Time for: Ómega 3'])
     expect(buildNutritionNotifications({ ...S, nutritionReminders: {} }, now)).toEqual([])
+  })
+})
+
+describe('protein and training meal reminders', () => {
+  const P = {
+    routines: [], week: {}, dayPlan: {},
+    nutritionGoals: { p: 150 },
+    nutritionReminders: { protein: { on: true, at: '19:00' }, meals: { on: true } },
+    trainingPlan: { p1: { kind: 'gym', days: [0, 1, 2, 3, 4, 5, 6], time: '18:00', title: 'Legs', _ts: 1 } },
+    foodLog: { a: { d: '2026-12-07', meal: 'lunch', name: 'Chicken', unit: 'g', amount: 200, per: { kcal: 165, p: 31, c: 0, f: 3.6 }, at: 1, _ts: 1 } },
+  }
+  it('says how much protein is left, and eats around a timed workout', () => {
+    const list = buildNutritionNotifications(P, now)
+    const protein = list.filter(n => n.id >= PROTEIN_ID_BASE && n.id < MEALTIME_ID_BASE)
+    expect(protein[0].body).toBe('88 g of protein still to go today.')
+    expect(protein[0].schedule.at.getHours()).toBe(19)
+    const meals = list.filter(n => n.id >= MEALTIME_ID_BASE)
+    expect(meals.map(n => n.schedule.at.getHours() * 60 + n.schedule.at.getMinutes()).slice(0, 2)).toEqual([17 * 60, 19 * 60 + 30])
+    expect(meals[0].body).toBe('Legs at 18:00. A meal or a snack now gives you the energy.')
+    for (const n of list) expect(ALL_NUTRITION_IDS.some(x => x.id === n.id)).toBe(true)
+  })
+  it('shows them on the agenda', () => {
+    const kinds = agendaOn(P, '2026-12-07').map(x => x.kind)
+    expect(kinds).toEqual(['pre', 'protein', 'post'])
+    expect(agendaOn(P, '2026-12-07').find(x => x.kind === 'protein')).toMatchObject({ left: 88, done: false })
   })
 })

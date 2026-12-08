@@ -17,7 +17,7 @@ import { excusedOn } from './day-notes.js'
 import { stateJson } from './state-json.js'
 import { buildCheckinNotifications, checkinNames, reminderOf, CHECKIN_WINDOW_DAYS, CHECKIN_ID_BASE } from './checkin-reminder.js'
 import { buildPlanNotifications, planRemindersOn, ALL_PLAN_IDS } from './training-menu.js'
-import { buildNutritionNotifications, remindersOf as nutritionRemindersOf, ALL_NUTRITION_IDS } from './nutrition-reminders.js'
+import { buildNutritionNotifications, remindersOf as nutritionRemindersOf, anyNutritionOn, ALL_NUTRITION_IDS } from './nutrition-reminders.js'
 import { isOn } from './modules.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
@@ -264,7 +264,7 @@ export async function syncReminder(S, interactive = false) {
     const check = notifications => import('./nudge-check.js').then(m => m.armNudgeCheck(S, notifications)).catch(() => {})
     // Water and supplements (lib/nutrition-reminders.js): their own switches, inside the Nutrition module.
     const nr = isOn(S, 'nutrition') ? nutritionRemindersOf(S) : null
-    const nutrition = !!nr && (nr.water.on || nr.supps.on)
+    const nutrition = !!nr && anyNutritionOn(nr)
     // Training at its planned time (lib/training-menu.js): each plan item's own reminder.
     const plan = planRemindersOn(S)
     if (!r?.on && !checkin && !nutrition && !plan) { await check([]); return true }

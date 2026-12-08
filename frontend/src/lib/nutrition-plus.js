@@ -8,6 +8,10 @@
 //  - Training-day calories: more food on a day you train, less on a rest day. A plain setting,
 //      S.nutritionDayAdjust = { train: kcal, rest: kcal }   both 0 or more, 0 = off
 //    The difference goes to carbohydrates (4 kcal a gram); protein and fat stay as set.
+//    Phase 2 adds to the same setting:
+//      water: ml added on a training day (0 = off)
+//      cycle: true for carb cycling, a quarter more carbs on a training day and a quarter less on a
+//             rest day, with fat moved the other way so the calories stay where they were
 //    A day counts as training when a workout or activity is logged that day, or one is planned
 //    (lib/training-menu.js dayPlanOf: the week plan and the Today items).
 //
@@ -75,7 +79,7 @@ export function favEntries(fav, { d, meal, newId, now = Date.now() }) {
 export function dayAdjustOf(S) {
   const a = isMap(S?.nutritionDayAdjust) ? S.nutritionDayAdjust : {}
   const clean = v => Math.min(ADJUST_MAX, Math.max(0, Math.round(num(v))))
-  return { train: clean(a.train), rest: clean(a.rest) }
+  return { train: clean(a.train), rest: clean(a.rest), water: clean(a.water), cycle: a.cycle === true }
 }
 
 /** Whether `d` is a training day: something logged that day, or planned for it. */
@@ -93,10 +97,18 @@ export function trainingDay(S, d) {
 export function goalsOn(S, d) {
   const base = goalsOf(S)
   const adj = dayAdjustOf(S)
-  if (!adj.train && !adj.rest) return { ...base, day: null, delta: 0 }
+  if (!adj.train && !adj.rest && !adj.water && !adj.cycle) return { ...base, day: null, delta: 0 }
   const train = trainingDay(S, d)
   const delta = train ? adj.train : -adj.rest
   const kcal = Math.max(0, base.kcal + delta)
-  const c = Math.max(0, base.c + Math.round((kcal - base.kcal) / 4))
-  return { ...base, kcal, c, day: train ? 'train' : 'rest', delta: kcal - base.kcal }
+  let c = Math.max(0, base.c + Math.round((kcal - base.kcal) / 4))
+  let f = base.f
+  if (adj.cycle) {
+    // A quarter of the carbs moves; fat takes the calories back the other way (9 kcal a gram).
+    const moved = Math.round(c * 0.25) * (train ? 1 : -1)
+    c = Math.max(0, c + moved)
+    f = Math.max(0, f - Math.round(moved * 4 / 9))
+  }
+  const water = base.water + (train ? adj.water : 0)
+  return { ...base, kcal, c, f, water, day: train ? 'train' : 'rest', delta: kcal - base.kcal, cycle: adj.cycle }
 }
