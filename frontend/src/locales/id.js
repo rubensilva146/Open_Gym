@@ -6029,6 +6029,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Milikmu. Pengaturan, Tampilan & Beranda, Ikon aplikasi.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty punya adik perempuan. Makanan, suplemen, dan berat badan, di servermu sendiri seperti Weighty, tanpa iklan dan tanpa ada yang mengintip. Masih beta privat, dan kamu datang lebih awal.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Running, swimming, cycling, rowing and walking",
   "Beginner": "Beginner",
   "Intermediate": "Intermediate",
   "Base session": "Base session",

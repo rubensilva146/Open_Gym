@@ -4472,6 +4472,7 @@ export const PT_BR_OVERRIDES = {
   "{0} lines still need a look.": "{0} linhas ainda precisam de uma olhada.",
   "Save workout": "Salvar treino",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Corrida, natação, bicicleta, remo e caminhada",
   "Beginner": "Iniciante",
   "Intermediate": "Intermediário",
   "Base session": "Treino base",

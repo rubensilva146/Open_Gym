@@ -6030,6 +6030,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Je tvoje. Nastavení, Vzhled a obrazovka Domů, Ikona aplikace.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty má mladší sestru. Jídlo, doplňky a tělesná váha, na tvém vlastním serveru jako Weighty, bez reklam a bez šmírování. Je v soukromé betě a ty jsi tu brzy.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Running, swimming, cycling, rowing and walking",
   "Beginner": "Beginner",
   "Intermediate": "Intermediate",
   "Base session": "Base session",

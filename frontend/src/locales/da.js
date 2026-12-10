@@ -6004,6 +6004,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Det er dit. Indstillinger, Udseende og Hjem, App-ikon.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty har fået en lillesøster. Mad, kosttilskud og kropsvægt, på din egen server ligesom Weighty, uden reklamer og uden nogen der kigger med. Den er i privat beta, og du er tidligt ude.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Running, swimming, cycling, rowing and walking",
   "Beginner": "Beginner",
   "Intermediate": "Intermediate",
   "Base session": "Base session",

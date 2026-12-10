@@ -6143,6 +6143,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "এটা আপনার। সেটিংস, চেহারা ও হোম, অ্যাপ আইকন।",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty-এর একটি ছোট বোন আছে। খাবার, সাপ্লিমেন্ট আর শরীরের ওজন, Weighty-এর মতোই আপনার নিজের সার্ভারে, বিজ্ঞাপন ছাড়া, কেউ উঁকি দেয় না। এটি প্রাইভেট বেটায় আছে, আর আপনি আগেভাগে এসেছেন।",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Running, swimming, cycling, rowing and walking",
   "Beginner": "Beginner",
   "Intermediate": "Intermediate",
   "Base session": "Base session",

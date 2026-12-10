@@ -6064,6 +6064,7 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Twoja. Ustawienia, Wygląd i Start, Ikona aplikacji.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty ma młodszą siostrę. Jedzenie, suplementy i masa ciała, na twoim własnym serwerze jak Weighty, bez reklam i bez podglądania. Jest w prywatnej becie, a ty jesteś wcześnie.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Running, swimming, cycling, rowing and walking": "Running, swimming, cycling, rowing and walking",
   "Beginner": "Beginner",
   "Intermediate": "Intermediate",
   "Base session": "Base session",

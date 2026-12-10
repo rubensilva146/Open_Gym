@@ -249,10 +249,6 @@ function KindPage({ S, kind, nav }) {
     <div className="card cp-log">
       <Button variant="primary" icon="plus" onClick={() => cardioLogSheet({ kind })}>{t('Log a session')}</Button>
     </div>
-    {(kind === 'run' || kind === 'walk') && <div className="card tap-host hmenu-card">
-      <CardHead icon="location" tint="var(--acc)" title={t('GPS run')}
-        sub={t('Distance, pace and route')} open={{ onClick: () => nav('/train/gps') }} action={<Icon name="chevronRight" className="chev" />} />
-    </div>}
     <WeekCard S={S} kind={kind} />
     <PlanCard S={S} kind={kind} />
     <SessionsCard S={S} kind={kind} />
