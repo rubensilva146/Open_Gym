@@ -25,6 +25,7 @@
 import { NOTE_MAX } from './history.js'
 import { readRoute } from './gps-run.js'
 import { hashId } from './weigh-ins.js'
+import { readZones } from './hr-zones.js'
 
 export const SPORTS = ['run', 'ride', 'swim', 'hike', 'row', 'ski', 'football', 'racket', 'ball', 'climb', 'fight', 'yoga', 'dance', 'stairs', 'rope', 'hyrox', 'other']
 export const SPORT_LABEL = {
@@ -82,6 +83,8 @@ export function readActivity(entry) {
   const title = typeof entry.title === 'string' ? entry.title.trim().slice(0, TITLE_MAX) : ''
   const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, NOTE_MAX) : ''
   const route = readRoute(entry.route)
+  const zones = readZones(entry.zones)
+  const hr = Math.round(Number(entry.hr))
   return {
     d: entry.d, sport, min: Math.min(ACTIVITY_MIN_MAX, min),
     ...(km > 0 && km < 1000 ? { km: roundKm(km) } : {}),
@@ -89,6 +92,8 @@ export function readActivity(entry) {
     ...(title ? { title } : {}),
     ...(note ? { note } : {}),
     ...(route ? { route } : {}),
+    ...(zones ? { zones } : {}),
+    ...(hr >= 30 && hr <= 250 ? { hr } : {}),
     src: SOURCES.includes(entry.src) ? entry.src : 'manual',
   }
 }
@@ -178,6 +183,7 @@ export function activityStimuli(S, now = Date.now(), windowMs = 30 * 86400e3) {
 // elliptical, a stair machine, a treadmill, a spin bike, HIIT) belong in a workout, where openGym
 // logs them itself; 'walk' would bring every stroll a watch noticed.
 export const NOT_ACTIVITY = new Set(['strength', 'gym', 'walk'])
+export const WALK_MIN = 15
 
 // openGym's own records in the hub, and the watch app's: never read back as activities.
 const OWN_ORIGIN = /^(ch\.duartesantos\.opengym|ch\.opengym\.app|app\.weighty)(\.|$)/
@@ -206,11 +212,14 @@ const isoLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${Stri
  */
 export function activityFromHealth(rec, S, src, now = Date.now()) {
   if (!rec || isOwnRecord(rec)) return null
-  const sport = String(rec.sport || '')
-  if (NOT_ACTIVITY.has(sport)) return null
+  let sport = String(rec.sport || '')
   const start = Number(rec.start), end = Number(rec.end)
   if (!(start > 0) || !(end > start) || end > now + 60e3) return null
   const min = Math.round((end - start) / 60e3)
+  // Weighty: a walk counts when a watch recorded one on purpose, 15 minutes or more (shorter ones
+  // are the strolls a phone notices); it goes in as a walk ('hike', the Cardio page's Walking).
+  if (sport === 'walk' && min >= WALK_MIN) sport = 'hike'
+  if (NOT_ACTIVITY.has(sport)) return null
   if (min < 5) return null
   if (overlapsWorkout(S, start, end)) return null
   return readActivity({ d: isoLocal(start), sport: SPORTS.includes(sport) ? sport : 'other', min, at: start, km: Number(rec.km) || 0, title: typeof rec.title === 'string' ? rec.title : '', src })

@@ -81,7 +81,10 @@ describe('activities: from the health store', () => {
     expect(isOwnRecord({ origin: 'ch.opengym.app.watchkitapp' })).toBe(true)
     expect(isOwnRecord({ clientId: 'opengym-w-1' })).toBe(true)
     expect(activityFromHealth({ ...rec, origin: 'ch.opengym.app' }, {}, 'ah', now)).toBe(null)
-    for (const sport of ['strength', 'gym', 'walk']) expect(activityFromHealth({ ...rec, sport }, {}, 'hc', now)).toBe(null)
+    for (const sport of ['strength', 'gym']) expect(activityFromHealth({ ...rec, sport }, {}, 'hc', now)).toBe(null)
+    // A short walk is a stroll; one a watch recorded for 15 minutes or more comes in as a walk.
+    expect(activityFromHealth({ ...rec, sport: 'walk', end: rec.start + 10 * 60e3 }, {}, 'hc', now)).toBe(null)
+    expect(activityFromHealth({ ...rec, sport: 'walk', end: rec.start + 40 * 60e3 }, {}, 'hc', now)).toMatchObject({ sport: 'hike', min: 40 })
     expect(activityFromHealth({ ...rec, end: rec.start + 3 * 60e3 }, {}, 'hc', now)).toBe(null)
     expect(activityFromHealth(rec, {}, 'hc', at('2026-11-01'))).toBe(null)
   })

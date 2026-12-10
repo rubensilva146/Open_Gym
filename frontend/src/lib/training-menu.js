@@ -9,7 +9,7 @@
 // All three are stamped maps (lib/sync-merge.js STAMPED_MAPS): a removal is a stamped empty entry.
 //
 // A kind belongs to one section: Strength (gym, HIIT, CrossFit, WOD, Hyrox, functional), Cardio
-// (run, swim, ride, row, walk, elliptical) or Stretching (stretching, mobility, yoga). A routine
+// (run, swim, ride, row, walk) or Stretching (stretching, mobility, yoga). A routine
 // with no kind set is guessed from its name, else it is a gym session.
 //
 // Today's training is every planned item on that weekday plus the routines the week plan (or the
@@ -21,6 +21,7 @@ import { effectiveRoutines } from './history.js'
 import { activitiesOn } from './activities.js'
 
 import { STARTER_PLANS } from '../../../api/coach/core/starter-plans.js'
+import { planSessionsOn, sessionDay } from './cardio-plans.js'
 
 export const SECTIONS = ['today', 'strength', 'cardio', 'stretch', 'nutrition']
 export const SECTION_LABEL = {
@@ -31,22 +32,22 @@ export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', ca
 
 export const KINDS = {
   strength: ['gym', 'hiit', 'crossfit', 'wod', 'hyrox', 'functional'],
-  cardio: ['run', 'swim', 'ride', 'row', 'walk', 'elliptical', 'stairs', 'rope'],
+  cardio: ['run', 'swim', 'ride', 'row', 'walk'],
   stretch: ['stretching', 'mobility', 'yoga'],
 }
 export const KIND_LABEL = {
   gym: 'Gym training', hiit: 'HIIT', crossfit: 'CrossFit', wod: 'WOD', hyrox: 'Hyrox', functional: 'Functional',
-  run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking', elliptical: 'Elliptical', stairs: 'Stairs & step', rope: 'Jump rope',
+  run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking',
   stretching: 'Stretching', mobility: 'Mobility', yoga: 'Yoga & pilates',
 }
 export const KIND_ICON = {
   gym: 'dumbbell', hiit: 'bolt', crossfit: 'kettlebell', wod: 'timer', hyrox: 'flame', functional: 'figureStrength',
-  run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps', elliptical: 'gauge', stairs: 'stairs', rope: 'repeat',
+  run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps',
   stretching: 'stretch', mobility: 'person', yoga: 'sun',
 }
 // The activity (lib/activities.js SPORTS) a cardio or stretching kind is logged as.
 export const KIND_SPORT = {
-  run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike', elliptical: 'other', stairs: 'stairs', rope: 'rope',
+  run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike',
   stretching: 'yoga', mobility: 'yoga', yoga: 'yoga',
 }
 const ALL_KINDS = Object.values(KINDS).flat()
@@ -72,8 +73,7 @@ const GUESS = [
   [/funcional|functional/i, 'functional'], [/along|stretch|dehn|étire|estira/i, 'stretching'],
   [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
   [/corrida|running|\brun\b|jog/i, 'run'], [/nata[cç][aã]o|swim/i, 'swim'], [/bike|bicicleta|cycl|spinning/i, 'ride'],
-  [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'], [/el[ií]ptic/i, 'elliptical'],
-  [/escada|stair|\bstep\b/i, 'stairs'], [/corda|jump\s?rope|skipping/i, 'rope'],
+  [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'],
 ]
 
 /** The kind of a routine: the one chosen for it, else guessed from its name and folder, else 'gym'. */
@@ -161,7 +161,7 @@ const routineDoneOn = (S, iso, routineId) => (Array.isArray(S?.workouts) ? S.wor
  * `item` is a plan item; `fromWeek` a routine the week plan or the rotation puts on that day
  * without a plan item of its own. A routine is done once a workout of it is logged that day.
  */
-export function dayPlanOf(S, iso) {
+export function dayPlanOf(S, iso, today = localToday()) {
   const routines = Array.isArray(S?.routines) ? S.routines : []
   const byId = id => routines.find(r => r.id === id) || null
   const out = []
@@ -174,6 +174,13 @@ export function dayPlanOf(S, iso) {
       key: 'p:' + it.id, at: minutesOf(it.time), kind: it.kind, section: sectionOfKind(it.kind),
       name: it.title || routine?.name || '', routine, item: it,
       done: planDone(S, iso, it.id) || (!!routine && routineDoneOn(S, iso, routine.id)),
+    })
+  }
+  // The cardio plans' sessions (lib/cardio-plans.js): ticked off by logging them.
+  for (const x of planSessionsOn(S, iso, today, KINDS.cardio)) {
+    out.push({
+      key: 'c:' + x.kind + ':' + x.session.key, at: null, kind: x.kind, section: 'cardio',
+      name: x.session.title, planSession: x, done: !!x.done,
     })
   }
   for (const r of effectiveRoutines(S, iso)) {
@@ -199,6 +206,7 @@ export function activityFor(it, iso, tr = s => s) {
   }
 }
 
+const localToday = () => isoOf(new Date())
 const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
 const fill = (s, ...a) => a.reduce((v, x, i) => v.replaceAll('{' + i + '}', x), s)
 
@@ -251,3 +259,65 @@ export function stretchesOf(list, { bp = '', match = null } = {}) {
     .filter(e => e?.cat === 'stretching' && (!bp || e.bp === bp) && (!match || match(e)))
     .sort((a, b) => String(a.n || a.name || '').localeCompare(String(b.n || b.name || '')))
 }
+
+// ---- the Cardio page: its modalities ----
+//   S.cardioTabs = { order: ['run', 'swim', …], hidden: ['row'] }   a plain setting, the chips' order.
+
+/** The cardio modalities in the order you set, every one of them, with `hidden` for those you hid. */
+export function cardioTabsOf(S) {
+  const c = isMap(S?.cardioTabs) ? S.cardioTabs : {}
+  const order = (Array.isArray(c.order) ? c.order : []).filter((k, i, a) => KINDS.cardio.includes(k) && a.indexOf(k) === i)
+  for (const k of KINDS.cardio) if (!order.includes(k)) order.push(k)
+  const hidden = new Set((Array.isArray(c.hidden) ? c.hidden : []).filter(k => KINDS.cardio.includes(k)))
+  return order.map(kind => ({ kind, hidden: hidden.has(kind) }))
+}
+
+/** The chips to show: the modalities you did not hide, in your order. */
+export const cardioKindsShown = S => cardioTabsOf(S).filter(x => !x.hidden).map(x => x.kind)
+
+/** S.cardioTabs with `kind` moved by `by` places (-1 up, 1 down) or shown/hidden. */
+export function withCardioTab(S, kind, { by = 0, hide } = {}) {
+  const tabs = cardioTabsOf(S)
+  const i = tabs.findIndex(x => x.kind === kind)
+  if (i < 0) return S?.cardioTabs || null
+  if (by) { const j = Math.max(0, Math.min(tabs.length - 1, i + by)); const [x] = tabs.splice(i, 1); tabs.splice(j, 0, x) }
+  if (hide !== undefined) tabs.find(x => x.kind === kind).hidden = !!hide
+  return { order: tabs.map(x => x.kind), hidden: tabs.filter(x => x.hidden).map(x => x.kind) }
+}
+
+// The activity sports each modality shows (lib/activities.js): a walk is logged as 'hike'.
+export const KIND_SPORTS = { run: ['run'], swim: ['swim'], ride: ['ride'], row: ['row'], walk: ['hike', 'walk'] }
+/** The goal kind (lib/cardio-goals.js) a modality's weekly goal uses. */
+export const KIND_GOAL = { run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike' }
+
+// ---- the modalities that went (Weighty, December 2026) ----
+// Elliptical, stairs & step and jump rope left the Cardio page; their logged sessions go too.
+const GONE = ['elliptical', 'stairs', 'rope']
+const GONE_TITLE = /el[ií]ptic|elliptical/i
+
+/** Whether an activity is one of the gone modalities: a stairs or rope session, or an elliptical one. */
+export const isGoneActivity = a => !!a && (a.sport === 'stairs' || a.sport === 'rope' || (a.sport === 'other' && GONE_TITLE.test(String(a.title || ''))))
+
+/**
+ * The cleanup for the modalities that went, on S (mutates it): their activities, plan items, the
+ * routines' division and the cardio goals go, as stamped removals so another device follows.
+ * Returns how many things it removed (0: nothing to do).
+ */
+export function trimGoneCardio(S, now = Date.now()) {
+  let n = 0
+  if (isMap(S.activities)) for (const [id, e] of Object.entries(S.activities)) {
+    if (isMap(e) && e.d && isGoneActivity(e)) { S.activities = { ...S.activities, [id]: { _ts: now } }; n++ }
+  }
+  if (isMap(S.trainingPlan)) for (const [id, e] of Object.entries(S.trainingPlan)) {
+    if (isMap(e) && GONE.includes(e.kind)) { S.trainingPlan = { ...S.trainingPlan, [id]: { _ts: now } }; n++ }
+  }
+  if (isMap(S.routineKinds)) for (const [id, e] of Object.entries(S.routineKinds)) {
+    if (isMap(e) && GONE.includes(e.kind)) { S.routineKinds = { ...S.routineKinds, [id]: { kind: 'gym', _ts: now } }; n++ }
+  }
+  if (Array.isArray(S.cardioGoals) && S.cardioGoals.some(g => GONE.includes(g?.kind))) {
+    S.cardioGoals = S.cardioGoals.filter(g => !GONE.includes(g?.kind)); n++
+  }
+  return n
+}
+
+export { sessionDay }

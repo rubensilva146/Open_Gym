@@ -65,3 +65,8 @@ if (!MOBILE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   // It only fetches ahead while the page runs as the installed app; a tab keeps what it has shown.
   import('./lib/media-prefetch.js').then(m => m.startMediaPrefetch(useStore)).catch(() => {})
 }
+// Weighty: elliptical, stairs & step and jump rope left Cardio; their sessions go once, on start.
+import('./lib/training-menu.js').then(({ trimGoneCardio }) => {
+  const st = useStore.getState()
+  if (trimGoneCardio(JSON.parse(JSON.stringify(st.S || {})))) st.update(s => { trimGoneCardio(s) })
+}).catch(() => {})

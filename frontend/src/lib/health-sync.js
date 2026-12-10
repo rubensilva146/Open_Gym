@@ -20,7 +20,9 @@
 // The web build never gets here (MOBILE is a build-time flag).
 import { mergeHeartRate, mergeWeighIns, lacksHeartRate, mergeBodyComp } from './health-read.js'
 import { mergeVitals } from './vitals.js'
-import { mergeHealthActivities } from './activities.js'
+import { mergeHealthActivities, activitiesOf } from './activities.js'
+import { zonesOf, DEFAULT_MAX_HR } from './hr-zones.js'
+import { maxHrOf } from './cardio-plans.js'
 import { isoOf } from './format.js'
 import { MOBILE, nativePlatform, readJsonFile, writeJsonFile } from './mobile.js'
 import { healthRecords, planSync, writtenIds, goneIds } from './health-connect.js'
@@ -259,6 +261,8 @@ export function initHealthSync(getState, apply = null) {
 // How long after a workout its heart rate is still looked for: Garmin and Fitbit hand theirs to
 // the hub when the watch next syncs, which can be hours later.
 export const HR_WINDOW_MS = 24 * 3600e3
+// How far back a watch's session gets its heart-rate zones read.
+export const ZONES_WINDOW_MS = 14 * 24 * 3600e3
 // Between two reads of the same thing, at most this often while the app is in use, and this often
 // when it comes back to the foreground.
 const READ_EVERY_MS = 10 * 60e3
@@ -291,7 +295,8 @@ export const BODY_READS = ['bodyFat', 'leanMass', 'boneMass', 'bodyWater', 'bmr'
 export const VITAL_READS = ['sleep', 'restingHeartRate', 'hrv', 'steps']
 // Sport (v1.4.5, gm-hooks, lib/activities.js): other apps' workouts (a run from Strava or the watch,
 // a padel match) as activities. One permission: the store's exercise sessions / workouts.
-export const SPORT_READS = ['exercise']
+// Weighty: the sessions' distance and heart rate too, for the Cardio page's totals and zones.
+export const SPORT_READS = ['exercise', 'distance', 'heartRate']
 const readKey = kind => (kind === 'hr' ? 'readHr' : kind === 'body' ? 'readBody' : kind === 'vitals' ? 'readVitals' : kind === 'sport' ? 'readSport' : 'readWeight')
 const anyRead = h => !!(h && (h.readHr || h.readWeight || h.readBody || h.readVitals || h.readSport))
 
@@ -450,6 +455,27 @@ async function readOnce(getState, force, now, applyFn) {
       const newest = records.reduce((m, r) => Math.max(m, Number(r?.start) || 0), 0)
       if (newest > h.sCursor) h.sCursor = newest
     } catch (e) { if (!error) fail(e) }
+  }
+
+  // Weighty: the time in each heart-rate zone of the sessions a watch saved (a Garmin through
+  // Health Connect), from the heart rate over each one. The last two weeks, each tried at most
+  // once a read period; a session with no heart rate stays without zones.
+  if (h.readSport) {
+    const S = getState()
+    const tried = {}
+    for (const [id, at] of Object.entries(h.zTried || {})) if (now - Number(at) < ZONES_WINDOW_MS * 2) tried[id] = at
+    const maxHr = maxHrOf(S) || DEFAULT_MAX_HR
+    for (const a of activitiesOf(S)) {
+      if (a.src !== src || a.zones || !(a.at > 0) || now - a.at > ZONES_WINDOW_MS) continue
+      if (tried[a.id] && now - Number(tried[a.id]) < every) continue
+      try {
+        const res = await p.HC.readHeartRate({ from: a.at, to: a.at + a.min * 60e3 })
+        tried[a.id] = now
+        const z = zonesOf(Array.isArray(res?.samples) ? res.samples : [], maxHr)
+        if (z) apply(s => { const e = s.activities?.[a.id]; if (!e || !e.d) return false; s.activities = { ...s.activities, [a.id]: { ...e, zones: z.zones, hr: z.hr, _ts: now } }; return true })
+      } catch (e) { if (e?.code !== 'permission') fail(e); break }
+    }
+    h.zTried = tried
   }
 
   h.readError = error

@@ -123,7 +123,8 @@ function halfToMarathon() {
   })
 }
 
-export const CARDIO_PLANS = [
+// Running: the original plans. Each plan says its modality (`kind`, lib/training-menu.js KINDS).
+const RUN_PLANS = [
   { id: 'c5k', name: 'From zero to 5 km', desc: 'Nine weeks of running and walking, three times a week, until you run 30 minutes.', weeks: zeroTo5k() },
   { id: 'c10k', name: 'From 5 km to 10 km', desc: 'Eight weeks: an easy run, intervals and a long run each week.', weeks: fiveTo10k() },
   { id: 'chalf', name: 'From 10 km to a half marathon', desc: 'Ten weeks: easy, tempo and a long run that grows to two hours.', weeks: tenToHalf() },
@@ -133,6 +134,44 @@ export const CARDIO_PLANS = [
   { id: 'f5k', name: 'A faster 5 km', desc: 'Six weeks of short fast repeats, tempo and threshold, ending with a 5 km race.', weeks: faster5k(), zones: true },
   { id: 'cmar', name: 'From a half marathon to a marathon', desc: 'Sixteen weeks: base, threshold, a long run up to three hours and a two-week taper.', weeks: halfToMarathon(), zones: true },
 ]
+
+
+/* Weighty: the other modalities (swimming, cycling, rowing, walking) get plans by heart-rate
+   zone in three levels, three sessions a week: a base session in zone 2, intervals (zone 3 for a
+   beginner, 4 intermediate, 5 advanced) and a long session in zone 2. Four, six or eight weeks;
+   the sessions grow about a tenth a week, with a lighter week every fourth. Minutes per level for
+   the base session, the long one a little over one and a half of it. */
+const KIND_BASE = { swim: [20, 30, 40], ride: [40, 55, 70], row: [20, 30, 40], walk: [30, 45, 60] }
+export const LEVELS = [
+  { level: 1, name: 'Beginner', weeks: 4, z: 3, title: 'Tempo intervals', work: 3, rest: 2, reps: [3, 5] },
+  { level: 2, name: 'Intermediate', weeks: 6, z: 4, title: 'Threshold intervals', work: 5, rest: 2, reps: [3, 5] },
+  { level: 3, name: 'Advanced', weeks: 8, z: 5, title: 'VO2 max intervals', work: 3, rest: 3, reps: [4, 7] },
+]
+export const LEVEL_DESC = {
+  1: 'Four weeks, three sessions a week: mostly zone 2, a little tempo in zone 3.',
+  2: 'Six weeks, three sessions a week: zone 2 base, threshold intervals in zone 4 and a long session.',
+  3: 'Eight weeks, three sessions a week: zone 2 base, VO2 max intervals in zone 5 and a long session.',
+}
+function kindPlan(kind, L) {
+  const base = KIND_BASE[kind][L.level - 1]
+  return Array.from({ length: L.weeks }, (_, w) => {
+    const easier = w % 4 === 3
+    const grow = easier ? 0.85 : 1 + 0.1 * (w - Math.floor(w / 4))
+    const reps = Math.min(L.reps[1], L.reps[0] + Math.floor(w / 2)) - (easier ? 1 : 0)
+    return [
+      session('Base session', [run(Math.round(base * grow))]),
+      session(L.title, repeat(reps, run(L.work, L.z), easy(L.rest))),
+      session('Long session', [run(Math.round(base * 1.6 * grow))]),
+    ]
+  })
+}
+export const KIND_PLANS = Object.keys(KIND_BASE).flatMap(kind => LEVELS.map(L => ({
+  id: kind + '-' + L.level, kind, level: L.level, name: L.name, desc: LEVEL_DESC[L.level], weeks: kindPlan(kind, L), zones: true,
+})))
+export const CARDIO_PLANS = RUN_PLANS.map(p => ({ ...p, kind: 'run' }))
+const ALL_PLANS = [...CARDIO_PLANS, ...KIND_PLANS]
+/** The plans of one modality, the running ones in their order, the others by level. */
+export const plansOfKind = kind => ALL_PLANS.filter(p => p.kind === kind)
 
 // The five heart-rate zones as a share of the maximum (the Garmin default) and what each is for.
 export const ZONES = [null, [50, 60], [60, 70], [70, 80], [80, 90], [90, 100]]
@@ -152,17 +191,49 @@ export function zoneBpm(z, maxHr) {
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 const ISO = /^\d{4}-\d{2}-\d{2}$/
-export const planById = id => CARDIO_PLANS.find(p => p.id === id) || null
+export const planById = id => ALL_PLANS.find(p => p.id === id) || null
 export const sessionKey = (week, n) => week + '-' + n
 
-/** The plan you follow, read back: { plan, start, done } or null. */
-export function cardioPlanOf(S) {
-  const c = isMap(S?.cardioPlan) ? S.cardioPlan : null
+/*  S.cardioPlans = { run: { id, start, done }, swim: {…}, … }   one plan per modality, a plain setting.
+    S.cardioPlan was the one running plan before; it still reads as the running one. */
+const rawPlan = (S, kind) => {
+  const all = isMap(S?.cardioPlans) ? S.cardioPlans : null
+  if (all && Object.hasOwn(all, kind)) return isMap(all[kind]) ? all[kind] : null
+  return kind === 'run' && isMap(S?.cardioPlan) ? S.cardioPlan : null
+}
+
+/** The plan you follow in a modality, read back: { plan, start, done } or null. */
+export function cardioPlanOf(S, kind = 'run') {
+  const c = rawPlan(S, kind)
   const plan = c && planById(c.id)
-  if (!plan) return null
+  if (!plan || plan.kind !== kind) return null
   const done = {}
   if (isMap(c.done)) for (const [k, v] of Object.entries(c.done)) if (/^\d+-\d+$/.test(k) && ISO.test(String(v))) done[k] = v
   return { plan, start: ISO.test(String(c.start)) ? c.start : null, done }
+}
+
+/** Writes the plan of `kind` into S (mutates it): a stored value, or null to stop it. */
+export function setCardioPlan(S, kind, value) {
+  S.cardioPlans = { ...(isMap(S.cardioPlans) ? S.cardioPlans : {}), [kind]: value || null }
+  if (kind === 'run') S.cardioPlan = value || null
+  return S
+}
+
+/** Starts plan `id` today (or on `start`) in its modality, from its first session. */
+export function startPlan(S, id, start) {
+  const plan = planById(id)
+  if (plan) setCardioPlan(S, plan.kind, { id: plan.id, start, done: {} })
+  return S
+}
+
+/** Ticks session `key` of the plan of `kind` off on `d`, or takes that back (`d` null). */
+export function markSession(S, kind, key, d) {
+  const c = rawPlan(S, kind)
+  if (!c) return S
+  const done = { ...(isMap(c.done) ? c.done : {}) }
+  if (d) done[key] = d
+  else delete done[key]
+  return setCardioPlan(S, kind, { ...c, done })
 }
 
 /** The plan's sessions in order: [{ week, n, key, title, steps, min }] (week and n from 1). */
@@ -174,21 +245,60 @@ export function sessionsOf(plan) {
 }
 
 /** Where you are: { next (a session, or null once finished), done, total }. */
-export function planProgress(S) {
-  const c = cardioPlanOf(S)
+export function planProgress(S, kind = 'run') {
+  const c = cardioPlanOf(S, kind)
   if (!c) return null
   const all = sessionsOf(c.plan)
   const done = all.filter(s => c.done[s.key]).length
-  return { plan: c.plan, next: all.find(s => !c.done[s.key]) || null, done, total: all.length }
+  return { plan: c.plan, start: c.start, next: all.find(s => !c.done[s.key]) || null, done, total: all.length, sessions: all, doneMap: c.done }
 }
 
 /** The timer config (lib/wod-timer.js) for one session. */
-export const sessionTimer = (plan, s) => ({ mode: 'steps', steps: s.steps, title: s.title, sport: 'run', plan: plan.id + ':' + s.key })
+export const sessionTimer = (plan, s) => ({ mode: 'steps', steps: s.steps, title: s.title, sport: SPORT_OF[plan.kind] || 'run', plan: plan.id + ':' + s.key })
+const SPORT_OF = { run: 'run', swim: 'swim', ride: 'ride', row: 'row', walk: 'hike' }
 
 /** S.cardioPlan with session `key` ticked off on `d`. */
 export function withSessionDone(cur, key, d) {
   const c = isMap(cur) ? cur : {}
   return { ...c, done: { ...(isMap(c.done) ? c.done : {}), [key]: d } }
+}
+
+// The days of the week a session falls on, from the plan's start: three a week on days 0, 2 and 4,
+// four on 0, 1, 3 and 5.
+const OFFSETS = { 1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5] }
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+
+/** The day a session is planned on: the plan's start, its week and its place in the week. */
+export function sessionDay(plan, start, s) {
+  if (!start) return null
+  const per = plan.weeks[s.week - 1]?.length || 3
+  const off = (OFFSETS[per] || OFFSETS[3])[s.n - 1] ?? (s.n - 1) * 2
+  return addDays(start, (s.week - 1) * 7 + off)
+}
+
+/**
+ * The plan sessions to show on `iso`, for every modality with a plan: [{ kind, plan, session, day }].
+ * Today it is the next session not yet done once its day has come (a missed one waits for you);
+ * on another day, the sessions planned for it and not yet done. A day before the plan has none.
+ */
+export function planSessionsOn(S, iso, today, kinds) {
+  const out = []
+  for (const kind of kinds) {
+    const pr = planProgress(S, kind)
+    if (!pr || !pr.start) continue
+    if (iso === today) {
+      const day = pr.next && sessionDay(pr.plan, pr.start, pr.next)
+      if (day && day <= today) out.push({ kind, plan: pr.plan, session: pr.next, day })
+      for (const s of pr.sessions) if (pr.doneMap[s.key] === iso) out.push({ kind, plan: pr.plan, session: s, day: iso, done: true })
+      continue
+    }
+    for (const s of pr.sessions) {
+      const day = sessionDay(pr.plan, pr.start, s)
+      if (pr.doneMap[s.key] === iso) out.push({ kind, plan: pr.plan, session: s, day: iso, done: true })
+      else if (iso > today && day === iso && !pr.doneMap[s.key]) out.push({ kind, plan: pr.plan, session: s, day })
+    }
+  }
+  return out
 }
 
 /** "1:30" for 90 seconds; whole minutes as "5:00". */

@@ -8,7 +8,7 @@ import { beep, unlock, vibrate } from '../lib/sound.js'
 import { useWakeLock } from '../lib/wakelock.js'
 import { WOD_MODES, cleanWod, stateAt, cuesBetween, roundsOf, totalOf, clockText, minutesOf, PREP } from '../lib/wod-timer.js'
 import { LIBRARY, LIBRARY_TAGS, TAG_LABEL, libraryItem } from '../lib/wod-library.js'
-import { planById, sessionsOf, sessionTimer, withSessionDone, stepText, ZONE_NAME, zoneBpm, maxHrOf } from '../lib/cardio-plans.js'
+import { planById, sessionsOf, sessionTimer, markSession, stepText, ZONE_NAME, zoneBpm, maxHrOf } from '../lib/cardio-plans.js'
 import { PARTS, splitsOf, bestOf } from '../lib/hyrox.js'
 import { withActivity, SPORT_LABEL } from '../lib/activities.js'
 import { withStamped } from '../lib/nutrition.js'
@@ -131,7 +131,7 @@ function Clock({ cfg, onMode }) {
     const d = todayISO()
     update(s => {
       s.activities = withActivity(s.activities, uid(), { d, sport, min, at: Date.now(), title: cfg.title ? t(cfg.title) : t(MODE_LABEL[cfg.mode] || 'Timer'), src: 'manual' })
-      if (cfg.plan) s.cardioPlan = withSessionDone(s.cardioPlan, cfg.plan.split(':')[1], d)
+      if (cfg.plan) { const [pid, key] = cfg.plan.split(':'); const p = planById(pid); if (p) markSession(s, p.kind, key, d) }
     })
     setLogged(true)
     toast(cfg.plan ? t('Session done. On to the next one.') : t('Saved to today'))

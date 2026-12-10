@@ -14,6 +14,7 @@ import androidx.health.connect.client.records.BodyFatRecord;
 import androidx.health.connect.client.records.BoneMassRecord;
 import androidx.health.connect.client.records.BodyWaterMassRecord;
 import androidx.health.connect.client.records.LeanBodyMassRecord;
+import androidx.health.connect.client.records.DistanceRecord;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 import androidx.health.connect.client.records.HeartRateRecord;
 import androidx.health.connect.client.records.Record;
@@ -114,6 +115,8 @@ public class HealthConnectPlugin extends Plugin {
     private static final String READ_STEPS = "android.permission.health.READ_STEPS";
     // Sport (v1.4.5, gm-hooks): other apps' exercise sessions, read as activities (lib/activities.js).
     private static final String READ_EXERCISE = "android.permission.health.READ_EXERCISE";
+    // Weighty: the distance of those sessions, summed from the distance records inside each one.
+    private static final String READ_DISTANCE = "android.permission.health.READ_DISTANCE";
     // Records per page when reading, and pages at most: a few hours of heart rate fit easily.
     private static final int PAGE = 1000;
     private static final int MAX_PAGES = 50;
@@ -524,7 +527,10 @@ public class HealthConnectPlugin extends Plugin {
         worker.execute(() -> {
             try {
                 JSArray records = new JSArray();
-                if (granted().contains(READ_EXERCISE)) {
+                Set<String> have = granted();
+                if (have.contains(READ_EXERCISE)) {
+                    List<DistanceRecord> dist = have.contains(READ_DISTANCE)
+                            ? read(DistanceRecord.class, TimeRangeFilter.after(Instant.ofEpochMilli(since))) : new ArrayList<>();
                     for (ExerciseSessionRecord r : read(ExerciseSessionRecord.class, TimeRangeFilter.after(Instant.ofEpochMilli(since)))) {
                         Metadata m = r.getMetadata();
                         JSObject o = new JSObject();
@@ -533,6 +539,15 @@ public class HealthConnectPlugin extends Plugin {
                         o.put("start", r.getStartTime().toEpochMilli());
                         o.put("end", r.getEndTime().toEpochMilli());
                         if (r.getTitle() != null) o.put("title", r.getTitle());
+                        // The distance records of the same app inside the session, in km.
+                        double metres = 0;
+                        String origin = m.getDataOrigin().getPackageName();
+                        for (DistanceRecord d : dist) {
+                            if (!origin.equals(d.getMetadata().getDataOrigin().getPackageName())) continue;
+                            if (d.getStartTime().isBefore(r.getStartTime()) || d.getEndTime().isAfter(r.getEndTime())) continue;
+                            metres += d.getDistance().getMeters();
+                        }
+                        if (metres > 0) o.put("km", metres / 1000.0);
                         o.put("origin", m.getDataOrigin().getPackageName());
                         if (m.getClientRecordId() != null) o.put("clientId", m.getClientRecordId());
                         records.put(o);
@@ -621,6 +636,7 @@ public class HealthConnectPlugin extends Plugin {
         r.put("vitals", granted.contains(READ_SLEEP) || granted.contains(READ_RESTING_HR)
                 || granted.contains(READ_HRV) || granted.contains(READ_STEPS));
         r.put("exercise", granted.contains(READ_EXERCISE));
+        r.put("distance", granted.contains(READ_DISTANCE));
         return r;
     }
 

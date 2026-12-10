@@ -35,3 +35,25 @@ button.tm-act.on{cursor:pointer}
 .tm-routine .tm-move{width:32px;height:32px;color:var(--label-2)}
 .tm-bar{height:6px;border-radius:3px;background:var(--fill-2,rgba(127,127,127,.18));overflow:hidden;margin-top:8px}
 .tm-bar>i{display:block;height:100%;background:var(--label)}
+
+/* Weighty's Cardio page (views/CardioPage.jsx). */
+.cp-log{padding:12px}
+.cp-arrange{padding-inline:10px}
+.cp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.cp-stat{display:flex;flex-direction:column;gap:2px}
+.cp-stat b{font-size:var(--fs-title3,20px);font-weight:600;font-variant-numeric:tabular-nums}
+.cp-stat span{font-size:var(--fs-footnote);color:var(--label-2)}
+.cp-stat em{font-style:normal;font-size:var(--fs-caption,12px);color:var(--label-2)}
+.cp-stat em.up{color:var(--green)}
+.cp-stat em.down{color:var(--orange)}
+:root[data-minimal] .cp-stat em.up, :root[data-minimal] .cp-stat em.down{color:var(--label-2)}
+.cp-chart{margin-top:14px}
+.cp-bars{position:relative;height:90px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--sep)}
+.cp-bars>i{flex:1;background:var(--fill-2,rgba(127,127,127,.28));border-radius:4px 4px 0 0;min-height:2px}
+.cp-bars>i.now{background:var(--label)}
+.cp-goal{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--label-2)}
+.cp-labels{display:flex;gap:6px;margin-top:4px}
+.cp-labels span{flex:1;text-align:center;font-size:10px;color:var(--label-2);font-variant-numeric:tabular-nums}
+.cp-zones{padding:0 14px 8px 58px}
+.cp-arr{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.cp-arr .grow{flex:1}
