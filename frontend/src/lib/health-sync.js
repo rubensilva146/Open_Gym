@@ -320,6 +320,7 @@ export async function enableRead(kind, getState, { apply = null } = {}) {
   if (!ok) return { ok: false, reason: 'denied' }
   const h = await loadHealth()
   const out = { ...h, [readKey(kind)]: true, readError: null }
+  if (kind === 'sport') out.sportAsked = true
   if (kind === 'weight') out.wHistory = history && res.read?.history === true
   await saveHealth(out)
   told(out)
@@ -444,6 +445,12 @@ async function readOnce(getState, force, now, applyFn) {
   // Sport: other apps' workouts since the newest seen (minus a margin for a watch that syncs late),
   // the last 30 days the first time. Into the log as activities (lib/activities.js), so they sync,
   // count for the streak when asked and show in the calendar; openGym's own are skipped there.
+  // Weighty: Sport turned on before it also read distance and heart rate never saw those two
+  // permissions: asked once, while the app is on screen, then never again (as kcalAllowed).
+  if (h.readSport && !h.sportAsked && (typeof document === 'undefined' || document.visibilityState !== 'hidden')) {
+    h.sportAsked = true
+    await p.HC.requestPermissions({ read: SPORT_READS, write: [] }).catch(() => null)
+  }
   if (h.readSport && (force ? now - lastSportRead >= RESUME_EVERY_MS : now - lastSportRead >= READ_EVERY_MS)) {
     try {
       const since = h.sCursor > 0 ? Math.max(h.sCursor - WEIGHT_MARGIN_MS, now - WEIGHT_FIRST_MS) : now - WEIGHT_FIRST_MS
