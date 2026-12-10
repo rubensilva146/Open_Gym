@@ -219,6 +219,8 @@ export function activityFromHealth(rec, S, src, now = Date.now()) {
   // Weighty: a walk counts when a watch recorded one on purpose, 15 minutes or more (shorter ones
   // are the strolls a phone notices); it goes in as a walk ('hike', the Cardio page's Walking).
   if (sport === 'walk' && min >= WALK_MIN) sport = 'hike'
+  // Weighty: Health Connect has no Hyrox type; a watch saves one as a workout named so.
+  if (/hyrox/i.test(String(rec.title || ''))) sport = 'hyrox'
   if (NOT_ACTIVITY.has(sport)) return null
   if (min < 5) return null
   if (overlapsWorkout(S, start, end)) return null

@@ -31,6 +31,9 @@ const build = routines =>
 // top of exactly these three, so this entry point keeps its shape.
 export const starterRoutines = () => build(PPL)
 
+// Fresh routines of one starter plan (new ids), or [] for an unknown id: a gym workout's template.
+export const starterPlanRoutines = id => (PLANS[id] ? build(PLANS[id].routines) : [])
+
 // [{ id, days }] for the chooser. The day count is read off the schedule rather than stored
 // beside it, so the two can never disagree.
 export const starterPlanOptions = () =>

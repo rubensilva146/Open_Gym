@@ -8,7 +8,7 @@ import {
   SECTION_LABEL, SECTION_ICON, SECTION_TINT, KINDS, KIND_LABEL, KIND_ICON,
   sectionOfKind, kindOfRoutine, routinesOf, withPlanItem, withRoutineKind, dayPlanOf,
   doneOn, planDone, withPlanDone, activityFor,
-  isStarterRoutine, stretchParts, stretchesOf,
+  isStarterRoutine, stretchParts, stretchesOf, kindsShown,
 } from '../lib/training-menu.js'
 import { withActivity } from '../lib/activities.js'
 import { shiftDay } from '../lib/nutrition.js'
@@ -16,19 +16,19 @@ import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { startOrPreview } from '../components/StartSheets.jsx'
 import { ActivityRow } from '../components/ActivitySheet.jsx'
-import { QUICK_MINUTES, QUICK_EQUIP, QUICK_FOCUS, quickWorkout, strengthTest, lastTest, makeRoutine, TEST_NAME, TEST_EVERY_WEEKS } from '../lib/habits.js'
-import { mainLifts } from '../lib/progress.js'
-import { exOr, allExercises, matchExercise } from '../lib/exercises.js'
+import { allExercises, matchExercise } from '../lib/exercises.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseNameFor } from '../lib/i18n.js'
-import { exerciseNameText } from '../lib/format.js'
 import { workoutDetailSheet, confirmSheet, exerciseDetailSheet, addToRoutineSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import { Button, NumberField, Row, SearchField, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
 import WodTimer from './WodTimer.jsx'
 import GpsRun from './GpsRun.jsx'
-import CardioPage, { planSessionSheet } from './CardioPage.jsx'
+import CardioPage, { planSessionSheet, ArrangeSheet } from './CardioPage.jsx'
+import { starterPlanRoutines } from '../lib/starter.js'
+import { activitiesOf } from '../lib/activities.js'
+import { zonesText } from '../lib/hr-zones.js'
 import './TrainingMenu.css'
 
 // The main menu's folders (components/HomeMenu.jsx, lib/training-menu.js): Today's training, and
@@ -218,14 +218,14 @@ function DayItem({ x, d }) {
   </div>
 }
 
-function RoutinesCard({ S, section, kind, nav }) {
+function RoutinesCard({ S, section, kind, nav, compact = false, onAdd = null }) {
   const list = routinesOf(S, section, kind).filter(r => kind || !isStarterRoutine(r))
-  const add = () => {
+  const add = onAdd || (() => {
     const r = { id: uid(), name: kind ? t(KIND_LABEL[kind]) : t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
     const k = kind || KINDS[section][0]
     update(s => { s.routines.push(r); s.routineKinds = withRoutineKind(s.routineKinds, r.id, k) })
     nav('/plan/r/' + r.id)
-  }
+  })
   return <div className="card">
     <CardHead icon="clipboard" tint={SECTION_TINT[section]} title={t('My workouts')}
       sub={list.length ? null : section === 'stretch' ? t('Make a stretching routine from the exercise library.') : t('No workouts here yet.')}
@@ -233,7 +233,7 @@ function RoutinesCard({ S, section, kind, nav }) {
     {list.length > 0 && <div className="sect-b">{list.map(r => <div key={r.id} className="tm-routine">
       <button type="button" className="grow" onClick={() => nav('/plan/r/' + r.id)}>
         <span className="tt">{r.name}</span>
-        <span className="ss">{t(KIND_LABEL[kindOfRoutine(S, r)])} · {t('{0} exercises', (r.ex || []).length)}</span>
+        {!compact && <span className="ss">{t(KIND_LABEL[kindOfRoutine(S, r)])} · {t('{0} exercises', (r.ex || []).length)}</span>}
       </button>
       <button type="button" className="iconbtn tm-move" onClick={() => openSheet(close => <RoutineKind routine={r} close={close} nav={nav} />)}
         aria-label={t('Division') + ': ' + r.name}><Icon name="swap" /></button>
@@ -280,6 +280,7 @@ function Today({ S }) {
 function Section({ S, section, nav }) {
   const [kind, setKind] = useState(null)
   if (section === 'cardio') return <CardioPage S={S} nav={nav} RoutinesCard={RoutinesCard} />
+  if (section === 'strength') return <StrengthPage S={S} nav={nav} />
   return <>
     <div className="chips tm-kinds" role="radiogroup" aria-label={t('Division')}>
       {/* Weighty: the first chip is the workouts you made; the ready-made ones are under their kind. */}
@@ -287,16 +288,84 @@ function Section({ S, section, nav }) {
       {KINDS[section].map(k => <button key={k} type="button" role="radio" aria-checked={kind === k}
         className={'chip nocap ichip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}><Icon name={KIND_ICON[k]} />{t(KIND_LABEL[k])}</button>)}
     </div>
-    {/* The HIIT / WOD timer (views/WodTimer.jsx): for the classes and WODs that need only a clock. */}
-    {section === 'strength' && <div className="card tap-host hmenu-card">
-      <CardHead icon="timer" tint="var(--acc)" eyebrow="EMOM · AMRAP · Tabata · Hyrox" title={t('Timer')}
-        sub={t('WODs, intervals and Hyrox')} open={{ onClick: () => nav('/train/timer?from=' + section) }} action={<Icon name="chevronRight" className="chev" />} />
-    </div>}
-    {section === 'strength' && <QuickWorkoutCard />}
-    {section === 'strength' && <StrengthTestCard S={S} />}
     {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
     <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
     {section === 'stretch' && <StretchLibraryCard S={S} />}
+  </>
+}
+
+// ---------- Strength (Weighty) ----------
+// Three divisions, each a page of its own: Gym (your workouts), CrossFit/WOD/HIIT (the timer, then
+// your workouts) and Hyrox (your workouts, then the Hyrox sessions your watch saved, with zones).
+
+// The ready-made plans a new gym workout can start from (lib/starter.js), by name.
+const TEMPLATES = [
+  ['full-body', 'Full body', 'Whole body, three times a week.'],
+  ['ppl', 'Push / Pull / Legs', 'Push, pull and legs.'],
+  ['upper-lower', 'Upper / Lower', 'Upper body one day, legs the next.'],
+  ['5x5', 'Strength 5×5', 'Squat, bench press, deadlift: 5 sets of 5.'],
+]
+
+function NewWorkoutSheet({ kind, close, nav }) {
+  const blank = () => {
+    const r = { id: uid(), name: t(KIND_LABEL[kind]), emoji: DEFAULT_GLYPH, ex: [] }
+    update(s => { s.routines.push(r); s.routineKinds = withRoutineKind(s.routineKinds, r.id, kind) })
+    close()
+    nav('/plan/r/' + r.id)
+  }
+  const fromTemplate = id => {
+    const list = starterPlanRoutines(id)
+    update(s => {
+      for (const r of list) { s.routines.push(r); s.routineKinds = withRoutineKind(s.routineKinds, r.id, kind) }
+    })
+    close()
+    toast(t('{0} workouts added', list.length))
+  }
+  return <>
+    <h3>{t('New workout')}</h3>
+    <div className="muted small" style={{ marginBottom: 6 }}>{t(KIND_LABEL[kind])}</div>
+    <div className="list">
+      <Row icon="plus" iconTint="var(--acc)" title={t('Start from scratch')} subtitle={t('You pick the exercises.')} accessory="chevron" onClick={blank} />
+    </div>
+    <h4 className="sec">{t('Ready-made')}</h4>
+    <div className="list">{TEMPLATES.map(([id, name, desc]) =>
+      <Row key={id} icon="clipboard" iconTint="var(--orange)" title={t(name)} subtitle={t(desc)} accessory="chevron" onClick={() => fromTemplate(id)} />)}</div>
+    <div style={{ height: 10 }} />
+    <Button variant="ghost" onClick={close}>{t('Cancel')}</Button>
+  </>
+}
+
+/** The Hyrox sessions in the log: a watch's through Health Connect, with their heart-rate zones. */
+function HyroxSessionsCard({ S }) {
+  const list = activitiesOf(S).filter(a => a.sport === 'hyrox').slice(0, 12)
+  return <div className="card">
+    <CardHead icon="heart" tint="var(--red)" title={t('From Garmin')}
+      sub={list.length ? null : t('Your Hyrox sessions from your Garmin show up here, through Health Connect.')} />
+    {list.length > 0 && <div className="list">{list.map(a => <div key={a.id}>
+      <ActivityRow a={a} />
+      {(a.zones || a.hr) && <div className="small dim cp-zones">{[a.hr ? t('Avg heart rate {0}', a.hr) : null, a.zones ? zonesText(a.zones) : null].filter(Boolean).join(' · ')}</div>}
+    </div>)}</div>}
+  </div>
+}
+
+function StrengthPage({ S, nav }) {
+  const shown = kindsShown(S, 'strength')
+  const [kind, setKind] = useState(null)
+  const k = kind && shown.includes(kind) ? kind : shown[0] || 'gym'
+  const add = k === 'gym' ? () => openSheet(close => <NewWorkoutSheet kind={k} close={close} nav={nav} />) : null
+  return <>
+    <div className="chips tm-kinds" role="radiogroup" aria-label={t('Division')}>
+      {shown.map(x => <button key={x} type="button" role="radio" aria-checked={k === x}
+        className={'chip nocap ichip' + (k === x ? ' on' : '')} onClick={() => setKind(x)}><Icon name={KIND_ICON[x]} />{t(KIND_LABEL[x])}</button>)}
+      <button type="button" className="chip nocap ichip cp-arrange" onClick={() => openSheet(close => <ArrangeSheet section="strength" close={close} />)} aria-label={t('Arrange tabs')}><Icon name="slider" /></button>
+    </div>
+    {/* The WOD timer (views/WodTimer.jsx): for the classes and WODs that need only a clock. */}
+    {k === 'wod' && <div className="card tap-host hmenu-card">
+      <CardHead icon="timer" tint="var(--acc)" eyebrow="EMOM · AMRAP · Tabata · For Time" title={t('Timer')}
+        sub={t('WODs, intervals and Hyrox')} open={{ onClick: () => nav('/train/timer?from=strength') }} action={<Icon name="chevronRight" className="chev" />} />
+    </div>}
+    <RoutinesCard key={k} S={S} section="strength" kind={k} nav={nav} compact onAdd={add} />
+    {k === 'hyrox' && <HyroxSessionsCard S={S} />}
   </>
 }
 
@@ -325,80 +394,9 @@ function StretchLibraryCard({ S }) {
   </div>
 }
 
-/** Puts a made-up routine into S.routines (replacing the last one with its id) and starts it. */
-function startMade(id, name, ex) {
-  useStore.getState().update(s => {
-    s.routines = (Array.isArray(s.routines) ? s.routines : []).filter(r => r?.id !== id)
-    s.routines.push(makeRoutine(id, name, ex))
-  })
-  startOrPreview([id])
-}
-
-const QUICK_LABEL = {
-  bodyweight: 'Body weight', dumbbells: 'Dumbbells', gym: 'Gym',
-  full: 'Full body', upper: 'Upper body', lower: 'Lower body',
-}
-
-/** A quick workout (lib/habits.js): the time, the kit and the focus, and it is made up for you. */
-function QuickSheet({ close }) {
-  const [minutes, setMinutes] = useState(30)
-  const [equip, setEquip] = useState('dumbbells')
-  const [focus, setFocus] = useState('full')
-  const [seed, setSeed] = useState(() => Math.floor(Date.now() / 86400e3))
-  const ex = quickWorkout({ minutes, equip, focus, seed })
-  const chips = (list, value, set, label) => <div className="chips fit" style={{ marginBottom: 12 }}>
-    {list.map(v => <button key={v} type="button" aria-pressed={value === v} className={'chip nocap' + (value === v ? ' on' : '')} onClick={() => set(v)}>{label(v)}</button>)}
-  </div>
-  return <>
-    <h3>{t('Quick workout')}</h3>
-    <h4 className="sec">{t('Time')}</h4>
-    {chips(QUICK_MINUTES, minutes, setMinutes, m => t('{0} min', m))}
-    <h4 className="sec">{t('Equipment')}</h4>
-    {chips(QUICK_EQUIP, equip, setEquip, v => t(QUICK_LABEL[v]))}
-    <h4 className="sec">{t('Focus')}</h4>
-    {chips(QUICK_FOCUS, focus, setFocus, v => t(QUICK_LABEL[v]))}
-    <div className="sect-b">{ex.map((x, i) => <Row key={i} title={exerciseNameText(exOr(x.id))} value={x.sets + ' × ' + x.reps} />)}</div>
-    <div style={{ marginTop: 10 }}>
-      <Button size="sm" variant="ghost" icon="shuffle" onClick={() => setSeed(n => n + 1)}>{t('Another one')}</Button>
-    </div>
-    <div style={{ height: 10 }} />
-    <Button variant="primary" icon="play" onClick={() => { close(); startMade('quick', t('Quick workout'), ex) }}>{t('Start')}</Button>
-  </>
-}
-
-function QuickWorkoutCard() {
-  return <div className="card tap-host hmenu-card">
-    <CardHead icon="bolt" tint="var(--orange)" title={t('Quick workout')} sub={t('No plan? Pick the time and the kit, and go.')}
-      open={{ onClick: () => useUI.getState().openSheet(close => <QuickSheet close={close} />) }} action={<Icon name="chevronRight" className="chev" />} />
-  </div>
-}
-
-/** Strength test day (lib/habits.js): a heavy set of 5 of each main lift, every few weeks. */
-function StrengthTestCard({ S }) {
-  const lifts = mainLifts(S, 4)
-  const ex = strengthTest(S, lifts)
-  if (!ex.length) return null
-  const last = lastTest(S)
-  const weeks = last ? Math.floor((Date.now() - new Date(last + 'T12:00:00').getTime()) / (7 * 86400e3)) : null
-  const due = weeks == null || weeks >= TEST_EVERY_WEEKS
-  const nextIso = last ? shiftDay(last, TEST_EVERY_WEEKS * 7) : null
-  const open = () => useUI.getState().openSheet(close => <>
-    <h3>{t('Strength test')}</h3>
-    <div className="muted small" style={{ marginBottom: 10 }}>{t('Warm up well, then one set of each lift at about 85% of your estimated 1RM. Do as many good reps as you can: your 1RM updates from them.')}</div>
-    <div className="sect-b">{ex.map(x => <Row key={x.id} title={exerciseNameText(exOr(x.id))} value={fmtNum(x.weight) + ' ' + (S.unit || 'kg') + ' × 5+'} />)}</div>
-    <div style={{ height: 12 }} />
-    <Button variant="primary" icon="play" onClick={() => { close(); startMade('strength-test', t(TEST_NAME), ex) }}>{t('Start the test')}</Button>
-  </>)
-  return <div className="card tap-host hmenu-card">
-    <CardHead icon="gauge" tint="var(--purple)" title={t('Strength test')}
-      sub={last ? (due ? t('Last test on {0}. Time for a new one.', fmtDate(last, true)) : t('Last test on {0}. Next one around {1}.', fmtDate(last, true), fmtDate(nextIso, true))) : t('See where your main lifts stand, every 8 weeks.')}
-      open={{ onClick: open }} action={<Icon name="chevronRight" className="chev" />} />
-  </div>
-}
-
 const SUBTITLE = {
   today: 'The day’s plan, by time',
-  strength: 'Gym, HIIT, CrossFit, WOD, Hyrox',
+  strength: 'Gym, CrossFit/WOD/HIIT and Hyrox',
   cardio: 'Running, swimming, cycling, rowing and walking',
   stretch: 'Stretching, mobility and yoga',
 }

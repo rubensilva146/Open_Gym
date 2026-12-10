@@ -31,7 +31,8 @@ describe('training menu', () => {
     expect(kindOfRoutine(S, S.routines[1])).toBe('gym')
     expect(kindOfRoutine(S, S.routines[2])).toBe('stretching')
     S.routineKinds = withRoutineKind({}, 'b', 'crossfit', 1)
-    expect(kindOfRoutine(S, S.routines[1])).toBe('crossfit')
+    // Weighty: CrossFit, HIIT and functional are one division with WOD now.
+    expect(kindOfRoutine(S, S.routines[1])).toBe('wod')
     expect(routinesOf(S, 'strength').map(r => r.id)).toEqual(['a', 'b'])
     expect(routinesOf(S, 'stretch').map(r => r.id)).toEqual(['c'])
     expect(routinesOf(S, 'strength', 'hyrox').map(r => r.id)).toEqual(['a'])

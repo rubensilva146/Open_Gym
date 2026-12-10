@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { plansOfKind, planById, sessionsOf, startPlan, markSession, planProgress, cardioPlanOf, sessionDay, planSessionsOn, LEVELS } from './cardio-plans.js'
-import { KINDS, cardioTabsOf, cardioKindsShown, withCardioTab, trimGoneCardio, isGoneActivity, dayPlanOf, kindOfRoutine } from './training-menu.js'
+import { KINDS, cardioTabsOf, cardioKindsShown, withCardioTab, trimGoneCardio, isGoneActivity, dayPlanOf, kindOfRoutine, readPlanItem, kindsShown, tabsOf, withTab } from './training-menu.js'
 import { zonesOf, zoneOf, zonesText, readZones } from './hr-zones.js'
-import { readActivity } from './activities.js'
+import { readActivity, activityFromHealth } from './activities.js'
 
 describe('the cardio modalities', () => {
   it('are five, and the gone ones are no longer guessed', () => {
@@ -94,5 +94,28 @@ describe('heart-rate zones of a watch session', () => {
     expect(zonesText([60, 1800, 0, 20, 0])).toBe('Z1 1 min · Z2 30 min')
     expect(readZones([1, 2])).toBe(null)
     expect(readActivity({ d: '2026-12-01', sport: 'run', min: 30, zones: [0, 1800, 0, 0, 0], hr: 140 })).toMatchObject({ zones: [0, 1800, 0, 0, 0], hr: 140 })
+  })
+})
+
+describe('the strength divisions (Weighty)', () => {
+  it('reads HIIT, CrossFit and functional as one division with WOD', () => {
+    const S = { routines: [{ id: 'a', name: 'Tabata 20', ex: [] }, { id: 'b', name: 'Treino A', ex: [] }], routineKinds: { b: { kind: 'functional', _ts: 1 } } }
+    expect(kindOfRoutine(S, S.routines[0])).toBe('wod')
+    expect(kindOfRoutine(S, S.routines[1])).toBe('wod')
+    expect(readPlanItem({ kind: 'hiit', order: 1 }).kind).toBe('wod')
+    expect(KINDS.strength).toEqual(['gym', 'wod', 'hyrox'])
+  })
+  it('keeps the tabs in your order and hides the ones you hid', () => {
+    const S = {}
+    expect(kindsShown(S, 'strength')).toEqual(['gym', 'wod', 'hyrox'])
+    S.strengthTabs = withTab(S, 'strength', 'hyrox', { by: -2 })
+    S.strengthTabs = withTab(S, 'strength', 'wod', { hide: true })
+    expect(kindsShown(S, 'strength')).toEqual(['hyrox', 'gym'])
+    expect(tabsOf(S, 'strength').map(x => x.hidden)).toEqual([false, false, true])
+  })
+  it('takes a watch workout named Hyrox in as Hyrox', () => {
+    const now = Date.parse('2026-12-10T12:00:00Z')
+    const a = activityFromHealth({ sport: 'strength', title: 'HYROX sim', start: now - 3600e3, end: now - 60e3, id: 'x' }, { workouts: [] }, 'hc', now)
+    expect(a).toMatchObject({ sport: 'hyrox', min: 59 })
   })
 })

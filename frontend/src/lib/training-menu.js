@@ -8,7 +8,7 @@
 //
 // All three are stamped maps (lib/sync-merge.js STAMPED_MAPS): a removal is a stamped empty entry.
 //
-// A kind belongs to one section: Strength (gym, HIIT, CrossFit, WOD, Hyrox, functional), Cardio
+// A kind belongs to one section: Strength (gym, CrossFit/WOD/HIIT, Hyrox), Cardio
 // (run, swim, ride, row, walk) or Stretching (stretching, mobility, yoga). A routine
 // with no kind set is guessed from its name, else it is a gym session.
 //
@@ -31,17 +31,17 @@ export const SECTION_ICON = { today: 'calendar', strength: 'dumbbell', cardio: '
 export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', cardio: 'var(--red)', stretch: 'var(--teal)', nutrition: 'var(--green)' }
 
 export const KINDS = {
-  strength: ['gym', 'hiit', 'crossfit', 'wod', 'hyrox', 'functional'],
+  strength: ['gym', 'wod', 'hyrox'],
   cardio: ['run', 'swim', 'ride', 'row', 'walk'],
   stretch: ['stretching', 'mobility', 'yoga'],
 }
 export const KIND_LABEL = {
-  gym: 'Gym training', hiit: 'HIIT', crossfit: 'CrossFit', wod: 'WOD', hyrox: 'Hyrox', functional: 'Functional',
+  gym: 'Gym training', wod: 'CrossFit/WOD/HIIT', hyrox: 'Hyrox',
   run: 'Running', swim: 'Swimming', ride: 'Cycling', row: 'Rowing', walk: 'Walking',
   stretching: 'Stretching', mobility: 'Mobility', yoga: 'Yoga & pilates',
 }
 export const KIND_ICON = {
-  gym: 'dumbbell', hiit: 'bolt', crossfit: 'kettlebell', wod: 'timer', hyrox: 'flame', functional: 'figureStrength',
+  gym: 'dumbbell', wod: 'kettlebell', hyrox: 'flame',
   run: 'figureRun', swim: 'swim', ride: 'bike', row: 'arm', walk: 'steps',
   stretching: 'stretch', mobility: 'person', yoga: 'sun',
 }
@@ -51,6 +51,10 @@ export const KIND_SPORT = {
   stretching: 'yoga', mobility: 'yoga', yoga: 'yoga',
 }
 const ALL_KINDS = Object.values(KINDS).flat()
+// Weighty: HIIT, CrossFit and functional became one division with WOD; what was set or planned
+// as one of them reads as 'wod'.
+const KIND_ALIAS = { hiit: 'wod', crossfit: 'wod', functional: 'wod' }
+const aliasKind = k => KIND_ALIAS[k] || k
 
 export const PLAN_ID_BASE = 5200
 export const PLAN_WINDOW_DAYS = 2
@@ -69,8 +73,8 @@ export const minutesOf = s => { const m = HHMM.exec(String(s || '')); return m ?
 
 // Words in a routine's name or folder that say what it is, when no kind was chosen for it.
 const GUESS = [
-  [/hyrox/i, 'hyrox'], [/cross\s?fit/i, 'crossfit'], [/\bwod\b/i, 'wod'], [/hiit|tabata|emom|amrap/i, 'hiit'],
-  [/funcional|functional/i, 'functional'], [/along|stretch|dehn|étire|estira/i, 'stretching'],
+  [/hyrox/i, 'hyrox'], [/cross\s?fit|\bwod\b|hiit|tabata|emom|amrap|funcional|functional/i, 'wod'],
+  [/along|stretch|dehn|étire|estira/i, 'stretching'],
   [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
   [/corrida|running|\brun\b|jog/i, 'run'], [/nata[cç][aã]o|swim/i, 'swim'], [/bike|bicicleta|cycl|spinning/i, 'ride'],
   [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'],
@@ -79,7 +83,7 @@ const GUESS = [
 /** The kind of a routine: the one chosen for it, else guessed from its name and folder, else 'gym'. */
 export function kindOfRoutine(S, r) {
   if (!r) return 'gym'
-  const set = isMap(S?.routineKinds) && isMap(S.routineKinds[r.id]) ? S.routineKinds[r.id].kind : null
+  const set = aliasKind(isMap(S?.routineKinds) && isMap(S.routineKinds[r.id]) ? S.routineKinds[r.id].kind : null)
   if (ALL_KINDS.includes(set)) return set
   const text = (r.name || '') + ' ' + (r.folder || '')
   for (const [re, kind] of GUESS) if (re.test(text)) return kind
@@ -102,14 +106,14 @@ export function routinesOf(S, section, kind = null) {
 
 /** One stored plan item read back, or null for a cleared or broken one. */
 export function readPlanItem(e) {
-  if (!isMap(e) || !ALL_KINDS.includes(e.kind)) return null
+  if (!isMap(e) || !ALL_KINDS.includes(aliasKind(e.kind))) return null
   const title = typeof e.title === 'string' ? e.title.trim().slice(0, TITLE_MAX) : ''
   const routineId = typeof e.routineId === 'string' && e.routineId ? e.routineId : null
   const days = Array.isArray(e.days) ? [...new Set(e.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []
   const min = Math.round(Number(e.min))
   const km = Number(e.km)
   return {
-    kind: e.kind,
+    kind: aliasKind(e.kind),
     ...(title ? { title } : {}),
     ...(routineId ? { routineId } : {}),
     ...(days.length && days.length < 7 ? { days } : {}),
@@ -260,30 +264,37 @@ export function stretchesOf(list, { bp = '', match = null } = {}) {
     .sort((a, b) => String(a.n || a.name || '').localeCompare(String(b.n || b.name || '')))
 }
 
-// ---- the Cardio page: its modalities ----
+// ---- the Strength and Cardio pages: their divisions ----
 //   S.cardioTabs = { order: ['run', 'swim', …], hidden: ['row'] }   a plain setting, the chips' order.
+//   S.strengthTabs = { order: ['gym', 'wod', 'hyrox'], hidden: [] }  the same for Strength.
+const TABS_KEY = { cardio: 'cardioTabs', strength: 'strengthTabs' }
 
-/** The cardio modalities in the order you set, every one of them, with `hidden` for those you hid. */
-export function cardioTabsOf(S) {
-  const c = isMap(S?.cardioTabs) ? S.cardioTabs : {}
-  const order = (Array.isArray(c.order) ? c.order : []).filter((k, i, a) => KINDS.cardio.includes(k) && a.indexOf(k) === i)
-  for (const k of KINDS.cardio) if (!order.includes(k)) order.push(k)
-  const hidden = new Set((Array.isArray(c.hidden) ? c.hidden : []).filter(k => KINDS.cardio.includes(k)))
+/** A section's divisions in the order you set, every one of them, with `hidden` for those you hid. */
+export function tabsOf(S, section) {
+  const c = isMap(S?.[TABS_KEY[section]]) ? S[TABS_KEY[section]] : {}
+  const all = KINDS[section] || []
+  const order = (Array.isArray(c.order) ? c.order : []).filter((k, i, a) => all.includes(k) && a.indexOf(k) === i)
+  for (const k of all) if (!order.includes(k)) order.push(k)
+  const hidden = new Set((Array.isArray(c.hidden) ? c.hidden : []).filter(k => all.includes(k)))
   return order.map(kind => ({ kind, hidden: hidden.has(kind) }))
 }
 
-/** The chips to show: the modalities you did not hide, in your order. */
-export const cardioKindsShown = S => cardioTabsOf(S).filter(x => !x.hidden).map(x => x.kind)
+/** The chips to show: the divisions you did not hide, in your order. */
+export const kindsShown = (S, section) => tabsOf(S, section).filter(x => !x.hidden).map(x => x.kind)
 
-/** S.cardioTabs with `kind` moved by `by` places (-1 up, 1 down) or shown/hidden. */
-export function withCardioTab(S, kind, { by = 0, hide } = {}) {
-  const tabs = cardioTabsOf(S)
+/** The section's tabs setting with `kind` moved by `by` places (-1 up, 1 down) or shown/hidden. */
+export function withTab(S, section, kind, { by = 0, hide } = {}) {
+  const tabs = tabsOf(S, section)
   const i = tabs.findIndex(x => x.kind === kind)
-  if (i < 0) return S?.cardioTabs || null
+  if (i < 0) return S?.[TABS_KEY[section]] || null
   if (by) { const j = Math.max(0, Math.min(tabs.length - 1, i + by)); const [x] = tabs.splice(i, 1); tabs.splice(j, 0, x) }
   if (hide !== undefined) tabs.find(x => x.kind === kind).hidden = !!hide
   return { order: tabs.map(x => x.kind), hidden: tabs.filter(x => x.hidden).map(x => x.kind) }
 }
+
+export const cardioTabsOf = S => tabsOf(S, 'cardio')
+export const cardioKindsShown = S => kindsShown(S, 'cardio')
+export const withCardioTab = (S, kind, o) => withTab(S, 'cardio', kind, o)
 
 // The activity sports each modality shows (lib/activities.js): a walk is logged as 'hike'.
 export const KIND_SPORTS = { run: ['run'], swim: ['swim'], ride: ['ride'], row: ['row'], walk: ['hike', 'walk'] }

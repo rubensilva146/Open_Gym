@@ -5,7 +5,7 @@ import { t } from '../lib/i18n.js'
 import { fmtNum, fmtDate, todayISO, uid } from '../lib/format.js'
 import {
   KINDS, KIND_LABEL, KIND_ICON, SECTION_TINT, KIND_SPORTS, KIND_GOAL,
-  cardioTabsOf, cardioKindsShown, withCardioTab, trimGoneCardio, sessionDay,
+  cardioTabsOf, cardioKindsShown, withCardioTab, tabsOf, withTab, trimGoneCardio, sessionDay,
 } from '../lib/training-menu.js'
 import { activitiesOf, withActivity } from '../lib/activities.js'
 import {
@@ -265,12 +265,13 @@ function MinePage({ S, RoutinesCard, nav }) {
   </>
 }
 
-function ArrangeSheet({ close }) {
+/** The chips' order and which show, for Cardio or (section 'strength') Strength. */
+export function ArrangeSheet({ close, section = 'cardio' }) {
   const S = useStore(s => s.S)
-  const tabs = cardioTabsOf(S)
-  const set = (kind, o) => update(s => { s.cardioTabs = withCardioTab(s, kind, o) })
+  const tabs = tabsOf(S, section)
+  const set = (kind, o) => update(s => { s[section === 'cardio' ? 'cardioTabs' : 'strengthTabs'] = withTab(s, section, kind, o) })
   return <>
-    <h3>{t('Arrange modalities')}</h3>
+    <h3>{section === 'cardio' ? t('Arrange modalities') : t('Arrange tabs')}</h3>
     <div className="list">{tabs.map((x, i) => <div key={x.kind} className="item cp-arr">
       <Icon name={KIND_ICON[x.kind]} />
       <div className="grow"><div className={'tt' + (x.hidden ? ' dim' : '')}>{t(KIND_LABEL[x.kind])}</div></div>
