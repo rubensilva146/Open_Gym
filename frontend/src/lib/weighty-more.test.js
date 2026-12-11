@@ -4,7 +4,8 @@ import { goalsOn } from './nutrition-plus.js'
 import { mergeVitals } from './vitals.js'
 import { STRETCH_ROUTINES, stretchRoutine } from './stretch-routines.js'
 import { EXIDX } from './exercises.js'
-import { sectionsToday, kindOfRoutine } from './training-menu.js'
+import { sectionsToday, kindOfRoutine, pickerFilterFor } from './training-menu.js'
+import { CATALOGUE } from './exercises.js'
 
 const base = { routines: [], dayPlan: {}, week: {}, workouts: [], activities: {} }
 
@@ -61,5 +62,15 @@ describe('Weighty stretching and Home', () => {
     expect(x.strength.done).toBe(true)
     expect(x.cardio).toMatchObject({ done: true, km: 5.2 })
     expect(x.stretch.done).toBe(false)
+  })
+  it('the exercise picker keeps to the routine’s kind', () => {
+    expect(pickerFilterFor('gym')).toBe(null)
+    const stretch = CATALOGUE.filter(pickerFilterFor('stretching'))
+    expect(stretch.length).toBeGreaterThan(100)
+    expect(stretch.every(e => e.cat === 'stretching' || e.cat === 'mobility')).toBe(true)
+    const run = CATALOGUE.filter(pickerFilterFor('run'))
+    expect(run.length).toBeGreaterThan(5)
+    expect(run.every(e => e.cat === 'cardio' && !/rope|bike/i.test(e.n))).toBe(true)
+    for (const k of ['swim', 'ride', 'row', 'walk']) expect(CATALOGUE.filter(pickerFilterFor(k)).length, k).toBeGreaterThan(0)
   })
 })

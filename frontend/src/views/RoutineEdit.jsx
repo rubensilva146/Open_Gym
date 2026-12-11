@@ -26,7 +26,7 @@ import { workoutControls } from '../lib/workout-controls.js'
 import { copyRoutine, deleteRoutine, replaceSlotExercise } from '../lib/routines.js'
 import { markEntryUndone } from '../lib/sync-merge.js'
 import { speedUnitOf } from '../lib/speed.js'
-import { KINDS, KIND_LABEL, SECTION_LABEL, kindOfRoutine, withRoutineKind } from '../lib/training-menu.js'
+import { KINDS, KIND_LABEL, SECTION_LABEL, kindOfRoutine, withRoutineKind, pickerFilterFor, sectionOfKind } from '../lib/training-menu.js'
 import { POLICIES_FOR, POLICY_NAME, POLICY_DESC, profileRule } from '../lib/progression.js'
 import BodyMap from '../components/BodyMap.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
@@ -400,7 +400,9 @@ export default function RoutineEdit() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const r = S.routines.find(x => x.id === id)
-  useEffect(() => { if (!r) nav('/plan') }, [!!r])
+  // Weighty: back goes to the routine's own section (Strength, Cardio or Stretching), not Plan.
+  const home = '/train/' + (sectionOfKind(kindOfRoutine(S, r)) || 'strength')
+  useEffect(() => { if (!r) nav('/train/strength', { replace: true }) }, [!!r])
   // Editing here has no explicit "save" — every field change persists immediately. A single
   // auto-backup on the way out (not per keystroke) covers the whole editing session, deletion
   // included: this still unmounts after the delete button navigates away.
@@ -470,7 +472,7 @@ export default function RoutineEdit() {
     } else {
       exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })
     }
-  })
+  }, { only: pickerFilterFor(kindOfRoutine(S, r)) || undefined })
 
   const units = supersetUnits(r.ex)
   // A group is a superset of two or more, or a circuit of any size (a one-exercise EMOM).
@@ -586,7 +588,7 @@ export default function RoutineEdit() {
         title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
         onConfirm: () => {
           update(s => { deleteRoutine(s, id) })
-          nav('/plan')
+          nav(home)
         }
       }) }}><Icon name="trash" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Delete routine')}</span>
         <span className="lrow-s">{t('“{0}” and its exercises will be removed.', r.name)}</span></span></button>
@@ -595,7 +597,7 @@ export default function RoutineEdit() {
 
   return <div className="narrow re-page">
     <div className="hdr">
-      <button className="iconbtn" data-back="/plan" data-tour="routine-back" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
+      <button className="iconbtn" data-back={home} data-tour="routine-back" onClick={() => nav(home)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, margin: '0 12px' }}>
         <input className="input" data-tour="routine-name" aria-label={t('Routine name')} defaultValue={r.name} style={{ fontWeight: 600, fontSize: 'var(--fs-title3)', letterSpacing: '-.021em' }}
           onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })} />

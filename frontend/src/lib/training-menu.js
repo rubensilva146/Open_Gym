@@ -356,3 +356,24 @@ export function trimGoneCardio(S, now = Date.now()) {
 }
 
 export { sessionDay }
+
+// Weighty: what the exercise picker lists in a routine of each kind. Stretching and mobility keep
+// to their own two types; each cardio modality to its own movement (by the catalogue's English
+// name); the strength kinds list everything.
+const STRETCH_CATS = new Set(['stretching', 'mobility'])
+const CARDIO_MATCH = {
+  run: /\b(run|running|jog|jogging|sprint|sprinter|treadmill)\b/i,
+  swim: /swim|aqua/i,
+  ride: /bike|bicycle|cycl|spin/i,
+  row: /rowing|rower|ergometer/i,
+  walk: /walk|hik|stair/i,
+}
+
+/** A filter for the exercise picker in a routine of `kind`, or null for no filter. */
+export function pickerFilterFor(kind) {
+  if (sectionOfKind(kind) === 'stretch') return e => STRETCH_CATS.has(e?.cat)
+  const re = CARDIO_MATCH[kind]
+  if (!re) return null
+  return e => e?.cat === 'cardio' && re.test(String(e.n || '')) && (kind === 'ride' || !/\bbike\b/i.test(String(e.n || '')))
+}
+
