@@ -84,12 +84,12 @@ export const activitySheet = ({ id = null, day = null, sport = null } = {}) =>
   useUI.getState().openSheet(close => <ActivityLog id={id} day={day} sport={sport} close={close} />)
 
 /** One activity as a list row, the way History lists a workout. */
-export function ActivityRow({ a, showDate = true }) {
+export function ActivityRow({ a, showDate = true, metres = false }) {
   const S = useStore(s => s.S)
   return <div className="item act-row" data-activity={a.id} {...tappable(() => activitySheet({ id: a.id }))}>
     <span className="lrow-i act-i" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 8, fontSize: 19 }}><Icon name={SPORT_ICON[a.sport] || 'flag'} /></span>
     <div className="grow"><div className="tt">{activityName(a, t)}</div>
-      <div className="ss">{[showDate ? fmtDate(a.d, true) : null, t('{0} min', a.min), a.km ? distText(S, a.km) : null, a.note].filter(Boolean).join(' · ')}</div></div>
+      <div className="ss">{[showDate ? fmtDate(a.d, true) : null, t('{0} min', a.min), a.km ? (metres ? t('{0} m', Math.round(a.km * 1000)) : distText(S, a.km)) : null, a.note].filter(Boolean).join(' · ')}</div></div>
     <Icon name="chevronRight" className="chev" />
   </div>
 }

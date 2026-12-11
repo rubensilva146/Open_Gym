@@ -236,7 +236,7 @@ function SessionsCard({ S, kind }) {
   return <div className="card">
     <CardHead icon="clock" tint={SECTION_TINT.cardio} title={t('Your sessions')} sub={list.length ? null : t('Nothing logged yet. Log one, or connect your Garmin through Health Connect.')} />
     {list.length > 0 && <div className="list">{list.map(a => <div key={a.id}>
-      <ActivityRow a={a} />
+      <ActivityRow a={a} metres={kind === 'swim' || kind === 'row'} />
       {a.zones && <div className="small dim cp-zones">{zonesText(a.zones)}</div>}
     </div>)}</div>}
   </div>
