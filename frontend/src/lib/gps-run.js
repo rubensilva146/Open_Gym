@@ -1,4 +1,4 @@
-// A run, walk, ride or hike recorded with the phone's GPS (views/GpsRun.jsx). Pure helpers: the
+// A run, walk, ride or hike recorded with the phone's GPS (the GPS screen, gone in Weighty; routes from before still read back). Pure helpers: the
 // page feeds them the positions navigator.geolocation hands it and keeps the result.
 //
 // What a point has to pass to count (acceptPoint): a fix of 35 m or better, a time after the last

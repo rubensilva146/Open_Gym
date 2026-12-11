@@ -19,10 +19,10 @@ export const PAGES = {
   home: [
     // The main menu (components/HomeMenu.jsx); the week strip after it.
     { id: 'today', label: 'Today' },
-    { id: 'strength', label: 'Strength training' },
-    { id: 'cardio', label: 'Cardio' },
+    // Weighty: Strength, Cardio, Nutrition and Stretching as one 2×2 grid.
+    { id: 'sections', label: 'Sections' },
+    // The food card, for a Home without the menu (views/Home.jsx).
     { id: 'nutrition', label: 'Nutrition', needs: 'nutrition' },
-    { id: 'stretch', label: 'Stretching' },
     // Weighty phase 5: the day's few things, ticked off by what you log (components/ChecklistCard.jsx).
     { id: 'checklist', label: 'Today’s checklist' },
     { id: 'week', label: 'Week' },

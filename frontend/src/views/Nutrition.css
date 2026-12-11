@@ -49,3 +49,7 @@
 .nu-ag:active{background:var(--press-fill)}
 .nu-dayadj{display:flex;align-items:center;gap:6px;margin-top:8px}
 .nu-low{display:block;color:var(--orange)}
+.nu-arr{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.nu-arr .grow{flex:1}
+.nu-arr .dim{opacity:.5}
+.nu-arrange{display:flex;justify-content:center;margin:-4px 0 12px}

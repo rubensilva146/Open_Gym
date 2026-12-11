@@ -94,7 +94,19 @@ export function trainingDay(S, d) {
  * The goals for one day: goalsOf with the training or rest adjustment applied.
  * `day` is 'train', 'rest' or null (no adjustment set), `delta` the kcal added (negative on rest).
  */
-export function goalsOn(S, d) {
+export function goalsOn(S, d, { active = 0 } = {}) {
+  const day = goalsOnly(S, d)
+  // Weighty: the active calories a watch counted that day (Health Connect, lib/vitals.js), added to
+  // the calorie goal and to carbs, unless turned off (S.nutritionActive === false).
+  const extra = S?.nutritionActive === false ? 0 : Math.min(ACTIVE_MAX, Math.max(0, Math.round(num(active))))
+  if (!extra) return { ...day, active: 0 }
+  return { ...day, kcal: day.kcal + extra, c: day.c + Math.round(extra / 4), active: extra }
+}
+
+/** Active calories counted at most (a marathon is about 3000). */
+export const ACTIVE_MAX = 6000
+
+function goalsOnly(S, d) {
   const base = goalsOf(S)
   const adj = dayAdjustOf(S)
   if (!adj.train && !adj.rest && !adj.water && !adj.cycle) return { ...base, day: null, delta: 0 }

@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import { fmtNum, todayISO, uid } from '../lib/format.js'
-import { MOBILE } from '../lib/mobile.js'
 import { isOn } from '../lib/modules.js'
-import { loadHealth, onHealthChange } from '../lib/health-sync.js'
+import { useVitalsDay } from './useVitalsDay.js'
 import { withActivity } from '../lib/activities.js'
 import { withStamped } from '../lib/nutrition.js'
 import { checklistOn, habitsOf, withHabitDone, stepGoalOf, stepsOn, withSteps, DEFAULT_STEP_GOAL } from '../lib/habits.js'
@@ -22,20 +21,6 @@ const update = fn => useStore.getState().update(fn)
 const openSheet = r => useUI.getState().openSheet(r)
 const toast = m => useUI.getState().toast(m)
 const ICON = { train: 'dumbbell', rest: 'steps', protein: 'target', water: 'drop', supps: 'pill', steps: 'steps', habit: 'check' }
-
-/** Today's steps from the phone's health store, when it reads them. */
-function useHealthSteps(d) {
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    if (!MOBILE) return
-    let gone = false
-    const read = f => { if (!gone) setN(Number(f?.readVitals && f?.vitals?.days?.[d]?.steps) || 0) }
-    loadHealth().then(read).catch(() => {})
-    const off = onHealthChange(read)
-    return () => { gone = true; off() }
-  }, [d])
-  return n
-}
 
 function StepsSheet({ d, health, close }) {
   const S = useStore.getState().S
@@ -86,7 +71,15 @@ function EditSheet({ close }) {
 export default function ChecklistCard({ S }) {
   const nav = useNavigate()
   const d = todayISO()
-  const health = useHealthSteps(d)
+  const vit = useVitalsDay(d)
+  const health = Number(vit.steps) || 0
+  // Weighty: what the watch measured (Health Connect, lib/vitals.js), as lines to read, not to tick.
+  const garmin = [
+    vit.sleepMin > 0 && ['bed', t('Sleep'), Math.floor(vit.sleepMin / 60) + 'h' + String(Math.round(vit.sleepMin % 60)).padStart(2, '0')],
+    vit.rhr > 0 && ['heart', t('Resting heart rate'), fmtNum(Math.round(vit.rhr)) + ' bpm'],
+    vit.hrv > 0 && ['gauge', t('HRV'), fmtNum(Math.round(vit.hrv)) + ' ms'],
+    vit.kcal > 0 && ['flame', t('Active calories'), fmtNum(vit.kcal) + ' kcal'],
+  ].filter(Boolean)
   const items = checklistOn(S, d, { nutrition: isOn(S, 'nutrition'), healthSteps: health })
   const done = items.filter(x => x.done).length
   const label = x => x.kind === 'train' ? t('Train')
@@ -113,6 +106,11 @@ export default function ChecklistCard({ S }) {
       <span className="ck-check"><Icon name={x.done ? 'checkCircle' : ICON[x.kind]} /></span>
       <span className="grow"><span className="tt">{label(x)}</span></span>
     </button>)}</div>
+    {garmin.length > 0 && <div className="sect-b ck-vitals">{garmin.map(([icon, label, value]) => <div key={label} className="ck-row ck-vital">
+      <span className="ck-check"><Icon name={icon} /></span>
+      <span className="grow"><span className="tt">{label}</span></span>
+      <span className="ck-val">{value}</span>
+    </div>)}</div>}
     {stepGoalOf(S) === 0 && <Button size="sm" variant="ghost" icon="steps" onClick={() => openSheet(close => <StepsSheet d={d} health={health} close={close} />)}>{t('Add a step goal')}</Button>}
   </div>
 }

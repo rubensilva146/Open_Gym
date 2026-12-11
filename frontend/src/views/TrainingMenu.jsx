@@ -18,15 +18,15 @@ import { startOrPreview } from '../components/StartSheets.jsx'
 import { ActivityRow } from '../components/ActivitySheet.jsx'
 import { allExercises, matchExercise } from '../lib/exercises.js'
 import { Thumb } from '../components/Media.jsx'
-import { exerciseNameFor } from '../lib/i18n.js'
 import { workoutDetailSheet, confirmSheet, exerciseDetailSheet, addToRoutineSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import CardHead from '../components/CardHead.jsx'
 import { Button, NumberField, Row, SearchField, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
 import WodTimer from './WodTimer.jsx'
-import GpsRun from './GpsRun.jsx'
 import CardioPage, { planSessionSheet, ArrangeSheet } from './CardioPage.jsx'
 import { starterPlanRoutines } from '../lib/starter.js'
+import { STRETCH_ROUTINES, stretchRoutine } from '../lib/stretch-routines.js'
+import { exerciseNameText } from '../lib/format.js'
 import { activitiesOf } from '../lib/activities.js'
 import { zonesText } from '../lib/hr-zones.js'
 import './TrainingMenu.css'
@@ -38,7 +38,7 @@ const update = fn => useStore.getState().update(fn)
 const toast = message => useUI.getState().toast(message)
 const openSheet = render => useUI.getState().openSheet(render)
 
-const PAGES = ['today', 'strength', 'cardio', 'stretch', 'timer', 'gps']
+const PAGES = ['today', 'strength', 'cardio', 'stretch', 'timer']
 const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
 const WEEK = [1, 2, 3, 4, 5, 6, 0]
 
@@ -235,8 +235,8 @@ function RoutinesCard({ S, section, kind, nav, compact = false, onAdd = null }) 
         <span className="tt">{r.name}</span>
         {!compact && <span className="ss">{t(KIND_LABEL[kindOfRoutine(S, r)])} · {t('{0} exercises', (r.ex || []).length)}</span>}
       </button>
-      <button type="button" className="iconbtn tm-move" onClick={() => openSheet(close => <RoutineKind routine={r} close={close} nav={nav} />)}
-        aria-label={t('Division') + ': ' + r.name}><Icon name="swap" /></button>
+      {!compact && <button type="button" className="iconbtn tm-move" onClick={() => openSheet(close => <RoutineKind routine={r} close={close} nav={nav} />)}
+        aria-label={t('Division') + ': ' + r.name}><Icon name="swap" /></button>}
       <Button size="sm" variant="tinted" icon="play" onClick={() => start(r)} aria-label={t('Start') + ' ' + r.name}>{t('Start')}</Button>
     </div>)}</div>}
   </div>
@@ -278,20 +278,9 @@ function Today({ S }) {
 }
 
 function Section({ S, section, nav }) {
-  const [kind, setKind] = useState(null)
   if (section === 'cardio') return <CardioPage S={S} nav={nav} RoutinesCard={RoutinesCard} />
   if (section === 'strength') return <StrengthPage S={S} nav={nav} />
-  return <>
-    <div className="chips tm-kinds" role="radiogroup" aria-label={t('Division')}>
-      {/* Weighty: the first chip is the workouts you made; the ready-made ones are under their kind. */}
-      <button type="button" role="radio" aria-checked={!kind} className={'chip nocap' + (!kind ? ' on' : '')} onClick={() => setKind(null)}>{t('Mine')}</button>
-      {KINDS[section].map(k => <button key={k} type="button" role="radio" aria-checked={kind === k}
-        className={'chip nocap ichip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}><Icon name={KIND_ICON[k]} />{t(KIND_LABEL[k])}</button>)}
-    </div>
-    {/* The folders hold the workouts you made, and a way to make one; the day's plan is Today's. */}
-    <RoutinesCard S={S} section={section} kind={kind} nav={nav} />
-    {section === 'stretch' && <StretchLibraryCard S={S} />}
-  </>
+  return <StretchPage S={S} nav={nav} />
 }
 
 // ---------- Strength (Weighty) ----------
@@ -369,6 +358,52 @@ function StrengthPage({ S, nav }) {
   </>
 }
 
+// ---------- Stretching (Weighty) ----------
+// Two divisions, Stretching and Mobility, each with your routines. A new one starts from scratch,
+// from a ready-made routine, or from the library of stretches.
+
+function StretchNewSheet({ kind, close, nav }) {
+  const blank = () => {
+    const r = { id: uid(), name: t(KIND_LABEL[kind]), emoji: DEFAULT_GLYPH, ex: [] }
+    update(s => { s.routines.push(r); s.routineKinds = withRoutineKind(s.routineKinds, r.id, kind) })
+    close()
+    nav('/plan/r/' + r.id)
+  }
+  const ready = x => {
+    const r = stretchRoutine(x.id, t(x.name))
+    update(s => { s.routines.push(r); s.routineKinds = withRoutineKind(s.routineKinds, r.id, kind) })
+    close()
+    toast(t('Added'))
+  }
+  return <>
+    <h3>{t('New workout')}</h3>
+    <div className="muted small" style={{ marginBottom: 6 }}>{t(KIND_LABEL[kind])}</div>
+    <div className="list">
+      <Row icon="plus" iconTint="var(--acc)" title={t('Start from scratch')} subtitle={t('You pick the exercises.')} accessory="chevron" onClick={blank} />
+      <Row icon="magnifier" iconTint="var(--teal)" title={t('Stretches')} subtitle={t('Find a stretch and add it to a routine.')} accessory="chevron"
+        onClick={() => { close(); openSheet(c => <><StretchLibraryCard S={useStore.getState().S} /><Button variant="ghost" onClick={c}>{t('Done')}</Button></>) }} />
+    </div>
+    <h4 className="sec">{t('Ready-made')}</h4>
+    <div className="list">{STRETCH_ROUTINES.map(x =>
+      <Row key={x.id} icon="stretch" iconTint="var(--teal)" title={t(x.name)} subtitle={t(x.desc)} accessory="chevron" onClick={() => ready(x)} />)}</div>
+    <div style={{ height: 10 }} />
+    <Button variant="ghost" onClick={close}>{t('Cancel')}</Button>
+  </>
+}
+
+function StretchPage({ S, nav }) {
+  const [kind, setKind] = useState('stretching')
+  const k = KINDS.stretch.includes(kind) ? kind : 'stretching'
+  return <>
+    <div className="chips tm-kinds" role="radiogroup" aria-label={t('Division')}>
+      {KINDS.stretch.map(x => <button key={x} type="button" role="radio" aria-checked={k === x}
+        className={'chip nocap ichip' + (k === x ? ' on' : '')} onClick={() => setKind(x)}><Icon name={KIND_ICON[x]} />{t(KIND_LABEL[x])}</button>)}
+    </div>
+    <RoutinesCard key={k} S={S} section="stretch" kind={k} nav={nav} compact
+      onAdd={() => openSheet(close => <StretchNewSheet kind={k} close={close} nav={nav} />)} />
+  </>
+}
+
 // Weighty: the stretches only (catalogue "stretching"), by body part, to read or add to a routine.
 function StretchLibraryCard({ S }) {
   const [bp, setBp] = useState('')
@@ -387,7 +422,7 @@ function StretchLibraryCard({ S }) {
     {list.length ? <div className="list">{list.slice(0, shown).map(e => <div key={e.id} className="item tap-host">
       <Thumb ex={e} />
       <button type="button" className="grow item-open tap-main" aria-haspopup="dialog" onClick={() => exerciseDetailSheet(e)}>
-        <span className="tt">{exerciseNameFor(e)}</span><span className="ss capitalize">{t(e.bp)}</span></button>
+        <span className="tt">{exerciseNameText(e)}</span><span className="ss capitalize">{t(e.bp)}</span></button>
       <button type="button" className="iconbtn lib-add" aria-label={t('Add to my plan')} onClick={() => addToRoutineSheet(e)}><Icon name="plus" /></button>
     </div>)}</div> : <div className="muted small">{t('No stretches match.')}</div>}
     {list.length > shown && <Button variant="ghost" onClick={() => setShown(n => n + 40)}>{t('Show more')}</Button>}
@@ -398,7 +433,7 @@ const SUBTITLE = {
   today: 'The day’s plan, by time',
   strength: 'Gym, CrossFit/WOD/HIIT and Hyrox',
   cardio: 'Running, swimming, cycling, rowing and walking',
-  stretch: 'Stretching, mobility and yoga',
+  stretch: 'Stretching and mobility',
 }
 
 export default function TrainingMenu() {
@@ -409,7 +444,6 @@ export default function TrainingMenu() {
   if (section === 'nutrition') return <Navigate to="/nutrition" replace />
   if (!PAGES.includes(section)) return <Navigate to="/home" replace />
   if (section === 'timer') return <WodTimer />
-  if (section === 'gps') return <GpsRun />
   return <div className="narrow tm-page">
     <div className="hdr">
       <button className="iconbtn" data-back="/home" onClick={() => nav('/home')} aria-label={t('Home')}><Icon name="chevronLeft" /></button>

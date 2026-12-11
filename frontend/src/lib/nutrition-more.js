@@ -1,7 +1,7 @@
 // Nutrition, phase 2 of docs/WEIGHTY_ROADMAP.md: goals from a cut, bulk or maintenance, supplement
 // stock, recipes, and a week of planned meals with its shopping list.
 //
-//   S.nutritionMode = { mode: 'cut' | 'maintain' | 'bulk', maint: kcal }   a plain setting
+//   S.nutritionMode = { mode: 'cut' | 'maintain' | 'bulk', maint: kcal, kg, auto }   a plain setting (lib/nutrition.js)
 //   S.supplements[id].stock / .stockFrom   doses in the pack and the day it was counted (lib/nutrition.js)
 //   S.foods[id].recipe = { items: [{ name, unit, amount, per }], servings }   a food made of others
 //   S.mealPlan = { '<date>:<meal>': { fav: '<favourite id>', _ts } }   a stamped map, one per slot
@@ -18,46 +18,8 @@ const round1 = v => Math.round(v * 10) / 10
 
 // ---------- cut, bulk, maintenance ----------
 
-export const MODES = ['cut', 'maintain', 'bulk']
-export const MODE_LABEL = { cut: 'Cut', maintain: 'Maintain', bulk: 'Bulk' }
-/** Calories against maintenance, protein and fat per kg of body weight. */
-export const MODE_RULES = {
-  cut: { kcal: 0.85, p: 2.2, f: 0.8 },
-  maintain: { kcal: 1, p: 1.8, f: 0.9 },
-  bulk: { kcal: 1.1, p: 1.8, f: 1 },
-}
-/** A first guess at maintenance for someone who trains: about 33 kcal per kg. */
-export const MAINT_PER_KG = 33
-
-/** The latest body weight in kg, or 0 with none logged. */
-export function weightKg(S) {
-  const list = (Array.isArray(S?.bodyweight) ? S.bodyweight : []).filter(b => b && num(b.w) && b.d)
-  if (!list.length) return 0
-  const last = list.reduce((a, b) => (b.d > a.d || (b.d === a.d && num(b.t) > num(a.t)) ? b : a))
-  return round1(S.unit === 'lb' ? num(last.w) / 2.20462 : num(last.w))
-}
-
-/** The stored mode, or null. */
-export function modeOf(S) {
-  const m = isMap(S?.nutritionMode) ? S.nutritionMode : {}
-  if (!MODES.includes(m.mode)) return null
-  return { mode: m.mode, maint: Math.round(num(m.maint)) || 0 }
-}
-
-/**
- * Daily goals for a mode: calories from maintenance, protein and fat from body weight, the rest
- * in carbs. Water stays as given (`water`). Returns { kcal, p, c, f, water }.
- */
-export function goalsForMode({ mode, kg, maint, water = 2500 }) {
-  const rule = MODE_RULES[mode] || MODE_RULES.maintain
-  const w = num(kg)
-  const m = num(maint) || Math.round(w * MAINT_PER_KG)
-  const kcal = Math.round(m * rule.kcal / 10) * 10
-  const p = Math.round(w * rule.p)
-  const f = Math.round(w * rule.f)
-  const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4))
-  return { kcal, p, c, f, water: Math.round(num(water)) || 2500 }
-}
+// Moved to lib/nutrition.js (goalsOf follows your weight with them); exported here as before.
+export { MODES, MODE_LABEL, MODE_RULES, MAINT_PER_KG, weightKg, modeOf, goalsForMode } from './nutrition.js'
 
 // ---------- supplement stock ----------
 

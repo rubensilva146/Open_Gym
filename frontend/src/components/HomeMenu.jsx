@@ -1,29 +1,55 @@
 import { t, tn } from '../lib/i18n.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO, fmtNum } from '../lib/format.js'
 import { isOn } from '../lib/modules.js'
-import { SECTION_LABEL, SECTION_ICON, SECTION_TINT, dayPlanOf, routinesOf } from '../lib/training-menu.js'
+import { SECTION_LABEL, SECTION_ICON, SECTION_TINT, dayPlanOf, routinesOf, sectionsToday } from '../lib/training-menu.js'
 import { mealsOn, entryTotals, sumTotals, MEALS } from '../lib/nutrition.js'
 import { goalsOn } from '../lib/nutrition-plus.js'
 import Icon from './Icon.jsx'
 import CardHead from './CardHead.jsx'
+import { useVitalsDay } from './useVitalsDay.js'
 import './HomeMenu.css'
 
 // The main menu on Home (lib/training-menu.js): Today, with today's session and its Start (the
-// rows Home hands in as `today`), then one big card each for Strength, Cardio, Stretching and
-// Nutrition, the way the gym check-in card looks. Each opens its page (views/TrainingMenu.jsx).
+// rows Home hands in as `today`), then the sections, Strength, Cardio, Nutrition and Stretching,
+// as a 2×2 grid, each with how its day goes (Weighty). Each opens its page (views/TrainingMenu.jsx).
 
 const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
 
-function Folder({ id, sub, onClick }) {
-  return <div className="card tap-host hmenu-card" data-menu={id}>
-    <CardHead icon={SECTION_ICON[id]} tint={SECTION_TINT[id]} eyebrow={sub || undefined} title={t(SECTION_LABEL[id])}
-      open={{ onClick }} action={<Icon name="chevronRight" className="chev" />} />
+function Tile({ id, sub, done, onClick }) {
+  return <button type="button" className={'card hmenu-tile' + (done ? ' done' : '')} data-menu={id} onClick={onClick}>
+    <span className="hmenu-ic" style={{ color: SECTION_TINT[id] }}><Icon name={done ? 'checkCircle' : SECTION_ICON[id]} /></span>
+    <span className="hmenu-tt">{t(SECTION_LABEL[id])}</span>
+    <span className="hmenu-ss">{sub}</span>
+  </button>
+}
+
+function Sections({ S, nav }) {
+  const iso = todayISO()
+  const vit = useVitalsDay(iso)
+  const day = sectionsToday(S, iso)
+  const sub = section => {
+    const x = day[section]
+    if (x.left.length) return x.left.slice(0, 2).join(' · ')
+    if (section === 'cardio' && x.km > 0) return t('{0} km today', fmtNum(x.km))
+    if (x.done) return t('Done today')
+    const n = routinesOf(S, section).length
+    return n ? tn('{0} workout saved', '{0} workouts saved', n) : t('Nothing yet. Tap to create.')
+  }
+  const food = isOn(S, 'nutrition') ? (() => {
+    const meals = mealsOn(S, iso)
+    const kcal = sumTotals(MEALS.flatMap(m => meals[m]).map(entryTotals)).kcal
+    return t('{0} of {1} kcal', fmtNum(Math.round(kcal)), fmtNum(goalsOn(S, iso, { active: vit.kcal }).kcal))
+  })() : null
+  return <div className="hmenu-grid">
+    <Tile id="strength" sub={sub('strength')} done={day.strength.done && !day.strength.left.length} onClick={() => nav('/train/strength')} />
+    <Tile id="cardio" sub={sub('cardio')} done={day.cardio.done && !day.cardio.left.length} onClick={() => nav('/train/cardio')} />
+    {food != null && <Tile id="nutrition" sub={food} onClick={() => nav('/nutrition')} />}
+    <Tile id="stretch" sub={sub('stretch')} done={day.stretch.done && !day.stretch.left.length} onClick={() => nav('/train/stretch')} />
   </div>
 }
 
 // The menu's cards for Home's arranged list (components/PageLayout.jsx), so each can be moved,
-// folded or hidden like every other card: Today, then the folders. A folder shows how many
-// workouts you made in it; the day's plan is Today's.
+// folded or hidden like every other card: Today, then the sections grid.
 export function homeMenuItems({ S, today, nav }) {
   const iso = todayISO()
   const day = dayPlanOf(S, iso)
@@ -33,25 +59,12 @@ export function homeMenuItems({ S, today, nav }) {
     : !left.length ? t('All done. Nice.')
     : timed.length ? timed.slice(0, 3).map(x => hhmm(x.at) + ' ' + x.name).join(' · ')
     : t('{0} of {1} still to do', left.length, day.length)
-  const count = section => {
-    const n = routinesOf(S, section).length
-    return n ? tn('{0} workout saved', '{0} workouts saved', n) : t('Nothing yet. Tap to create.')
-  }
-  let food = null
-  if (isOn(S, 'nutrition')) {
-    const meals = mealsOn(S, iso)
-    const kcal = sumTotals(MEALS.flatMap(m => meals[m]).map(entryTotals)).kcal
-    food = t('{0} of {1} kcal', Math.round(kcal), goalsOn(S, iso).kcal)
-  }
   return [
     { id: 'today', node: <div className="card tap-host hmenu-today" data-menu="today">
       <CardHead icon={SECTION_ICON.today} tint={SECTION_TINT.today} title={t(SECTION_LABEL.today)} sub={todaySub}
         open={{ onClick: () => nav('/train/today') }} action={<Icon name="chevronRight" className="chev" />} />
       {today}
     </div> },
-    { id: 'strength', node: <Folder id="strength" sub={count('strength')} onClick={() => nav('/train/strength')} /> },
-    { id: 'cardio', node: <Folder id="cardio" sub={count('cardio')} onClick={() => nav('/train/cardio')} /> },
-    { id: 'nutrition', node: food != null && <Folder id="nutrition" sub={food} onClick={() => nav('/nutrition')} /> },
-    { id: 'stretch', node: <Folder id="stretch" sub={count('stretch')} onClick={() => nav('/train/stretch')} /> },
+    { id: 'sections', node: <Sections S={S} nav={nav} /> },
   ]
 }

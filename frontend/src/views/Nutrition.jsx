@@ -5,7 +5,7 @@ import { useUI } from '../store/useUI.js'
 import { t, getLang, useLang } from '../lib/i18n.js'
 import { fmtDate, fmtNum, todayISO, uid, DAYS } from '../lib/format.js'
 import {
-  MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, WATER_STEPS, DEFAULT_GOALS,
+  MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, DEFAULT_GOALS, waterStepsOf, WATER_STEP_MIN, WATER_STEP_MAX, mealTabsOf, mealsShown,
   WATER_GOAL_MIN, WATER_GOAL_MAX, WATER_GOAL_CHOICES,
   mealsOn, entryTotals, sumTotals, goalsOf, foodsOf, recentFoods, matchesQuery, withStamped,
   entryFromFood, quickEntry, readEntry, readFood, copyMeal, supplementsOf, suppTaken, withSuppTaken,
@@ -24,6 +24,7 @@ import CameraScan from '../components/CameraScan.jsx'
 import CardHead from '../components/CardHead.jsx'
 import { Button, NumberField, Row, Segmented, SearchField, SelectRow, Stepper, Switch, TextField } from '../components/ui.jsx'
 import { confirmSheet } from '../sheets.jsx'
+import { useVitalsDay } from '../components/useVitalsDay.js'
 import './Nutrition.css'
 
 const update = fn => useStore.getState().update(fn)
@@ -504,6 +505,8 @@ function Goals({ close }) {
   const [mode, setMode] = useState(saved?.mode || 'maintain')
   const [maint, setMaint] = useState(saved?.maint || (kg ? Math.round(kg * MAINT_PER_KG / 10) * 10 : 2400))
   const [kgIn, setKgIn] = useState(kg || 75)
+  const [auto, setAuto] = useState(saved ? saved.auto : true)
+  const [active, setActive] = useState(S.nutritionActive !== false)
   const fill = () => setV(o => ({ ...o, ...goalsForMode({ mode, kg: kgIn, maint, water: o.water }) }))
   const set = k => x => setV(o => ({ ...o, [k]: x }))
   const setA = k => x => setAdj(o => ({ ...o, [k]: x }))
@@ -513,7 +516,8 @@ function Goals({ close }) {
     update(s => {
       s.nutritionGoals = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.max(0, Math.round(Number(x) || 0))]))
       s.nutritionDayAdjust = Object.fromEntries(Object.entries(adj).map(([k, x]) => [k, k === 'cycle' ? x === true : Math.min(ADJUST_MAX, Math.max(0, Math.round(Number(x) || 0)))]))
-      s.nutritionMode = { mode, maint: Math.max(0, Math.round(Number(maint) || 0)) }
+      s.nutritionMode = { mode, maint: Math.max(0, Math.round(Number(maint) || 0)), kg: Math.max(0, Math.round((Number(kgIn) || 0) * 10) / 10), auto }
+      s.nutritionActive = active
     })
     close()
     toast(t('Goals saved'))
@@ -533,6 +537,14 @@ function Goals({ close }) {
     <div className="muted small" style={{ marginTop: 6 }}>{t('Cut: 15% under maintenance. Bulk: 10% over. Protein and fat follow your weight, the rest is carbs.')}</div>
     <div style={{ height: 8 }} />
     <Button size="sm" icon="calculator" onClick={fill}>{t('Fill in the goals')}</Button>
+    <div className="sect-b" style={{ marginTop: 10 }}>
+      <Row icon="scale" iconTint="var(--green)" title={t('Follow my weight')} subtitle={t('When your weight moves half a kilo or more, calories and macros are made again for your goal.')}>
+        <Switch checked={auto} onChange={setAuto} aria-label={t('Follow my weight')} />
+      </Row>
+      <Row icon="watch" iconTint="var(--red)" title={t('Add active calories')} subtitle={t('What your watch burned today goes on top of the calorie goal, as carbs.')}>
+        <Switch checked={active} onChange={setActive} aria-label={t('Add active calories')} />
+      </Row>
+    </div>
     <h4 className="sec">{t('Each day')}</h4>
     <div className="nu-form">
       {[['kcal', t('Calories'), 'kcal'], ['p', t('Protein'), 'g'], ['c', t('Carbs'), 'g'], ['f', t('Fat'), 'g'], ['water', t('Water'), 'ml']].map(([k, label, u]) =>
@@ -573,8 +585,13 @@ const goalsSheet = () => openSheet(close => <Goals close={close} />)
 function WaterGoal({ close }) {
   const S = useStore(s => s.S)
   const [ml, setMl] = useState(goalsOf(S).water || DEFAULT_GOALS.water)
+  const [btns, setBtns] = useState(() => { const w = waterStepsOf(S); return [w[0] ?? null, w[1] ?? null, w[2] ?? null] })
   const save = () => {
-    update(s => { s.nutritionGoals = { ...goalsOf(s), water: Math.min(WATER_GOAL_MAX, Math.max(WATER_GOAL_MIN, Math.round(Number(ml) || 0))) } })
+    update(s => {
+      s.nutritionGoals = { ...goalsOf({ nutritionGoals: s.nutritionGoals }), water: Math.min(WATER_GOAL_MAX, Math.max(WATER_GOAL_MIN, Math.round(Number(ml) || 0))) }
+      const list = btns.map(v => Math.round(Number(v) || 0)).filter(v => v >= WATER_STEP_MIN && v <= WATER_STEP_MAX)
+      s.waterSteps = list.length ? list : null
+    })
     close()
     toast(t('Goals saved'))
   }
@@ -585,10 +602,41 @@ function WaterGoal({ close }) {
     <div className="nu-actions">
       {WATER_GOAL_CHOICES.map(x => <Button key={x} size="sm" variant={x === ml ? 'primary' : undefined} onClick={() => setMl(x)}>{fmtNum(x / 1000)} L</Button>)}
     </div>
+    <h4 className="sec">{t('Quick buttons')}</h4>
+    <div className="nu-form">
+      {btns.map((v, i) => <label className="nu-field" key={i}><span>{t('Button {0}', i + 1)}</span>
+        <span className="measure-input"><NumberField nullable decimal={false} value={v} onChange={x => setBtns(b => b.map((y, j) => (j === i ? x : y)))} aria-label={t('Button {0}', i + 1)} /><i>ml</i></span>
+      </label>)}
+    </div>
+    <div className="muted small" style={{ marginTop: 6, marginBottom: 10 }}>{t('Up to three amounts, from 50 to 2000 ml. Leave one empty to drop it. The first is also the minus button.')}</div>
     <Button variant="primary" onClick={save}>{t('Save')}</Button>
   </>
 }
 const waterGoalSheet = () => openSheet(close => <WaterGoal close={close} />)
+
+// Which meals show and in what order (S.mealTabs, lib/nutrition.js mealTabsOf). A hidden meal still
+// shows on a day it has food, and day totals always count every meal.
+function MealsArrange({ close }) {
+  const S = useStore(s => s.S)
+  const { order, hidden } = mealTabsOf(S)
+  const save = (o, h) => update(s => { s.mealTabs = { order: o, hidden: h } })
+  const move = (i, by) => { const o = [...order]; const [x] = o.splice(i, 1); o.splice(i + by, 0, x); save(o, hidden) }
+  const show = (k, on) => save(order, on ? hidden.filter(x => x !== k) : [...hidden, k])
+  return <>
+    <h3>{t('Arrange meals')}</h3>
+    <div className="list">{order.map((k, i) => <div key={k} className="item nu-arr">
+      <Icon name={MEAL_ICON[k]} />
+      <div className="grow"><div className={'tt' + (hidden.includes(k) ? ' dim' : '')}>{t(MEAL_LABEL[k])}</div></div>
+      <button type="button" className="iconbtn" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('Move up')}><Icon name="chevronUp" /></button>
+      <button type="button" className="iconbtn" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={t('Move down')}><Icon name="chevronDown" /></button>
+      <Switch checked={!hidden.includes(k)} onChange={on => show(k, on)} aria-label={t('Show') + ' ' + t(MEAL_LABEL[k])} />
+    </div>)}</div>
+    <div className="muted small" style={{ marginTop: 8 }}>{t('A hidden meal still shows on a day you logged food in it.')}</div>
+    <div style={{ height: 10 }} />
+    <Button variant="primary" onClick={close}>{t('Done')}</Button>
+  </>
+}
+const mealsSheet = () => openSheet(close => <MealsArrange close={close} />)
 
 function SuppEditor({ id, supp, close }) {
   const [name, setName] = useState(supp?.name || '')
@@ -749,7 +797,7 @@ function AgendaCard({ S, d }) {
     {items.length ? <div className="nu-agenda">{items.map((it, i) => {
       const late = !it.done && it.at != null && nowMin >= 0 && it.at < nowMin
       return <button key={i} type="button" className={'nu-ag' + (it.done ? ' done' : '') + (late ? ' late' : '')}
-        onClick={() => (it.kind === 'supp' ? toggleSupp(it.id) : it.kind === 'water' ? update(s => { s.water = withWater(s.water, d, waterOn(s, d) + WATER_STEPS[0]) }) : addFoodSheet(d, it.kind === 'protein' ? 'snacks' : mealAt(it.at)))}
+        onClick={() => (it.kind === 'supp' ? toggleSupp(it.id) : it.kind === 'water' ? update(s => { s.water = withWater(s.water, d, waterOn(s, d) + waterStepsOf(s)[0]) }) : addFoodSheet(d, it.kind === 'protein' ? 'snacks' : mealAt(it.at)))}
         aria-label={label(it)}>
         <span className="nu-ag-t">{it.at == null ? '–' : hhmm(it.at)}</span>
         <Icon name={AG_ICON[it.kind]} />
@@ -816,8 +864,10 @@ export function Nutrition() {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(params.get('d') || '') && params.get('d') <= today ? params.get('d') : today
   const go = n => { const next = shiftDay(d, n); setParams(next === today ? {} : { d: next }, { replace: true }) }
 
-  const goals = goalsOn(S, d)
+  const vit = useVitalsDay(d)
+  const goals = goalsOn(S, d, { active: vit.kcal })
   const meals = mealsOn(S, d)
+  const steps = waterStepsOf(S)
   const total = sumTotals(MEALS.flatMap(m => meals[m]).map(entryTotals))
   const left = goals.kcal - total.kcal
   const water = waterOn(S, d)
@@ -853,7 +903,8 @@ export function Nutrition() {
         <div className={left < 0 ? 'over' : ''}><b>{fmtNum(Math.abs(left))}</b><span>{left < 0 ? t('Over') : t('Remaining')}</span></div>
       </div>
       <Bar value={total.kcal} goal={goals.kcal} color="var(--green)" />
-      {mode && <div className="muted small nu-dayadj"><Icon name="target" />{t('Goal: {0}', t(MODE_LABEL[mode.mode]))}</div>}
+      {mode && <div className="muted small nu-dayadj"><Icon name="target" />{t('Goal: {0}', t(MODE_LABEL[mode.mode]))}{mode.auto ? ' · ' + t('follows your weight') : ''}</div>}
+      {goals.active > 0 && <div className="muted small nu-dayadj"><Icon name="watch" />{t('Goal {0} + {1} active from your watch', fmtNum(goals.kcal - goals.active), fmtNum(goals.active))}</div>}
       {goals.day && goals.delta !== 0 && <div className="muted small nu-dayadj">
         <Icon name={goals.day === 'train' ? 'dumbbell' : 'moon'} />
         {goals.day === 'train' ? t('Training day: {0}', '+' + kcalText(goals.delta)) : t('Rest day: {0}', '−' + kcalText(-goals.delta))}
@@ -871,7 +922,8 @@ export function Nutrition() {
 
     <PlannedCard S={S} d={d} meals={meals} />
 
-    {MEALS.map(m => <MealCard key={m} S={S} d={d} meal={m} entries={meals[m]} />)}
+    {mealsShown(S, meals).map(m => <MealCard key={m} S={S} d={d} meal={m} entries={meals[m]} />)}
+    <div className="nu-arrange"><Button size="sm" variant="ghost" icon="slider" onClick={mealsSheet}>{t('Arrange meals')}</Button></div>
 
     <AgendaCard S={S} d={d} />
 
@@ -880,8 +932,8 @@ export function Nutrition() {
         action={<Button size="sm" variant="ghost" icon="target" onClick={waterGoalSheet}>{t('Goal')}</Button>} />
       <Bar value={water} goal={goals.water} color="var(--blue)" />
       <div className="nu-actions">
-        {water > 0 && <Button size="sm" variant="ghost" icon="minus" onClick={() => addWater(-WATER_STEPS[0])} aria-label={t('Less water')} />}
-        {WATER_STEPS.map(ml => <Button key={ml} size="sm" icon="plus" onClick={() => addWater(ml)}>{fmtNum(ml)} ml</Button>)}
+        {water > 0 && <Button size="sm" variant="ghost" icon="minus" onClick={() => addWater(-steps[0])} aria-label={t('Less water')} />}
+        {steps.map(ml => <Button key={ml} size="sm" icon="plus" onClick={() => addWater(ml)}>{fmtNum(ml)} ml</Button>)}
       </div>
     </div>
 

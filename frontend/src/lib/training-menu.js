@@ -9,7 +9,7 @@
 // All three are stamped maps (lib/sync-merge.js STAMPED_MAPS): a removal is a stamped empty entry.
 //
 // A kind belongs to one section: Strength (gym, CrossFit/WOD/HIIT, Hyrox), Cardio
-// (run, swim, ride, row, walk) or Stretching (stretching, mobility, yoga). A routine
+// (run, swim, ride, row, walk) or Stretching (stretching, mobility). A routine
 // with no kind set is guessed from its name, else it is a gym session.
 //
 // Today's training is every planned item on that weekday plus the routines the week plan (or the
@@ -33,7 +33,7 @@ export const SECTION_TINT = { today: 'var(--acc)', strength: 'var(--orange)', ca
 export const KINDS = {
   strength: ['gym', 'wod', 'hyrox'],
   cardio: ['run', 'swim', 'ride', 'row', 'walk'],
-  stretch: ['stretching', 'mobility', 'yoga'],
+  stretch: ['stretching', 'mobility'],
 }
 export const KIND_LABEL = {
   gym: 'Gym training', wod: 'CrossFit/WOD/HIIT', hyrox: 'Hyrox',
@@ -52,8 +52,8 @@ export const KIND_SPORT = {
 }
 const ALL_KINDS = Object.values(KINDS).flat()
 // Weighty: HIIT, CrossFit and functional became one division with WOD; what was set or planned
-// as one of them reads as 'wod'.
-const KIND_ALIAS = { hiit: 'wod', crossfit: 'wod', functional: 'wod' }
+// as one of them reads as 'wod'; yoga & pilates went into Stretching.
+const KIND_ALIAS = { hiit: 'wod', crossfit: 'wod', functional: 'wod', yoga: 'stretching' }
 const aliasKind = k => KIND_ALIAS[k] || k
 
 export const PLAN_ID_BASE = 5200
@@ -75,7 +75,7 @@ export const minutesOf = s => { const m = HHMM.exec(String(s || '')); return m ?
 const GUESS = [
   [/hyrox/i, 'hyrox'], [/cross\s?fit|\bwod\b|hiit|tabata|emom|amrap|funcional|functional/i, 'wod'],
   [/along|stretch|dehn|étire|estira/i, 'stretching'],
-  [/mobili/i, 'mobility'], [/yoga|pilates/i, 'yoga'],
+  [/mobili/i, 'mobility'], [/yoga|pilates/i, 'stretching'],
   [/corrida|running|\brun\b|jog/i, 'run'], [/nata[cç][aã]o|swim/i, 'swim'], [/bike|bicicleta|cycl|spinning/i, 'ride'],
   [/remo\b|rowing/i, 'row'], [/caminhada|walk/i, 'walk'],
 ]
@@ -200,6 +200,30 @@ export function dayPlanOf(S, iso, today = localToday()) {
 export function doneOn(S, iso) {
   const workouts = (Array.isArray(S?.workouts) ? S.workouts : []).filter(w => w && w.d === iso)
   return { workouts, activities: activitiesOn(S, iso) }
+}
+
+/**
+ * Weighty, Home's sections grid: for each section what is left of today's plan (names), whether
+ * something of it was done today (planned and ticked off, a workout of one of its routines, or an
+ * activity of its sports), and the cardio kilometres done today.
+ */
+export function sectionsToday(S, iso) {
+  const plan = dayPlanOf(S, iso)
+  const done = doneOn(S, iso)
+  const routines = new Map((Array.isArray(S?.routines) ? S.routines : []).filter(r => r && r.id).map(r => [r.id, r]))
+  const out = {}
+  for (const section of Object.keys(KINDS)) {
+    const mine = plan.filter(x => x.section === section)
+    const sports = new Set(KINDS[section].map(k => KIND_SPORT[k]).filter(Boolean))
+    const acts = done.activities.filter(a => a && (section === 'cardio' ? sports.has(a.sport) && a.sport !== 'yoga' : section === 'stretch' ? a.sport === 'yoga' : false))
+    const wos = done.workouts.filter(w => { const r = routines.get((Array.isArray(w.routineIds) ? w.routineIds : [w.routineId])[0]); return r ? sectionOfKind(kindOfRoutine(S, r)) === section : section === 'strength' })
+    out[section] = {
+      left: mine.filter(x => !x.done).map(x => x.name).filter(Boolean),
+      done: mine.some(x => x.done) || acts.length > 0 || wos.length > 0,
+      km: Math.round(acts.reduce((n, a) => n + (Number(a.km) > 0 ? Number(a.km) : 0), 0) * 10) / 10,
+    }
+  }
+  return out
 }
 
 /** The activity a cardio or stretching item is logged as when ticked off. */

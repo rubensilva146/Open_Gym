@@ -95,6 +95,8 @@ final class HealthRead {
             case "restingHeartRate": return "android.permission.health.READ_RESTING_HEART_RATE";
             case "hrv": return "android.permission.health.READ_HEART_RATE_VARIABILITY";
             case "steps": return "android.permission.health.READ_STEPS";
+            // Weighty: active calories, added to the day's calorie goal (Nutrition).
+            case "activeCalories": return "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
             // Sport (v1.4.5, gm-hooks): other apps' exercise sessions, as activities.
             case "exercise": return "android.permission.health.READ_EXERCISE";
             // Weighty: how far a session from a watch went (a Garmin's runs, rides, swims, walks).

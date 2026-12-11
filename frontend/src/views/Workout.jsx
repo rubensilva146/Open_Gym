@@ -1083,6 +1083,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
               </div>
             </div>
           ) : pairHead ? <>{plainRow(s, i)}{plainRow(entry.sets[i + 1], i + 1)}</> : plainRow(s, i))}
+          {/* Weighty: what this set was the last time (work sets in order, lib/history.js lastEntryFor). */}
+          {!pairTail && !warm && !compact && !dense && last?.sets?.[phaseNum - 1] && <div className="setlast small dim">
+            {t('Last time: {0}', setLabel(entry.id, last.sets[phaseNum - 1], last.target, speedUnitOf(S)))}
+          </div>}
           {/* Cardio's "how hard it felt", on the row instead of only in the set menu (Q5). Its own
               line under the inputs, so a narrow phone keeps all three columns. */}
           {!pairTail && cardio && effortOn && !isWarmupRow(s) && <div className="cardio-eff-line">

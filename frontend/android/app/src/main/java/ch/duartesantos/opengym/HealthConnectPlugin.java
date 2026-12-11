@@ -113,6 +113,8 @@ public class HealthConnectPlugin extends Plugin {
     private static final String READ_RESTING_HR = "android.permission.health.READ_RESTING_HEART_RATE";
     private static final String READ_HRV = "android.permission.health.READ_HEART_RATE_VARIABILITY";
     private static final String READ_STEPS = "android.permission.health.READ_STEPS";
+    // Weighty: active calories per day (a Garmin's), added to the day's calorie goal.
+    private static final String READ_ACTIVE_KCAL = "android.permission.health.READ_ACTIVE_CALORIES_BURNED";
     // Sport (v1.4.5, gm-hooks): other apps' exercise sessions, read as activities (lib/activities.js).
     private static final String READ_EXERCISE = "android.permission.health.READ_EXERCISE";
     // Weighty: the distance of those sessions, summed from the distance records inside each one.
@@ -492,7 +494,25 @@ public class HealthConnectPlugin extends Plugin {
                         steps.put(o);
                     }
                 }
+                JSArray kcal = new JSArray();
+                if (got.contains(READ_ACTIVE_KCAL)) {
+                    AggregateGroupByPeriodRequest req = new AggregateGroupByPeriodRequest(
+                            Collections.singleton(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL), TimeRangeFilter.after(day.atStartOfDay()),
+                            Period.ofDays(1), Collections.emptySet());
+                    @SuppressWarnings("unchecked")
+                    List<AggregationResultGroupedByPeriod> groups = (List<AggregationResultGroupedByPeriod>) BuildersKt.runBlocking(
+                            EmptyCoroutineContext.INSTANCE, (scope, cont) -> client().aggregateGroupByPeriod(req, cont));
+                    for (AggregationResultGroupedByPeriod g : groups) {
+                        androidx.health.connect.client.units.Energy e = g.getResult().get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
+                        if (e == null || e.getInKilocalories() <= 0) continue;
+                        JSObject o = new JSObject();
+                        o.put("d", g.getStartTime().toLocalDate().toString());
+                        o.put("n", Math.round(e.getInKilocalories()));
+                        kcal.put(o);
+                    }
+                }
                 JSObject out = new JSObject();
+                out.put("kcal", kcal);
                 out.put("sleep", sleep);
                 out.put("rhr", rhr);
                 out.put("hrv", hrv);
@@ -634,7 +654,8 @@ public class HealthConnectPlugin extends Plugin {
                 || granted.contains(READ_BODY_WATER));
         // Vitals (v1.4.5): on when any of its four was granted.
         r.put("vitals", granted.contains(READ_SLEEP) || granted.contains(READ_RESTING_HR)
-                || granted.contains(READ_HRV) || granted.contains(READ_STEPS));
+                || granted.contains(READ_HRV) || granted.contains(READ_STEPS)
+                || granted.contains(READ_ACTIVE_KCAL));
         r.put("exercise", granted.contains(READ_EXERCISE));
         r.put("distance", granted.contains(READ_DISTANCE));
         return r;

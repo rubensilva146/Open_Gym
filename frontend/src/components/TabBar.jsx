@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
+import { dayPlanOf } from '../lib/training-menu.js'
 import { todayISO } from '../lib/format.js'
 import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
 import { t } from '../lib/i18n.js'
@@ -63,6 +64,10 @@ export default function TabBar({ onStart, onPick }) {
       // A weekday can hold several routines; start the combined session if any of them has
       // exercises, otherwise fall through to the picker.
       } else if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
+      // Weighty: today's plan (lib/training-menu.js dayPlanOf): its first workout not done yet,
+      // when it has exercises. Nothing planned: the list.
+      const next = dayPlanOf(S, todayISO()).find(x => !x.done && x.routine?.id && (x.routine.ex || []).length)
+      if (next) { onStart([next.routine.id]); return }
     }
     nav('/workout')
   }

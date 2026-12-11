@@ -26,6 +26,7 @@ const DAY = 86400000
 const RHR_RANGE = [25, 140]
 const HRV_RANGE = [3, 300]
 const STEPS_MAX = 150000
+const KCAL_MAX = 10000
 const SLEEP_MAX_MIN = 16 * 60
 
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -102,7 +103,7 @@ function perDay(list, [lo, hi], how) {
 }
 
 /**
- * The read `raw` merged into the stored vitals ({ days: { iso: { sleepMin, rhr, hrv, steps } }, hrvKind }),
+ * The read `raw` merged into the stored vitals ({ days: { iso: { sleepMin, rhr, hrv, steps, kcal } }, hrvKind }),
  * returning the new store. Only days from `from` on are rewritten (what the read covered whole);
  * older days keep what earlier reads found. Days older than VITALS_KEEP_DAYS before `today` go.
  */
@@ -124,6 +125,13 @@ export function mergeVitals(store, raw, { from, today = isoOf(new Date()) } = {}
     if (typeof r?.d === 'string' && n > 0 && n <= STEPS_MAX) steps[r.d] = n
   }
   put('steps', steps)
+  // Weighty: active calories per day (a watch's), added to the day's calorie goal in Nutrition.
+  const kcal = {}
+  for (const r of Array.isArray(raw?.kcal) ? raw.kcal : []) {
+    const n = Math.round(Number(r?.n))
+    if (typeof r?.d === 'string' && n > 0 && n <= KCAL_MAX) kcal[r.d] = n
+  }
+  put('kcal', kcal)
   // A read rewrites the days it covered; a kind it did not bring (no permission for it) stays.
   for (const [d, v] of Object.entries(fresh)) days[d] = { ...(days[d] || {}), ...v }
   const keepFrom = isoOf(new Date(new Date(today + 'T12:00:00').getTime() - VITALS_KEEP_DAYS * DAY))

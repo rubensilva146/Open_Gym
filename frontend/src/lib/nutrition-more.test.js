@@ -11,7 +11,7 @@ describe('cut, bulk and maintenance', () => {
   it('reads the latest weight in kg and the stored mode', () => {
     expect(weightKg({ unit: 'lb', bodyweight: [{ d: '2026-01-01', w: 200 }, { d: '2026-02-01', w: 176.4 }] })).toBe(80)
     expect(weightKg({})).toBe(0)
-    expect(modeOf({ nutritionMode: { mode: 'cut', maint: 2500 } })).toEqual({ mode: 'cut', maint: 2500 })
+    expect(modeOf({ nutritionMode: { mode: 'cut', maint: 2500 } })).toEqual({ mode: 'cut', maint: 2500, kg: 0, auto: false })
     expect(modeOf({ nutritionMode: { mode: 'x' } })).toBe(null)
   })
 })

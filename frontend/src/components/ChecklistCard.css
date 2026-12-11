@@ -9,3 +9,8 @@
 .ck-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .ck-field{display:flex;flex-direction:column;gap:6px}
 .ck-field>span{font-size:var(--fs-footnote);color:var(--label-2)}
+.ck-vitals{margin-top:8px}
+.ck-vital{cursor:default}
+.ck-vital:active{background:none}
+.ck-vital .ck-check{color:var(--red)}
+.ck-val{font-size:var(--fs-callout);color:var(--label-2);font-variant-numeric:tabular-nums}

@@ -4,7 +4,7 @@ import { PAGES, arrange, cardState, groupHidden, isCustom, layoutOf, moveCard, o
 const ids = page => PAGES[page].map(c => c.id)
 
 // Weighty's main menu and the week strip, at the top of Home's list.
-const MENU = ['today', 'strength', 'cardio', 'nutrition', 'stretch', 'checklist', 'week']
+const MENU = ['today', 'sections', 'nutrition', 'checklist', 'week']
 
 describe('page layout (Home and Stats, #1119)', () => {
   it('nothing stored is the page as it always was', () => {

@@ -21,7 +21,7 @@ describe('training menu', () => {
   it('puts each kind in its section', () => {
     expect(sectionOfKind('hyrox')).toBe('strength')
     expect(sectionOfKind('swim')).toBe('cardio')
-    expect(sectionOfKind('yoga')).toBe('stretch')
+    expect(sectionOfKind('mobility')).toBe('stretch')
     expect(sectionOfKind('nope')).toBe(null)
   })
 

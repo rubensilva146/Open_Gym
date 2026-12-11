@@ -292,7 +292,7 @@ let lastSportRead = 0
 export const BODY_READS = ['bodyFat', 'leanMass', 'boneMass', 'bodyWater', 'bmr']
 // Vitals (v1.4.5, lib/vitals.js): sleep, resting heart rate, heart rate variability and steps, one
 // switch for the four, each its own permission in the store's dialog.
-export const VITAL_READS = ['sleep', 'restingHeartRate', 'hrv', 'steps']
+export const VITAL_READS = ['sleep', 'restingHeartRate', 'hrv', 'steps', 'activeCalories']
 // Sport (v1.4.5, gm-hooks, lib/activities.js): other apps' workouts (a run from Strava or the watch,
 // a padel match) as activities. One permission: the store's exercise sessions / workouts.
 // Weighty: the sessions' distance and heart rate too, for the Cardio page's totals and zones.
@@ -321,6 +321,7 @@ export async function enableRead(kind, getState, { apply = null } = {}) {
   const h = await loadHealth()
   const out = { ...h, [readKey(kind)]: true, readError: null }
   if (kind === 'sport') out.sportAsked = true
+  if (kind === 'vitals') out.kcalReadAsked = true
   if (kind === 'weight') out.wHistory = history && res.read?.history === true
   await saveHealth(out)
   told(out)
@@ -432,6 +433,12 @@ async function readOnce(getState, force, now, applyFn) {
 
   // Vitals: the last two days again (today's steps are still growing, last night's sleep may have
   // synced late from a watch), the month before the first time. Into this phone's file only.
+  // Weighty: Vitals turned on before they also read active calories never saw that permission:
+  // asked once, while the app is on screen (as Sport's below).
+  if (h.readVitals && !h.kcalReadAsked && (typeof document === 'undefined' || document.visibilityState !== 'hidden')) {
+    h.kcalReadAsked = true
+    await p.HC.requestPermissions({ read: VITAL_READS, write: [] }).catch(() => null)
+  }
   if (h.readVitals && (force ? now - lastVitalsRead >= RESUME_EVERY_MS : now - lastVitalsRead >= READ_EVERY_MS)) {
     try {
       const known = Object.keys(h.vitals?.days || {}).length > 0

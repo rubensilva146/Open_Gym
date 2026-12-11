@@ -40,6 +40,31 @@ export const SUPP_TIME_LABEL = {
 
 export const DEFAULT_GOALS = { kcal: 2000, p: 140, c: 220, f: 70, water: 2500 }
 export const WATER_STEPS = [250, 500]
+/** Your own water buttons (S.waterSteps, a plain setting): one to three amounts in ml. */
+export const WATER_STEP_MIN = 50
+export const WATER_STEP_MAX = 2000
+export function waterStepsOf(S) {
+  const list = (Array.isArray(S?.waterSteps) ? S.waterSteps : [])
+    .map(v => Math.round(Number(v))).filter(v => v >= WATER_STEP_MIN && v <= WATER_STEP_MAX)
+  return list.length ? [...new Set(list)].slice(0, 3) : WATER_STEPS
+}
+
+/**
+ * The meals in your order, and which you hid (S.mealTabs = { order, hidden }, a plain setting):
+ * every meal of MEALS once, the ones the order leaves out at the end in their usual place.
+ */
+export function mealTabsOf(S) {
+  const m = S?.mealTabs && typeof S.mealTabs === 'object' ? S.mealTabs : {}
+  const order = (Array.isArray(m.order) ? m.order : []).filter((k, i, a) => MEALS.includes(k) && a.indexOf(k) === i)
+  return { order: [...order, ...MEALS.filter(k => !order.includes(k))], hidden: (Array.isArray(m.hidden) ? m.hidden : []).filter(k => MEALS.includes(k)) }
+}
+
+/** The meals to show: in your order, a hidden one still there on a day it has food. */
+export function mealsShown(S, meals = {}) {
+  const { order, hidden } = mealTabsOf(S)
+  const shown = order.filter(k => !hidden.includes(k) || (meals[k] || []).length > 0)
+  return shown.length ? shown : order
+}
 export const WATER_GOAL_MIN = 500
 export const WATER_GOAL_MAX = 6000
 export const WATER_GOAL_CHOICES = [1500, 2000, 2500, 3000, 3500, 4000]
@@ -243,11 +268,68 @@ export function matchesQuery(food, q) {
   return words.every(w => hay.includes(w))
 }
 
-/** The goals, with the defaults for any not set. */
+// ---------- cut, bulk, maintenance (lib/nutrition-more.js re-exports these) ----------
+
+export const MODES = ['cut', 'maintain', 'bulk']
+export const MODE_LABEL = { cut: 'Cut', maintain: 'Maintain', bulk: 'Bulk' }
+/** Calories against maintenance, protein and fat per kg of body weight. */
+export const MODE_RULES = {
+  cut: { kcal: 0.85, p: 2.2, f: 0.8 },
+  maintain: { kcal: 1, p: 1.8, f: 0.9 },
+  bulk: { kcal: 1.1, p: 1.8, f: 1 },
+}
+/** A first guess at maintenance for someone who trains: about 33 kcal per kg. */
+export const MAINT_PER_KG = 33
+
+/** The latest body weight in kg, or 0 with none logged. */
+export function weightKg(S) {
+  const list = (Array.isArray(S?.bodyweight) ? S.bodyweight : []).filter(b => b && num(b.w) && b.d)
+  if (!list.length) return 0
+  const last = list.reduce((a, b) => (b.d > a.d || (b.d === a.d && num(b.t) > num(a.t)) ? b : a))
+  return round1(S.unit === 'lb' ? num(last.w) / 2.20462 : num(last.w))
+}
+
+/** The stored mode, or null. */
+export function modeOf(S) {
+  const m = isMap(S?.nutritionMode) ? S.nutritionMode : {}
+  if (!MODES.includes(m.mode)) return null
+  return { mode: m.mode, maint: Math.round(num(m.maint)) || 0, kg: round1(num(m.kg)), auto: m.auto === true }
+}
+
+/**
+ * Daily goals for a mode: calories from maintenance, protein and fat from body weight, the rest
+ * in carbs. Water stays as given (`water`). Returns { kcal, p, c, f, water }.
+ */
+export function goalsForMode({ mode, kg, maint, water = 2500 }) {
+  const rule = MODE_RULES[mode] || MODE_RULES.maintain
+  const w = num(kg)
+  const m = num(maint) || Math.round(w * MAINT_PER_KG)
+  const kcal = Math.round(m * rule.kcal / 10) * 10
+  const p = Math.round(w * rule.p)
+  const f = Math.round(w * rule.f)
+  const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4))
+  return { kcal, p, c, f, water: Math.round(num(water)) || 2500 }
+}
+
+/** How far the weight moves (kg) before goals that follow it are made again. */
+export const AUTO_STEP_KG = 0.5
+
+/**
+ * The goals, with the defaults for any not set. With the mode set to follow your weight
+ * (nutritionMode.auto), once the latest weight is AUTO_STEP_KG or more off the one the goals were
+ * made for, calories, protein, carbs and fat are made again for it: maintenance scales with the
+ * weight, the mode's rules do the rest (goalsForMode). Water stays yours.
+ */
 export function goalsOf(S) {
   const g = isMap(S?.nutritionGoals) ? S.nutritionGoals : {}
   const out = {}
   for (const [k, v] of Object.entries(DEFAULT_GOALS)) out[k] = Number(g[k]) > 0 ? Math.round(Number(g[k])) : v
+  const m = modeOf(S)
+  const kg = m?.auto ? weightKg(S) : 0
+  if (kg && m.kg && Math.abs(kg - m.kg) >= AUTO_STEP_KG) {
+    const maint = m.maint ? Math.round(m.maint * kg / m.kg) : 0
+    Object.assign(out, goalsForMode({ mode: m.mode, kg, maint, water: out.water }))
+  }
   return out
 }
 
