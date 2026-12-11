@@ -504,10 +504,10 @@ public class HealthConnectPlugin extends Plugin {
                             EmptyCoroutineContext.INSTANCE, (scope, cont) -> client().aggregateGroupByPeriod(req, cont));
                     for (AggregationResultGroupedByPeriod g : groups) {
                         androidx.health.connect.client.units.Energy e = g.getResult().get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
-                        if (e == null || e.getInKilocalories() <= 0) continue;
+                        if (e == null || e.getKilocalories() <= 0) continue;
                         JSObject o = new JSObject();
                         o.put("d", g.getStartTime().toLocalDate().toString());
-                        o.put("n", Math.round(e.getInKilocalories()));
+                        o.put("n", Math.round(e.getKilocalories()));
                         kcal.put(o);
                     }
                 }
