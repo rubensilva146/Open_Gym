@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
 import { DEF, useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
 import { POLICY_DESC } from '../lib/progression.js'
 
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})) }))
@@ -15,6 +16,12 @@ vi.mock('../components/Media.jsx', () => ({ Thumb: () => null }))
 vi.mock('../components/BodyMap.jsx', () => ({ default: () => null }))
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+// Weighty: the editor's settings and actions open in sheets; drawn here as the app's host would.
+function Sheets() {
+  const sheets = useUI(s => s.sheets)
+  return sheets.map(x => <div key={x.id} className="test-sheet">{x.render(() => useUI.getState().closeSheet(x.id))}</div>)
+}
 const clone = value => JSON.parse(JSON.stringify(value))
 
 let root
@@ -30,14 +37,16 @@ function renderRoutine(routine) {
   act(() => root.render(
     <MemoryRouter initialEntries={['/routine/r1']}>
       <Routes><Route path="/routine/:id" element={<RoutineEdit />} /></Routes>
+      <Sheets />
     </MemoryRouter>
   ))
+  act(() => container.querySelector('[aria-label="Workout settings"]').click())
 }
 
 const rowTitled = title => [...container.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === title)
 const note = () => container.querySelector('.sect-b + .small.dim').textContent
 
-beforeEach(() => { localStorage.clear() })
+beforeEach(() => { localStorage.clear(); useUI.setState({ sheets: [] }) })
 afterEach(() => {
   if (root) act(() => root.unmount())
   if (container) container.remove()
@@ -59,6 +68,7 @@ describe('routine progression wording (#294)', () => {
     expect(note()).toBe(POLICY_DESC.off + ' Applies to every exercise in this routine that does not set its own rule.')
     act(() => root.unmount())
     container.remove()
+    useUI.setState({ sheets: [] })
     renderRoutine({})
     expect(note().startsWith(POLICY_DESC.linear)).toBe(true)
   })

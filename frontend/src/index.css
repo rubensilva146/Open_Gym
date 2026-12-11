@@ -4909,3 +4909,8 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .app-lock>svg{width:44px;height:44px;color:var(--label-2)}
 .app-lock-t{font-size:var(--fs-title3);font-weight:600}
 .app-lock .btn{max-width:260px}
+/* Weighty: the routine editor's chips and its Start button (views/RoutineEdit.jsx). */
+.re-chips{margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap}
+.re-chips .chip{display:inline-flex;align-items:center;gap:6px}
+.re-start{margin:16px 0 8px}
+.re-start .btn{width:100%}

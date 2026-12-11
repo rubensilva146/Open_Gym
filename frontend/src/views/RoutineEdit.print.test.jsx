@@ -13,9 +13,16 @@ vi.mock('../components/BodyMap.jsx', () => ({ default: () => null }))
 
 import RoutineEdit from './RoutineEdit.jsx'
 import { DEF, useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
 import { printPlanSheet } from '../sheets.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+// Weighty: the editor's settings and actions open in sheets; drawn here as the app's host would.
+function Sheets() {
+  const sheets = useUI(s => s.sheets)
+  return sheets.map(x => <div key={x.id} className="test-sheet">{x.render(() => useUI.getState().closeSheet(x.id))}</div>)
+}
 let root, host
 
 function mount(ex, name = 'Push day') {
@@ -25,11 +32,12 @@ function mount(ex, name = 'Push day') {
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
-  act(() => root.render(<MemoryRouter initialEntries={['/plan/r/r1']}><Routes><Route path="/plan/r/:id" element={<RoutineEdit />} /></Routes></MemoryRouter>))
+  act(() => root.render(<MemoryRouter initialEntries={['/plan/r/r1']}><Routes><Route path="/plan/r/:id" element={<RoutineEdit />} /></Routes><Sheets /></MemoryRouter>))
+  act(() => host.querySelector('[aria-label="More"]').click())
 }
 const printButton = () => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Print / Save as PDF')
 
-beforeEach(() => { vi.clearAllMocks() })
+beforeEach(() => { vi.clearAllMocks(); useUI.setState({ sheets: [] }) })
 afterEach(() => {
   act(() => root.unmount())
   host.remove()

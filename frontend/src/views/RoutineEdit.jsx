@@ -17,7 +17,8 @@ import { circuitLine, modeName, MODE_HINT } from '../lib/circuit-copy.js'
 import { fmtRest } from '../lib/duration.js'
 import Icon from '../components/Icon.jsx'
 import { glyphOf } from '../lib/glyphs.js'
-import { Button, Row, SelectRow, Switch } from '../components/ui.jsx'
+import { Button, Row, SelectRow, Switch, openSelectSheet } from '../components/ui.jsx'
+import { startOrPreview } from '../components/StartSheets.jsx'
 import { shareRoutineSheet } from '../components/RoutineShare.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { RoutineFolderRow } from '../components/RoutineFolder.jsx'
@@ -381,7 +382,18 @@ export function undoRemoveRoutineExercise({ routineId, i, before, after, base, d
   return true
 }
 
+// A sheet drawn from the page's latest render (`view.current`), redrawn after each one (`bus`).
+function LiveView({ view, bus }) {
+  const [, redraw] = useState(0)
+  useEffect(() => bus.subscribe(() => redraw(n => n + 1)), [bus])
+  return view.current ? view.current() : null
+}
+const openSheet = r => useUI.getState().openSheet(r)
+
 export default function RoutineEdit() {
+  const settingsView = useRef(null)
+  const [bus] = useState(() => { const ls = new Set(); return { subscribe: f => { ls.add(f); return () => ls.delete(f) }, emit: () => ls.forEach(f => f()) } })
+  useEffect(() => { bus.emit() })
   const nav = useNavigate()
   const { id } = useParams()
   const S = useStore(s => s.S)
@@ -514,31 +526,22 @@ export default function RoutineEdit() {
   const missingCount = profile ? r.ex.filter(e => !exAvailable(S, exOr(e.id))).length : 0
   const swipe = workoutControls(S).swipeSets
 
-  return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" data-back="/plan" data-tour="routine-back" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, margin: '0 12px' }}>
-        <input className="input" data-tour="routine-name" aria-label={t('Routine name')} defaultValue={r.name} style={{ fontWeight: 600, fontSize: 'var(--fs-title3)', letterSpacing: '-.021em' }}
-          onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })} />
-      </div>
-      {/* The star (#327, lib/routine-favs.js): a favourite leads Plan's list and the Start sheet. */}
-      <button className={'iconbtn fav-btn' + (isFavRoutine(r) ? ' on' : '')} aria-pressed={isFavRoutine(r)} data-routine-fav
-        aria-label={isFavRoutine(r) ? t('Remove from favourites') : t('Add to favourites')}
-        onClick={() => { let on = false; update(s => { on = toggleFavRoutine(s, id) }); toast(on ? t('Starred. It leads your routines now.') : t('No longer a favourite.')) }}>
-        <Icon name={isFavRoutine(r) ? 'starFill' : 'star'} /></button>
-      <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
-    </div>
-
+  const progOptions = POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))
+  const divisionOptions = ['strength', 'stretch'].flatMap(sec => KINDS[sec].map(k => ({ value: k, label: t(KIND_LABEL[k]), subtitle: t(SECTION_LABEL[sec]) })))
+  // The settings sheet is drawn from this page's latest render (settingsView), so it follows
+  // every change made from inside it.
+  settingsView.current = () => <>
+    <h3>{t('Workout settings')}</h3>
     <div className="sect-b" style={{ marginBottom: 16 }}>
       <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
         value={r.prog || profileRule(S)} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
-        options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
+        options={progOptions} />
       {/* Its folder in Plan (Q11): a block, a goal, or Archive. */}
       <RoutineFolderRow r={r} />
       {/* Weighty: the division it sits in (Strength's and Stretching's tabs). */}
       <SelectRow icon="dumbbell" title={t('Division')} sheetTitle={t('Division')} value={kindOfRoutine(S, r)}
         onChange={v => update(s => { s.routineKinds = withRoutineKind(s.routineKinds, id, v) })}
-        options={['strength', 'stretch'].flatMap(sec => KINDS[sec].map(k => ({ value: k, label: t(KIND_LABEL[k]), subtitle: t(SECTION_LABEL[sec]) })))} />
+        options={divisionOptions} />
       {/* How the routine runs (lib/circuit.js): set by set, or on the clock as one circuit. */}
       <SelectRow icon="stopwatch" title={t('Routine type')} sheetTitle={t('Routine type')} value={routineType} onChange={pickRoutineType}
         options={['regular', 'circuit', 'amrap', 'emom', 'intervals', 'runwalk'].map(v => ({ value: v, label: typeName(v), subtitle: t(v === 'regular' ? 'Set by set, at your own pace. Supersets welcome.' : MODE_HINT[v]) }))} />
@@ -556,10 +559,66 @@ export default function RoutineEdit() {
         })} />
       </Row>
     </div>
-    <div className="small dim" style={{ margin: '-10px 2px 16px' }}>
+    <div className="small dim" style={{ margin: '-6px 2px 14px' }}>
       {r.excludeFromProgression
         ? t('A deload routine opens at the numbers set here, so the progression above does not apply to it.') + ' ' + t('The next regular target continues from the last included workout.')
         : t(POLICY_DESC[r.prog || profileRule(S)] || POLICY_DESC.linear) + ' ' + t('Applies to every exercise in this routine that does not set its own rule.')}
+    </div>
+    <Button variant="primary" onClick={() => useUI.getState().closeAll()}>{t('Done')}</Button>
+  </>
+  const settingsSheet = () => openSheet(() => <LiveView view={settingsView} bus={bus} />)
+  const moreSheet = () => openSheet(close => <>
+    <h3>{r.name}</h3>
+    <div className="sect-b re-acts">
+      <button type="button" className="lrow tap" onClick={() => { close(); glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g })) }}><Icon name={glyphOf(r.emoji)} className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Pick an icon')}</span></span></button>
+      <button type="button" className="lrow tap" onClick={() => {
+        close()
+        const copy = copyRoutine(r, t('Copy'))
+        update(s => { s.routines.push(copy) })
+        nav('/plan/r/' + copy.id)
+      }}><Icon name="copy" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Copy routine')}</span></span></button>
+      {/* A link a friend taps to add this routine to their own openGym (components/RoutineShare.jsx). */}
+      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => { close(); shareRoutineSheet(r) }}><Icon name="share" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Share with a friend')}</span></span></button>
+      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => { close(); printRoutine() }}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Print / Save as PDF')}</span></span></button>
+    </div>
+    <div className="sect-b re-acts re-danger">
+      <button type="button" className="lrow tap danger" onClick={() => { close(); confirmSheet({
+        title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
+        onConfirm: () => {
+          update(s => { deleteRoutine(s, id) })
+          nav('/plan')
+        }
+      }) }}><Icon name="trash" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Delete routine')}</span>
+        <span className="lrow-s">{t('“{0}” and its exercises will be removed.', r.name)}</span></span></button>
+    </div>
+  </>)
+
+  return <div className="narrow re-page">
+    <div className="hdr">
+      <button className="iconbtn" data-back="/plan" data-tour="routine-back" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
+      <div style={{ flex: 1, margin: '0 12px' }}>
+        <input className="input" data-tour="routine-name" aria-label={t('Routine name')} defaultValue={r.name} style={{ fontWeight: 600, fontSize: 'var(--fs-title3)', letterSpacing: '-.021em' }}
+          onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })} />
+      </div>
+      {/* The star (#327, lib/routine-favs.js): a favourite leads Plan's list and the Start sheet. */}
+      <button className={'iconbtn fav-btn' + (isFavRoutine(r) ? ' on' : '')} aria-pressed={isFavRoutine(r)} data-routine-fav
+        aria-label={isFavRoutine(r) ? t('Remove from favourites') : t('Add to favourites')}
+        onClick={() => { let on = false; update(s => { on = toggleFavRoutine(s, id) }); toast(on ? t('Starred. It leads your routines now.') : t('No longer a favourite.')) }}>
+        <Icon name={isFavRoutine(r) ? 'starFill' : 'star'} /></button>
+      {/* Weighty: the routine's own actions (icon, copy, share, PDF, delete) in one menu. */}
+      <button className="iconbtn" aria-label={t('More')} aria-haspopup="dialog" onClick={moreSheet}><Icon name="more" /></button>
+    </div>
+
+    {/* Weighty: what matters at a glance, the division and the progression, as two chips; the
+        rest of the routine's settings in a sheet behind the gear. */}
+    <div className="chips re-chips">
+      <button type="button" className="chip nocap ichip" aria-label={t('Division') + ': ' + t(KIND_LABEL[kindOfRoutine(S, r)])} aria-haspopup="dialog" onClick={() => openSelectSheet({ title: t('Division'), value: kindOfRoutine(S, r), options: divisionOptions,
+        onChange: v => update(s => { s.routineKinds = withRoutineKind(s.routineKinds, id, v) }) })}>
+        <Icon name="dumbbell" />{t(KIND_LABEL[kindOfRoutine(S, r)])}</button>
+      <button type="button" className="chip nocap ichip" aria-label={t('Progression') + ': ' + t(POLICY_NAME[r.prog || profileRule(S)])} aria-haspopup="dialog" onClick={() => openSelectSheet({ title: t('Progression'), value: r.prog || profileRule(S), options: progOptions,
+        onChange: v => update(s => { s.routines.find(x => x.id === id).prog = v }) })}>
+        <Icon name="chartLine" />{t(POLICY_NAME[r.prog || profileRule(S)])}</button>
+      <button type="button" className="chip nocap ichip" aria-label={t('Workout settings')} aria-haspopup="dialog" onClick={settingsSheet}><Icon name="gear" /></button>
     </div>
 
     {missingCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--orange)' }}>
@@ -663,27 +722,9 @@ export default function RoutineEdit() {
     })()}
 
     <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 'var(--fs-footnote)' }} />{t('Tap the link button on an exercise to superset it with the one above. You’ll do them back-to-back.')}</div>
-    {/* The routine's own actions (P4): one grouped list instead of three stacked buttons, and
-        Delete on its own below it, a red row that says what it removes. */}
-    <div className="sect-b re-acts">
-      <button type="button" className="lrow tap" onClick={() => {
-        const copy = copyRoutine(r, t('Copy'))
-        update(s => { s.routines.push(copy) })
-        nav('/plan/r/' + copy.id)
-      }}><Icon name="copy" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Copy routine')}</span></span></button>
-      {/* A link a friend taps to add this routine to their own openGym (components/RoutineShare.jsx). */}
-      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={() => shareRoutineSheet(r)}><Icon name="share" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Share with a friend')}</span></span></button>
-      <button type="button" className="lrow tap" disabled={!r.ex.length} onClick={printRoutine}><Icon name="download" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Print / Save as PDF')}</span></span></button>
-    </div>
-    <div className="sect-b re-acts re-danger">
-      <button type="button" className="lrow tap danger" onClick={() => confirmSheet({
-        title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
-        onConfirm: () => {
-          update(s => { deleteRoutine(s, id) })
-          nav('/plan')
-        }
-      })}><Icon name="trash" className="re-act-i" /><span className="lrow-m"><span className="lrow-t">{t('Delete routine')}</span>
-        <span className="lrow-s">{t('“{0}” and its exercises will be removed.', r.name)}</span></span></button>
-    </div>
+    {/* Weighty: start it from here. */}
+    {r.ex.length > 0 && <div className="re-start">
+      <Button variant="primary" icon="play" onClick={() => startOrPreview([id])}>{t('Start workout')}</Button>
+    </div>}
   </div>
 }
