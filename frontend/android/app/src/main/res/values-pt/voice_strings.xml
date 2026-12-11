@@ -4,4 +4,5 @@
     <string name="shortcut_start">Iniciar treino</string>
     <string name="shortcut_weigh">Registar peso</string>
     <string name="shortcut_stats">Estatísticas</string>
+    <string name="music_listener">Weighty: música nos treinos</string>
 </resources>

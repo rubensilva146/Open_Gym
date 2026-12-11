@@ -17,6 +17,8 @@ import androidx.health.connect.client.records.LeanBodyMassRecord;
 import androidx.health.connect.client.records.DistanceRecord;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 import androidx.health.connect.client.records.HeartRateRecord;
+import androidx.health.connect.client.records.HydrationRecord;
+import androidx.health.connect.client.records.NutritionRecord;
 import androidx.health.connect.client.records.Record;
 import androidx.health.connect.client.records.WeightRecord;
 import androidx.health.connect.client.records.SleepSessionRecord;
@@ -51,6 +53,7 @@ import java.util.concurrent.Executors;
 import kotlin.coroutines.EmptyCoroutineContext;
 import kotlin.jvm.JvmClassMappingKt;
 import kotlinx.coroutines.BuildersKt;
+import org.json.JSONArray;
 import org.json.JSONException;
 
 /**
@@ -99,6 +102,9 @@ public class HealthConnectPlugin extends Plugin {
     private static final String WRITE_WEIGHT = "android.permission.health.WRITE_WEIGHT";
     // Optional (#724): the estimated active energy of each workout, written beside its session.
     private static final String WRITE_CALORIES = "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED";
+    // Weighty: the day's food and water (HealthFood, lib/health-food.js), asked only when turned on.
+    private static final String WRITE_NUTRITION = "android.permission.health.WRITE_NUTRITION";
+    private static final String WRITE_HYDRATION = "android.permission.health.WRITE_HYDRATION";
     private static final String READ_HEART_RATE = "android.permission.health.READ_HEART_RATE";
     private static final String READ_WEIGHT = "android.permission.health.READ_WEIGHT";
     private static final String READ_HISTORY = "android.permission.health.READ_HEALTH_DATA_HISTORY";
@@ -279,6 +285,51 @@ public class HealthConnectPlugin extends Plugin {
                 JSObject out = new JSObject();
                 out.put("skipped", new JSArray(batch.skipped));
                 out.put("failed", new JSArray(failed));
+                call.resolve(out);
+            } catch (SecurityException e) {
+                call.reject(e.getMessage(), "permission");
+            } catch (Throwable e) {
+                call.reject(String.valueOf(e.getMessage()), "failed");
+            }
+        });
+    }
+
+    /**
+     * Weighty: the day's food and water. { days: [{ d, kcal, protein, carbs, fat, water, food,
+     * hasWater }], remove: { food: [dates], water: [dates] } }. Whichever of the two permissions
+     * was granted is written; the other is skipped. Resolves { skipped: [dates] }.
+     */
+    @PluginMethod
+    public void writeFood(PluginCall call) {
+        if (!"available".equals(sdkStatus())) {
+            call.reject("Health Connect is not available", "unavailable");
+            return;
+        }
+        JSArray days = call.getArray("days", new JSArray());
+        JSObject remove = call.getObject("remove", new JSObject());
+        worker.execute(() -> {
+            try {
+                Set<String> got = granted();
+                boolean food = got.contains(WRITE_NUTRITION), water = got.contains(WRITE_HYDRATION);
+                if (!food && !water) { call.reject("No permission for food or water", "permission"); return; }
+                List<String> skipped = new ArrayList<>();
+                List<Record> all = HealthFood.build(days, System.currentTimeMillis(), skipped);
+                List<Record> mine = new ArrayList<>();
+                for (Record r : all) {
+                    if (r instanceof NutritionRecord && food) mine.add(r);
+                    else if (r instanceof HydrationRecord && water) mine.add(r);
+                }
+                for (int from = 0; from < mine.size(); from += CHUNK) insert(mine.subList(from, Math.min(mine.size(), from + CHUNK)));
+                List<String> goneFood = new ArrayList<>(), goneWater = new ArrayList<>();
+                JSONArray rf = remove.optJSONArray("food"), rw = remove.optJSONArray("water");
+                if (rf != null) for (int i = 0; i < rf.length(); i++) goneFood.add(HealthFood.foodId(rf.optString(i)));
+                if (rw != null) for (int i = 0; i < rw.length(); i++) goneWater.add(HealthFood.waterId(rw.optString(i)));
+                if (food && !goneFood.isEmpty()) delete(NutritionRecord.class, goneFood);
+                if (water && !goneWater.isEmpty()) delete(HydrationRecord.class, goneWater);
+                JSObject out = new JSObject();
+                out.put("skipped", new JSArray(skipped));
+                out.put("food", food);
+                out.put("water", water);
                 call.resolve(out);
             } catch (SecurityException e) {
                 call.reject(e.getMessage(), "permission");
@@ -658,6 +709,8 @@ public class HealthConnectPlugin extends Plugin {
                 || granted.contains(READ_ACTIVE_KCAL));
         r.put("exercise", granted.contains(READ_EXERCISE));
         r.put("distance", granted.contains(READ_DISTANCE));
+        r.put("nutrition", granted.contains(WRITE_NUTRITION));
+        r.put("hydration", granted.contains(WRITE_HYDRATION));
         return r;
     }
 

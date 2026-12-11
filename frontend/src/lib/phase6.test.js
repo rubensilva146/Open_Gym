@@ -118,8 +118,9 @@ describe('excel export', () => {
 
 describe('app lock', () => {
   it('reads the setting and decides when to ask', () => {
-    expect(readLock(null)).toEqual({ on: false, after: 1 })
-    expect(readLock('{"on":true,"after":5}')).toEqual({ on: true, after: 5 })
+    expect(readLock(null)).toEqual({ on: false, after: 1, photos: false })
+    expect(readLock('{"on":true,"after":5}')).toEqual({ on: true, after: 5, photos: false })
+    expect(readLock({ photos: true }).photos).toBe(true)
     expect(readLock({ on: true, after: 7 }).after).toBe(1)
     const lock = { on: true, after: 1 }
     expect(lockOnReturn(lock, null)).toBe(true)

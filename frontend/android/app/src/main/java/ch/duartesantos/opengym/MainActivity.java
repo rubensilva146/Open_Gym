@@ -51,6 +51,7 @@ public class MainActivity extends BridgeActivity {
         OrientationPlugin.applySaved(this);
         // Weighty: the page from a newer downloaded bundle, when there is one (WebBundle.java).
         registerPlugin(WebBundlePlugin.class);
+        registerPlugin(MusicPlugin.class);
         WebBundle.boot(this);
         super.onCreate(savedInstanceState);
         WebBundle.attach(getBridge(), getAssets());

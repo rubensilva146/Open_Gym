@@ -76,5 +76,18 @@
             android:maxLines="2"
             android:textColor="@color/widget_text_2"
             android:textSize="12sp" />
+
+        <!-- Weighty: the water block's glass, added without opening the app (WidgetActionReceiver). -->
+        <TextView
+            android:id="@+id/add_a"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/widget_btn"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

@@ -19,7 +19,7 @@ import org.json.JSONObject;
 public class WidgetActionReceiver extends BroadcastReceiver {
     static final String ACTION = "ch.duartesantos.opengym.WIDGET_SET";
     static final String EXTRA_OP = "op";
-    static final String[] OPS = { "w-", "w+", "r-", "r+", "s-", "s+", "log" };
+    static final String[] OPS = { "w-", "w+", "r-", "r+", "s-", "s+", "log", "water" };
     private static final Object LOCK = new Object();
 
     @Override
@@ -33,6 +33,7 @@ public class WidgetActionReceiver extends BroadcastReceiver {
 
     /** Applies one button to the stored state; true when it queued a set for the app. */
     static boolean press(Context context, String op) {
+        if ("water".equals(op)) return water(context);
         synchronized (LOCK) {
             SharedPreferences p = OpenGymWidgetProvider.prefs(context);
             JSONObject lg = WidgetLogger.loggerOf(OpenGymWidgetProvider.snapshot(context));
@@ -46,6 +47,43 @@ public class WidgetActionReceiver extends BroadcastReceiver {
             e.apply();
             return ev[0] != null;
         }
+    }
+
+    /**
+     * Weighty: a glass of water from the widget, queued for the app as { id, type: 'water', d, ml,
+     * at } (lib/widget-logger.js applies it). The widget shows it at once (pendingWater).
+     */
+    static boolean water(Context context) {
+        synchronized (LOCK) {
+            SharedPreferences p = OpenGymWidgetProvider.prefs(context);
+            JSONObject snap = OpenGymWidgetProvider.snapshot(context);
+            JSONObject w = snap == null ? null : snap.optJSONObject("water");
+            if (w == null) return false;
+            int step = Math.max(50, Math.min(2000, w.optInt("step", 250)));
+            try {
+                JSONObject ev = new JSONObject();
+                ev.put("id", UUID.randomUUID().toString());
+                ev.put("type", "water");
+                ev.put("d", OpenGymWidgetProvider.today());
+                ev.put("ml", step);
+                ev.put("at", System.currentTimeMillis());
+                p.edit().putString(WidgetLogger.EVENTS, WidgetLogger.append(events(p), ev).toString()).apply();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+    }
+
+    /** The water tapped on the widget on `today` that the app has not taken yet, in ml. */
+    static int pendingWater(SharedPreferences p, String today) {
+        JSONArray q = events(p);
+        int ml = 0;
+        for (int i = 0; i < q.length(); i++) {
+            JSONObject ev = q.optJSONObject(i);
+            if (ev != null && "water".equals(ev.optString("type")) && today.equals(ev.optString("d"))) ml += Math.max(0, ev.optInt("ml", 0));
+        }
+        return ml;
     }
 
     static JSONArray events(SharedPreferences p) {

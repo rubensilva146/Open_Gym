@@ -13,11 +13,11 @@ import org.json.JSONObject;
  * start?r=<routine ids>. Keep the three in step.
  */
 final class WidgetContent {
-    static final String[] KINDS = {"streak", "weight", "week", "next", "records", "volume", "challenges"};
+    static final String[] KINDS = {"streak", "weight", "week", "next", "records", "volume", "challenges", "water"};
     static final String DEFAULT_KIND = "streak";
 
     /** The drawable each kind shows (res/drawable/ic_widget_*). */
-    enum Icon { FLAME, SCALE, CALENDAR, DUMBBELL, TROPHY, CHART, MEDAL }
+    enum Icon { FLAME, SCALE, CALENDAR, DUMBBELL, TROPHY, CHART, MEDAL, DROP }
 
     final String kind;
     final Icon icon;
@@ -31,6 +31,11 @@ final class WidgetContent {
     final int freezes;
 
     private WidgetContent(String kind, Icon icon, String title, String value, String caption, String link, double[] trend, int freezes) {
+        this(kind, icon, title, value, caption, link, trend, freezes, 0);
+    }
+
+    private WidgetContent(String kind, Icon icon, String title, String value, String caption, String link, double[] trend, int freezes, int waterStep) {
+        this.waterStep = waterStep;
         this.kind = kind;
         this.icon = icon;
         this.title = title == null ? "" : title;
@@ -68,7 +73,42 @@ final class WidgetContent {
      * workout is still right days after the app was last opened.
      */
     static WidgetContent of(String kindIn, JSONObject snap, String today, String emptyText) {
+        return of(kindIn, snap, today, emptyText, 0);
+    }
+
+    /** The glass the water block's + adds, in ml; 0 when the block has no button. */
+    final int waterStep;
+
+    /** Litres with one decimal at most, in the phone's own number style: "1,5 L", "2 L". */
+    static String liters(int ml) {
+        return litersNumber(ml) + " L";
+    }
+
+    static String litersNumber(int ml) {
+        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault());
+        f.setMaximumFractionDigits(1);
+        f.setMinimumFractionDigits(0);
+        return f.format(Math.round(ml / 100.0) / 10.0);
+    }
+
+    /**
+     * `pendingWaterMl`: glasses tapped on the widget today that the app has not applied yet, added
+     * on top of the snapshot's water so a tap shows at once.
+     */
+    static WidgetContent of(String kindIn, JSONObject snap, String today, String emptyText, int pendingWaterMl) {
         String kind = validKind(kindIn);
+        if ("water".equals(kind) && snap != null) {
+            JSONObject labels = snap.optJSONObject("labels");
+            JSONObject w = snap.optJSONObject("water");
+            String title = label(labels, "water", "Water");
+            if (w == null) return new WidgetContent(kind, Icon.DROP, title, "\u2013", null, "opengym://nutrition", null, 0, 0);
+            int ml = (today.equals(w.optString("d", "")) ? w.optInt("ml", 0) : 0) + Math.max(0, pendingWaterMl);
+            int goal = w.optInt("goal", 0);
+            int step = Math.max(50, Math.min(2000, w.optInt("step", 250)));
+            // "1,5 / 2,5 L": short enough for one line on a 2x2 widget.
+            String value = goal > 0 ? litersNumber(ml) + " / " + liters(goal) : liters(ml);
+            return new WidgetContent(kind, Icon.DROP, title, value, "+" + step + " ml", "opengym://nutrition", null, 0, step);
+        }
         if (snap == null) return new WidgetContent(kind, Icon.DUMBBELL, "Weighty", "", emptyText, "opengym://home", null, 0);
         JSONObject labels = snap.optJSONObject("labels");
         switch (kind) {

@@ -34,6 +34,7 @@ import { syncMedia } from '../lib/media-sync.js'
 import { useMediaPicker } from '../components/CustomMediaField.jsx'
 import { CustomThumb, MediaView, useMediaUrl } from '../components/CustomMedia.jsx'
 import { Button } from '../components/ui.jsx'
+import { PhotoLockGate } from '../components/AppLock.jsx'
 import DateField, { datePickerSheet } from '../components/DateField.jsx'
 import Icon from '../components/Icon.jsx'
 import Heatmap from '../components/Heatmap.jsx'
@@ -235,6 +236,11 @@ function nudgeLine(nudge) {
 }
 
 export default function ProgressPhotos() {
+  const nav = useNavigate()
+  return <PhotoLockGate onBack={() => nav(-1)}><ProgressPhotosView /></PhotoLockGate>
+}
+
+function ProgressPhotosView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)

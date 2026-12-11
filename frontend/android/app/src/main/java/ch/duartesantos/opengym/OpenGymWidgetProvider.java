@@ -138,12 +138,15 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
 
         int layout = shape == Shape.WIDE ? R.layout.widget_medium : row ? R.layout.widget_row : R.layout.widget_small;
         RemoteViews v = new RemoteViews(context.getPackageName(), layout);
-        WidgetContent a = WidgetContent.of(first, snap, today, empty);
+        int pending = WidgetActionReceiver.pendingWater(p, today);
+        WidgetContent a = WidgetContent.of(first, snap, today, empty, pending);
         fill(context, v, a, accent, row, R.id.icon_a, R.id.title_a, R.id.value_a, R.id.caption_a, R.id.trend_a);
+        if (!row) waterButton(context, v, id, a, accent, R.id.add_a, R.id.caption_a);
         v.setOnClickPendingIntent(R.id.widget_root, open(context, a.link, id * 4));
         if (shape == Shape.WIDE) {
-            WidgetContent b = WidgetContent.of(second, snap, today, empty);
+            WidgetContent b = WidgetContent.of(second, snap, today, empty, pending);
             fill(context, v, b, accent, false, R.id.icon_b, R.id.title_b, R.id.value_b, R.id.caption_b, R.id.trend_b);
+            waterButton(context, v, id, b, accent, R.id.add_b, R.id.caption_b);
             v.setOnClickPendingIntent(R.id.col_a, open(context, a.link, id * 4 + 1));
             v.setOnClickPendingIntent(R.id.col_b, open(context, b.link, id * 4 + 2));
         }
@@ -181,6 +184,18 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
         stepRow(context, v, id, R.id.lg_row_r, R.id.lg_r, R.id.lg_r_minus, R.id.lg_r_plus, "r", !m.allDone && m.reps, m.rText, m.rLabel, m);
         stepRow(context, v, id, R.id.lg_row_s, R.id.lg_s, R.id.lg_s_minus, R.id.lg_s_plus, "s", !m.allDone && m.time, m.secText, m.secLabel, m);
         return v;
+    }
+
+    /** Weighty: the water block's "+250 ml" button in place of its caption; hidden for every other kind. */
+    private static void waterButton(Context context, RemoteViews v, int id, WidgetContent c, int accent, int add, int caption) {
+        boolean on = c.waterStep > 0;
+        v.setViewVisibility(add, on ? View.VISIBLE : View.GONE);
+        if (!on) return;
+        v.setViewVisibility(caption, View.GONE);
+        v.setTextViewText(add, c.caption);
+        v.setTextColor(add, accent);
+        v.setContentDescription(add, c.title + " " + c.caption);
+        v.setOnClickPendingIntent(add, WidgetActionReceiver.intent(context, id, "water"));
     }
 
     private static void stepRow(Context context, RemoteViews v, int id, int row, int value, int minus, int plus, String f,
@@ -232,6 +247,7 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
             case TROPHY: return R.drawable.ic_widget_trophy;
             case CHART: return R.drawable.ic_widget_chart;
             case MEDAL: return R.drawable.ic_widget_medal;
+            case DROP: return R.drawable.ic_widget_drop;
             default: return R.drawable.ic_widget_flame;
         }
     }

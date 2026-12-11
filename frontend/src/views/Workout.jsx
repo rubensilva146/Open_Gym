@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { groupRoutines, folderOpen, setFolderOpen } from '../lib/routine-folders.js'
 import SwipeCards from '../components/SwipeCards.jsx'
+import MusicBar from '../components/MusicBar.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -2857,6 +2858,8 @@ function ActiveWorkout() {
     </div>}
     {/* The live widget's card, as Settings > Workout > Live widget has it for "In the app". */}
     <LiveCard />
+    {/* Weighty: the music playing on the phone (Android), unless turned off in Settings. */}
+    {!editing && !A.backfill && S.musicBar !== false && <MusicBar />}
     {editing && <p className="muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>}
     {A.backfill && <div className="muted small" style={{ marginBottom: 8 }}>{t('Logging a past workout, so no rest timers.')}</div>}
     {/* A note pinned at this gym for every workout here (journal → Pin at a gym): the locker code, "squat rack 3 wobbles". */}

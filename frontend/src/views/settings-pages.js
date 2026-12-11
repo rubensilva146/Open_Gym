@@ -175,6 +175,7 @@ export const SEARCH = [
   // The phone apps only: the help sheet of the live widget's page (components/LiveWidgetSettings.jsx).
   { page: 'live', title: 'Not showing up?', icon: 'info', tint: 'var(--grey)', kw: 'live widget live activities off not showing missing gone disappeared lock screen dynamic island notification permission allow help try', when: c => c.mobile },
   { page: 'workout', title: 'Layout', icon: 'layout', tint: 'var(--blue)', kw: 'workout view cards list compact', opts: ['Cards', 'List', 'Compact', 'Focus'] },
+  { page: 'workout', title: 'Music controls', icon: 'speaker', tint: 'var(--pink)', kw: 'music spotify youtube song play pause skip next', when: c => c.android },
   { page: 'workout', title: 'Collapse completed exercises', icon: 'minimize', tint: 'var(--teal)', kw: 'collapse fold minimize hide done finished completed exercises list compact remaining left to do' },
   { page: 'workout', title: 'Skip completed exercises', icon: 'skipForward', tint: 'var(--teal)', kw: 'skip jump done finished completed exercises cards focus next previous' },
   { page: 'workout', title: 'Next exercise when the rest ends', icon: 'chevronRight', tint: 'var(--teal)', kw: 'auto advance next exercise automatically rest ends over hands free move on cards focus' },
@@ -316,6 +317,7 @@ export const SEARCH = [
   { page: 'data', title: 'Import from Hevy', net: true, icon: 'key', tint: 'var(--teal)', kw: 'hevy api import' },
   { page: 'data', title: 'Photos & videos', icon: 'image', tint: 'var(--teal)', kw: 'media storage photos videos upload', when: c => c.hasMedia },
   { page: 'data', title: 'Lock with fingerprint', icon: 'fingerprint', tint: 'var(--acc)', kw: 'lock fingerprint face id touch id biometric pin privacy secure', when: c => c.mobile },
+  { page: 'data', title: 'Lock progress photos', icon: 'image', tint: 'var(--purple)', kw: 'lock progress photos body pictures fingerprint private hide', when: c => c.mobile },
   { page: 'data', title: 'Lock screen shortcut', icon: 'play', tint: 'var(--green)', kw: 'lock screen shortcut quick settings tile control widget start', when: c => c.mobile },
   { page: 'data', title: 'Delete workouts only', icon: 'trash', tint: 'var(--orange)', kw: 'delete workouts history log clear fresh start keep routines' },
   { page: 'data', title: 'Reset everything', icon: 'trash', tint: 'var(--red)', kw: 'delete wipe reset erase' },

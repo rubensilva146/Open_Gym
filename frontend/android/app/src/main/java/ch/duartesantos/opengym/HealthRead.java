@@ -157,6 +157,9 @@ final class HealthRead {
             case "exercise": return "android.permission.health.WRITE_EXERCISE";
             case "weight": return "android.permission.health.WRITE_WEIGHT";
             case "calories": return "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED";
+            // Weighty: the day's food and water (HealthFood).
+            case "nutrition": return "android.permission.health.WRITE_NUTRITION";
+            case "hydration": return "android.permission.health.WRITE_HYDRATION";
             default: return null;
         }
     }

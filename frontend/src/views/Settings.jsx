@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'r
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { readWatchPrefs, writeWatchPrefs } from '../lib/watch-settings.js'
-import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead, allowBirthDate } from '../lib/health-sync.js'
+import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead, allowBirthDate, enableFood, disableFood } from '../lib/health-sync.js'
 import { phoneSessionSupported } from '../lib/phone-workout.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
@@ -693,6 +693,11 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }, { value: 'focus', label: t('Focus') }]}
             value={layout} onChange={v => update(s => { s.workoutView = v })} />
         </Row>
+        {/* Weighty: the music bar under the workout header (components/MusicBar.jsx), Android only. */}
+        {MOBILE && platformNow() === 'android' && <Row icon="speaker" iconTint="var(--pink)" title={t('Music controls')}
+          subtitle={t('Play, pause and skip your music without leaving the workout.')}>
+          <Switch checked={S.musicBar !== false} onChange={v => update(s => { s.musicBar = v })} />
+        </Row>}
         {/* The saved side of the Layout menu's "Collapse completed exercises" (#241): on here, every
             session starts with it, and the menu still flips it for one session. Setting it here
             also drops a running session's own choice, so the switch does what it says right away. */}
@@ -2301,6 +2306,18 @@ function HealthConnectCard({ S, toast, android, page = false }) {
     setBusy(false)
   }
   const reading = h.readHr || h.readWeight || h.readBody || h.readVitals || h.readSport
+  // Weighty: the day's food and water out to Health Connect (lib/health-food.js), Android only.
+  const toggleFood = async v => {
+    setBusy(true)
+    try {
+      if (v) {
+        const r = await enableFood(getState)
+        setH(r.health || await loadHealth())
+        if (!r.ok) toast(r.reason === 'denied' ? c.denied : c.failed)
+      } else setH(await disableFood())
+    } catch { toast(c.failed) }
+    setBusy(false)
+  }
 
   // Off can mean two things for what is already there, so it asks; closing the sheet keeps it on.
   const askOff = () => menuSheet({
@@ -2321,6 +2338,12 @@ function HealthConnectCard({ S, toast, android, page = false }) {
       </Row>
       {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
         title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
+      {!ios && <Row icon="drop" iconTint="var(--blue)" title={t('Meals and water')}
+        subtitle={t('Each day’s calories, protein, carbs, fat and water, for Samsung Health and other apps.')}>
+        <Switch checked={!!h.writeFood} disabled={busy} onChange={toggleFood} />
+      </Row>}
+      {!ios && h.writeFood && h.foodError === 'permission' && <Row icon="warning" iconTint="var(--orange)"
+        title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={() => toggleFood(true)} />}
       <Row icon="heart" iconTint="var(--red)" title={t('Heart rate from your watch')}
         subtitle={t('After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.')}>
         <Switch checked={!!h.readHr} disabled={busy} onChange={toggleRead('hr')} />
@@ -2363,7 +2386,7 @@ function HealthConnectCard({ S, toast, android, page = false }) {
       {reading && h.readError === 'permission' && <Row icon="warning" iconTint="var(--orange)"
         title={t('Permission withdrawn. Tap to allow again')} accessory="chevron"
         onClick={() => toggleRead(h.readHr ? 'hr' : h.readWeight ? 'weight' : h.readBody ? 'body' : h.readVitals ? 'vitals' : 'sport')(true)} />}
-      {(h.on || reading) && <Row icon="list" iconTint="var(--blue)" title={c.open}
+      {(h.on || reading || h.writeFood) && <Row icon="list" iconTint="var(--blue)" title={c.open}
         accessory="chevron" onClick={() => openHealthConnect().catch(() => {})} />}
     </Section>
   )

@@ -23,6 +23,8 @@
     <string name="widget_kind_volume">Volume</string>
     <string name="widget_kind_challenges">Challenges</string>
     <string name="widget_empty">Open Weighty once to fill this in.</string>
+    <!-- Weighty: the name in Android's Notification access list (MusicListenerService). -->
+    <string name="music_listener">Weighty: music in workouts</string>
 
     <style name="WidgetConfigTheme" parent="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
 </resources>

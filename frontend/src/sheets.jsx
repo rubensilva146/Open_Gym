@@ -3793,13 +3793,7 @@ function WorkoutDetail({ w, close, again }) {
     toast(await copyText(workoutText(rec, { unit: st.unit, nameOf, speedUnit: speedUnitOf(st), warmups: countsWarmups(st), state: st })) ? t('Copied') : t('Could not copy'))
   }
   // A Garmin .fit activity (#447) of the saved record, for Garmin Connect's Import Data.
-  const exportFit = () => {
-    const rec = st.workouts.find(x => sameWorkout(x, w)) || w
-    let bytes
-    try { bytes = workoutFit(rec, { unit: st.unit, version: __APP_VERSION__ }) }
-    catch (e) { toast(t('Could not create the file')); return }
-    saveFitFile(new Blob([bytes], { type: 'application/vnd.ant.fit' }), fitFileName(rec))
-  }
+  const exportFit = () => sendWorkoutFit(st.workouts.find(x => sameWorkout(x, w)) || w)
   const saveAsPdf = () => {
     saveNote()
     const rec = { ...(st.workouts.find(x => sameWorkout(x, w)) || w), note: note.trim() }
@@ -3937,6 +3931,13 @@ function WorkoutDetail({ w, close, again }) {
 // image" in a past workout's options open components/ShareWorkout.jsx: four templates, your own
 // photo, a switch per element, story, 4:5 or square.
 export const shareWorkoutSheet = w => ui().openSheet(close => <ShareWorkout w={w} close={close} />)
+/** The saved workout as a .fit file, out through the share sheet (Strava, Garmin Connect, Files). */
+export function sendWorkoutFit(rec) {
+  let bytes
+  try { bytes = workoutFit(rec, { unit: S().unit, version: __APP_VERSION__ }) }
+  catch (e) { toast(t('Could not create the file')); return }
+  saveFitFile(new Blob([bytes], { type: 'application/vnd.ant.fit' }), fitFileName(rec))
+}
 // The .fit file goes out the way a backup does: the share sheet in the phone app (Files, Drive,
 // Garmin Connect itself), a download in the browser.
 async function saveFitFile(blob, name) {
@@ -4805,6 +4806,8 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], close }) {
       {/* The workout as a picture for a Story or a chat (components/ShareCard.jsx), the same
           card History's Share as image makes. */}
       {isOn(st, 'motivation') && <Button variant="tinted" icon="share" data-fin-share onClick={() => shareWorkoutSheet(S().workouts.find(x => x.id === w.id) || w)}>{t('Share')}</Button>}
+      {/* The session as a .fit activity for Strava or Garmin Connect, through the share sheet. */}
+      <Button variant="tinted" icon="watch" data-fin-fit onClick={() => sendWorkoutFit(S().workouts.find(x => x.id === w.id) || w)}>{t('Send to Strava or Garmin')}</Button>
     </div>
     <div style={{ height: 14 }} />
     <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>

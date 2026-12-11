@@ -30,11 +30,12 @@ import { isOn } from './modules.js'
 import { exerciseNameFor } from './i18n-core.js'
 import { EXIDX } from './exercises.js'
 import { speedUnitOf } from './speed.js'
+import { planFood } from './health-food.js'
 
 export const HEALTH_FILE = 'opengym-health.json'
 // How many ids of records the store refused are remembered (syncOnce, `refused`).
 export const REFUSED_MAX = 50
-const OFF = { on: false, kcalAsked: false, written: {}, at: 0, error: null, readHr: false, readWeight: false, wHistory: false, wCursor: 0, seen: {}, hrTried: {}, readError: null, readBody: false, body: {}, bCursor: 0, readVitals: false, vitals: {}, readSport: false, sCursor: 0 }
+const OFF = { on: false, kcalAsked: false, written: {}, at: 0, error: null, readHr: false, readWeight: false, wHistory: false, wCursor: 0, seen: {}, hrTried: {}, readError: null, readBody: false, body: {}, bCursor: 0, readVitals: false, vitals: {}, readSport: false, sCursor: 0, writeFood: false, food: {}, foodError: null }
 
 // Wrapped in an object, as in rest-alert.js: a Capacitor plugin proxy answers `then`, so a
 // promise resolved with the bare proxy never settles.
@@ -59,7 +60,7 @@ export async function loadHealth() {
   if (cached) return cached
   const f = await readJsonFile(HEALTH_FILE)
   const map = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
-  cached = f && typeof f === 'object' ? { ...OFF, ...f, written: map(f.written), seen: map(f.seen), hrTried: map(f.hrTried), body: map(f.body), vitals: map(f.vitals) } : { ...OFF }
+  cached = f && typeof f === 'object' ? { ...OFF, ...f, written: map(f.written), seen: map(f.seen), hrTried: map(f.hrTried), body: map(f.body), vitals: map(f.vitals), food: map(f.food) } : { ...OFF }
   return cached
 }
 const saveHealth = h => { cached = h; return writeJsonFile(HEALTH_FILE, h) }
@@ -233,6 +234,76 @@ export async function disableHealth({ removeWritten = false } = {}) {
   return out
 }
 
+/* ------------------------------------------------ Weighty: food and water out (health-food.js) -- */
+
+let foodRunning = null
+let foodAgain = null
+
+/**
+ * Writes the last days' food and water that changed since the last write. A no-op while it is
+ * off (Settings → Health → Meals and water). On its own, beside the workouts: either can be on.
+ */
+export function syncFood(S, today = isoOf(new Date())) {
+  if (!MOBILE || !cached || !cached.writeFood) return Promise.resolve(cached)
+  if (S && !isOn(S, 'health')) return Promise.resolve(cached)
+  if (foodRunning) { foodAgain = S; return foodRunning }
+  foodRunning = (async () => {
+    let next = S
+    let h = cached
+    while (next) {
+      h = await foodOnce(next, today)
+      next = foodAgain
+      foodAgain = null
+    }
+    return h
+  })().finally(() => { foodRunning = null })
+  return foodRunning
+}
+
+async function foodOnce(S, today) {
+  const p = await plugin()
+  const h = await loadHealth()
+  if (!p || p.platform !== 'android' || !h.writeFood) return h
+  const plan = planFood(S, h.food, today)
+  if (!plan.write.length && !plan.remove.food.length && !plan.remove.water.length) return h
+  let out
+  try {
+    await p.HC.writeFood({ days: plan.write, remove: plan.remove })
+    // Days that fell out of the window are forgotten: they stay in Health Connect as written.
+    out = { ...h, food: plan.written, foodError: null }
+  } catch (e) {
+    out = { ...h, foodError: e?.code === 'permission' ? 'permission' : e?.code === 'unavailable' ? 'unavailable' : 'failed' }
+  }
+  await saveHealth(out)
+  told(out)
+  return out
+}
+
+/** Turns the food and water writing on: asks for the two permissions, then writes the last days. */
+export async function enableFood(getState) {
+  const p = await plugin()
+  if (!p || p.platform !== 'android') return { ok: false, reason: 'unsupported' }
+  const st = await p.HC.status().catch(() => ({ status: 'unsupported' }))
+  if (st.status !== 'available') return { ok: false, reason: st.status }
+  const res = await p.HC.requestPermissions({ read: [], write: ['nutrition', 'hydration'] }).catch(() => null)
+  if (!(res?.read?.nutrition || res?.read?.hydration)) return { ok: false, reason: 'denied' }
+  const h = await loadHealth()
+  // `food` emptied: everything in the window is written once, fresh.
+  await saveHealth({ ...h, writeFood: true, food: {}, foodError: null })
+  const after = await syncFood(getState?.())
+  return { ok: !after?.foodError, reason: after?.foodError || null, health: after }
+}
+
+/** Turns it off. What was written stays in Health Connect, as the user's own data. */
+export async function disableFood() {
+  if (foodRunning) await foodRunning.catch(() => {})
+  const h = await loadHealth()
+  const out = { ...h, writeFood: false, foodError: null }
+  await saveHealth(out)
+  told(out)
+  return out
+}
+
 // Back in the foreground: a change synced from another device while the phone was away, or a
 // permission the user granted again in Health Connect's own settings, is picked up then.
 let started = false
@@ -244,6 +315,7 @@ export function initHealthSync(getState, apply = null) {
     App.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) return
       syncHealth(getState()).catch(() => {})
+      syncFood(getState()).catch(() => {})
       readHealth(getState, { force: true }).catch(() => {})
     })
   }).catch(() => {})
@@ -252,6 +324,7 @@ export function initHealthSync(getState, apply = null) {
   setTimeout(() => loadHealth().then(h => {
     mirrorOn(h.on)
     readHealth(getState, { force: true }).catch(() => {})
+    syncFood(getState()).catch(() => {})
     return syncHealth(getState())
   }).catch(() => {}), 3000)
 }

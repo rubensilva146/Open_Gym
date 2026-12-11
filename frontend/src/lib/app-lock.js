@@ -9,12 +9,13 @@
 export const LOCK_KEY = 'weighty_lock'
 export const LOCK_AFTER = [0, 1, 5, 15]
 
-/** The setting read back: { on, after } (after in minutes, 0 = every time). */
+/** The setting read back: { on, after, photos } (after in minutes, 0 = every time; photos: the
+ *  progress photos ask to unlock each time they open, with or without the app lock). */
 export function readLock(raw) {
   let v = raw
   if (typeof raw === 'string') { try { v = JSON.parse(raw) } catch { v = null } }
   const after = Number(v?.after)
-  return { on: v?.on === true, after: LOCK_AFTER.includes(after) ? after : 1 }
+  return { on: v?.on === true, after: LOCK_AFTER.includes(after) ? after : 1, photos: v?.photos === true }
 }
 
 export function loadLock() {

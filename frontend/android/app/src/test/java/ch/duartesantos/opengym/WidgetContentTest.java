@@ -83,4 +83,24 @@ public class WidgetContentTest {
         assertEquals("week", WidgetContent.defaultSecond("streak"));
         assertEquals("streak", WidgetContent.defaultSecond("week"));
     }
+
+    @Test
+    public void waterAddsTheWidgetsOwnTapsAndHasAButton() throws Exception {
+        java.util.Locale was = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.ROOT);
+        try {
+            JSONObject s = snap();
+            s.put("water", new JSONObject("{\"d\":\"2026-10-14\",\"ml\":1000,\"goal\":2500,\"step\":250}"));
+            WidgetContent c = WidgetContent.of("water", s, TODAY, "", 500);
+            assertEquals("1.5 / 2.5 L", c.value);
+            assertEquals("+250 ml", c.caption);
+            assertEquals(250, c.waterStep);
+            assertEquals("opengym://nutrition", c.link);
+            // Yesterday's snapshot: today starts from nothing.
+            assertEquals("0 / 2.5 L", WidgetContent.of("water", s, "2026-10-15", "", 0).value);
+            assertEquals(0, WidgetContent.of("streak", s, TODAY, "", 500).waterStep);
+        } finally {
+            java.util.Locale.setDefault(was);
+        }
+    }
 }

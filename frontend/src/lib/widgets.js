@@ -40,12 +40,13 @@ import { speedUnitOf } from './speed.js'
 import { isOn } from './modules.js'
 import { viewTarget, exUnitOf, shownWeight } from './ex-unit.js'
 import { buildLogger } from './widget-logger.js'
+import { waterOn, goalsOf, waterStepsOf } from './nutrition.js'
 
 export const WIDGET_SNAPSHOT_VERSION = 2
 // What the weight goal's little curve draws: the last weigh-ins.
 export const WIDGET_TREND_POINTS = 7
 // What a configurable widget can show, in the order its menu lists them.
-export const WIDGET_KINDS = ['streak', 'weight', 'week', 'next', 'records', 'volume', 'challenges']
+export const WIDGET_KINDS = ['streak', 'weight', 'week', 'next', 'records', 'volume', 'challenges', 'water']
 // Today and the week after it: enough for "next workout" to still be right a few days on.
 export const WIDGET_DAYS = 8
 // What the large widget lists of today's plan.
@@ -211,6 +212,18 @@ function challengesOfWidget (S, today) {
   } catch { return null }
 }
 
+// Weighty: today's water, and the glass the widget's + adds (the first of your water buttons).
+// The widget adds its own taps on top of `ml` until the app has applied them (WidgetContent).
+function waterOfWidget (S, today) {
+  if (!isOn(S, 'nutrition')) return null
+  try {
+    const ml = waterOn(S, today)
+    const goal = Math.round(Number(goalsOf(S).water) || 0)
+    const step = waterStepsOf(S)[0] || 250
+    return { d: today, ml, goal, step, stepText: '+' + step + ' ml' }
+  } catch { return null }
+}
+
 /** Everything the widgets show, as plain JSON (the `today` argument pins the clock for tests). */
 export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
   const st = { ...S, routines: S?.routines || [], week: S?.week || {}, dayPlan: S?.dayPlan || {}, workouts: S?.workouts || [], bodyweight: Array.isArray(S?.bodyweight) ? S.bodyweight : [] }
@@ -251,6 +264,7 @@ export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
     records: recordsOf(st, today),
     volume: volumeOf(st, today),
     challenges: challengesOfWidget(st, today),
+    water: waterOfWidget(st, today),
     // Your level (lib/levels.js, 1.4.5): { n, points, need, pct, text }, null with Motivation off.
     level: (() => { try { const lv = levelOf(st, streakInfo(st, today)); return lv ? { n: lv.n, points: lv.points, need: lv.need, pct: Math.round(lv.pct * 100) / 100, text: t('Level {0}', lv.n), sub: t('{0} points to level {1}', lv.need, lv.n + 1) } : null } catch { return null } })(),
     labels: {
@@ -268,6 +282,7 @@ export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
       records: t('Records'),
       volume: t('Volume'),
       challenges: t('Challenges'),
+      water: t('Water'),
       freezes: t('Streak freezes'),
       nothingPlanned: t('Nothing planned'),
       noWeighIn: t('No weigh-ins yet'),
@@ -275,7 +290,7 @@ export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
       // Android's "What to show" screen, in the app's language (OpenGymWidgetConfigure.java).
       whatToShow: t('What to show'),
       secondThing: t('And beside it'),
-      kinds: { streak: t('Week streak'), weight: t('Weight goal'), week: t('This week'), next: t('Next workout'), records: t('Records'), volume: t('Volume'), challenges: t('Challenges') },
+      kinds: { streak: t('Week streak'), weight: t('Weight goal'), week: t('This week'), next: t('Next workout'), records: t('Records'), volume: t('Volume'), challenges: t('Challenges'), water: t('Water') },
     },
   }
 }

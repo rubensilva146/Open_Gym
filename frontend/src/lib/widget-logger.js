@@ -23,6 +23,7 @@ import { isWarmupRow, isSideSet, syncSideAggregate } from './workout-model.js'
 import { upcomingSets } from './live-activity.js'
 import { weightLadder, LADDER, withNumbers } from './live-adjust.js'
 import { glanceOf, detailsFor, kindOf } from './live-glance.js'
+import { waterOn, withWater } from './nutrition.js'
 import { setValues, clip } from './live-tiles.js'
 export { weightLadder, LADDER }
 
@@ -177,6 +178,10 @@ export function applyWidgetEvents (events, getState) {
           st.update(s => { applyWidgetSet(s, ev) })
         }
       }
+    }
+    // Weighty: a glass from the widget's water block, on the day it was tapped.
+    if (ev.type === 'water' && /^\d{4}-\d{2}-\d{2}$/.test(String(ev.d)) && num(ev.ml) > 0) {
+      st.update(s => { s.water = withWater(s.water, ev.d, waterOn(s, ev.d) + Math.min(2000, num(ev.ml)), num(ev.at) || Date.now()) })
     }
     applied.push(ev.id)
     done.push(ev.id)
