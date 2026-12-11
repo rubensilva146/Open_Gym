@@ -6064,6 +6064,11 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "É teu. Definições, Aspeto e Início, Ícone da app.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "O Weighty tem uma irmã mais nova. Comida, suplementos e peso, no teu próprio servidor como o Weighty, sem anúncios e sem ninguém a espreitar. Está em beta privada, e chegaste cedo.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "You have the newest version.": "Já tens a versão mais recente.",
+  "The update could not be fetched. Try again on another network, like Wi-Fi.": "Não foi possível ir buscar a atualização. Tenta noutra rede, por exemplo no Wi-Fi.",
+  "Restart to update": "Reiniciar para atualizar",
+  "Look for an update now": "Procurar atualização agora",
+  "Build {0}": "Versão {0}",
   "A hidden meal still shows on a day you logged food in it.": "Uma refeição escondida continua a aparecer num dia em que registaste comida nela.",
   "Active calories": "Calorias ativas",
   "Add active calories": "Somar calorias ativas",

@@ -17,7 +17,8 @@ export const WEB_ZIP = /^web-(\d{1,9})-([0-9a-f]{7,40})\.zip$/
 
 /**
  * The newest bundle in `releases` (GitHub's list) newer than `current` and made for this APK's
- * native code, or null: { build, url }.
+ * native code, or null: { build, url, alt }. `url` is the API's link to the file (api.github.com,
+ * which some networks reach when github.com is blocked); `alt` the github.com one, tried second.
  */
 export function pickWebBundle(releases, { native, current }) {
   if (!native) return null
@@ -29,9 +30,12 @@ export function pickWebBundle(releases, { native, current }) {
       if (!m) continue
       const build = Number(m[1])
       if (m[2] !== native || build <= (current || 0)) continue
-      const url = String(a.browser_download_url || '')
+      const web = String(a.browser_download_url || '')
+      const api = String(a.url || '')
+      const url = api.startsWith('https://api.github.com/') ? api : web
       if (!url.startsWith('https://')) continue
-      if (!best || build > best.build) best = { build, url }
+      const alt = url !== web && web.startsWith('https://') ? web : null
+      if (!best || build > best.build) best = { build, url, ...(alt ? { alt } : {}) }
     }
   }
   return best
@@ -57,7 +61,8 @@ export async function checkWebUpdate({ toast = null, fetchImpl = fetch } = {}) {
     if (!res.ok) return 'error'
     const next = pickWebBundle(await res.json(), { native: info.native, current })
     if (!next) return info.pending > runningBuild(info) ? 'ready' : 'none'
-    await wb.install({ url: next.url, build: next.build })
+    // The API's link first (the native download asks for the file itself), github.com's after.
+    await wb.install({ url: next.url, build: next.build }).catch(e => (next.alt ? wb.install({ url: next.alt, build: next.build }) : Promise.reject(e)))
     toast?.(t('An update is ready. It runs the next time you open the app.'), { action: t('Restart'), onAction: () => wb.apply() })
     return 'ready'
   } catch {
@@ -65,12 +70,21 @@ export async function checkWebUpdate({ toast = null, fetchImpl = fetch } = {}) {
   }
 }
 
-/** At start: say the page drew, then look for an update in the background. */
-export async function startWebUpdates(toast) {
+/** How often a return to the app looks again: at most every 30 minutes. */
+export const RECHECK_MS = 30 * 60 * 1000
+
+/**
+ * At start: say the page drew, then look for an update in the background; and again whenever the
+ * app comes back to the screen (Android keeps it running when you leave it), at most every RECHECK_MS.
+ */
+export async function startWebUpdates(toast, { onActive = null, now = () => Date.now() } = {}) {
   const wb = await plugin().catch(() => null)
   if (!wb) return
   await wb.ready().catch(() => {})
-  setTimeout(() => { checkWebUpdate({ toast }) }, 8000)
+  let last = 0
+  const look = () => { if (now() - last < RECHECK_MS) return; last = now(); checkWebUpdate({ toast }) }
+  setTimeout(look, 8000)
+  onActive?.(look)
 }
 
 /** What Settings shows: the running build and whether one waits. */

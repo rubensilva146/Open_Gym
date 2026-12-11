@@ -6030,6 +6030,11 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Je tvoje. Nastavení, Vzhled a obrazovka Domů, Ikona aplikace.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty má mladší sestru. Jídlo, doplňky a tělesná váha, na tvém vlastním serveru jako Weighty, bez reklam a bez šmírování. Je v soukromé betě a ty jsi tu brzy.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "You have the newest version.": "You have the newest version.",
+  "The update could not be fetched. Try again on another network, like Wi-Fi.": "The update could not be fetched. Try again on another network, like Wi-Fi.",
+  "Restart to update": "Restart to update",
+  "Look for an update now": "Look for an update now",
+  "Build {0}": "Build {0}",
   "A hidden meal still shows on a day you logged food in it.": "A hidden meal still shows on a day you logged food in it.",
   "Active calories": "Active calories",
   "Add active calories": "Add active calories",

@@ -6061,6 +6061,11 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Він твій. Налаштування, Вигляд і Головна, Значок застосунку.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "У Weighty з’явилася молодша сестра. Їжа, добавки й вага тіла, на твоєму власному сервері, як Weighty, без реклами й без сторонніх очей. Вона в закритій беті, і ти тут серед перших.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "You have the newest version.": "You have the newest version.",
+  "The update could not be fetched. Try again on another network, like Wi-Fi.": "The update could not be fetched. Try again on another network, like Wi-Fi.",
+  "Restart to update": "Restart to update",
+  "Look for an update now": "Look for an update now",
+  "Build {0}": "Build {0}",
   "A hidden meal still shows on a day you logged food in it.": "A hidden meal still shows on a day you logged food in it.",
   "Active calories": "Active calories",
   "Add active calories": "Add active calories",

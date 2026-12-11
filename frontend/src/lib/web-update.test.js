@@ -23,4 +23,9 @@ describe('web bundle updates', () => {
     expect(runningBuild({ apkBuild: 20, active: 25 })).toBe(25)
     expect(runningBuild(null)).toBe(0)
   })
+
+  it('downloads through the API link first, github.com second', () => {
+    const r = { assets: [{ name: 'web-40-abc1234.zip', url: 'https://api.github.com/repos/x/y/releases/assets/9', browser_download_url: 'https://github.com/x/y/releases/download/t/web-40-abc1234.zip' }] }
+    expect(pickWebBundle([r], { native: 'abc1234', current: 0 })).toEqual({ build: 40, url: 'https://api.github.com/repos/x/y/releases/assets/9', alt: 'https://github.com/x/y/releases/download/t/web-40-abc1234.zip' })
+  })
 })

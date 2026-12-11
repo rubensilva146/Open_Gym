@@ -64,6 +64,7 @@ import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { layoutSheet } from '../components/PageLayout.jsx'
+import WebBuildRow from '../components/WebBuildRow.jsx'
 import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE } from '../lib/update.js'
 import { APK_VARIANT, VARIANT_NAMES } from '../lib/apk-variant.js'
 import { APP_ICON_VARIANTS } from '../lib/app-icon-variants.js'
@@ -1334,6 +1335,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             (lib/apk-variant.js): which one this is, so nobody has to guess from the file size. */}
         <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={'v' + __APP_VERSION__}
           subtitle={MOBILE && selfUpdate ? t('{0} APK, animations at {1} px', VARIANT_NAMES[APK_VARIANT], BUILTIN_PX) : offline ? t('Weighty Offline, no internet permission') : undefined} />
+        {/* Weighty: the page's own updates (lib/web-update.js), checked on demand. */}
+        {MOBILE && <WebBuildRow />}
         {MOBILE
           ? selfUpdate && <Row icon="download" iconTint="var(--green)"
               title={updateInfo?.hasUpdate ? t('Update to Weighty v{0}', updateInfo.latestVersion) : t('Check for updates')}

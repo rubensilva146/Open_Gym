@@ -6067,6 +6067,11 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "A tiéd. Beállítások, Megjelenés és Kezdőlap, Alkalmazásikon.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Az openGymnek van egy húga. Étel, étrend-kiegészítők és testsúly, a saját szervereden, mint az Weighty, reklám és kíváncsi szemek nélkül. Zárt bétában van, és te korán érkeztél.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "You have the newest version.": "You have the newest version.",
+  "The update could not be fetched. Try again on another network, like Wi-Fi.": "The update could not be fetched. Try again on another network, like Wi-Fi.",
+  "Restart to update": "Restart to update",
+  "Look for an update now": "Look for an update now",
+  "Build {0}": "Build {0}",
   "A hidden meal still shows on a day you logged food in it.": "A hidden meal still shows on a day you logged food in it.",
   "Active calories": "Active calories",
   "Add active calories": "Add active calories",

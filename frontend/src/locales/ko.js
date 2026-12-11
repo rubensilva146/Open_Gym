@@ -6064,6 +6064,11 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "당신의 것이에요. 설정, 화면과 홈, 앱 아이콘.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty에 여동생이 생겼어요. 식단, 보충제, 체중을 Weighty처럼 내 서버에서, 광고도 엿보는 사람도 없이. 지금은 비공개 베타이고, 당신은 남들보다 빨라요.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "You have the newest version.": "You have the newest version.",
+  "The update could not be fetched. Try again on another network, like Wi-Fi.": "The update could not be fetched. Try again on another network, like Wi-Fi.",
+  "Restart to update": "Restart to update",
+  "Look for an update now": "Look for an update now",
+  "Build {0}": "Build {0}",
   "A hidden meal still shows on a day you logged food in it.": "A hidden meal still shows on a day you logged food in it.",
   "Active calories": "Active calories",
   "Add active calories": "Add active calories",

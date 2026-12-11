@@ -53,8 +53,8 @@ startNativeKeyboard()
 registerDailyFormSource()
 // Weighty: a newer page without a new APK (lib/web-update.js, Android only), with a longer toast.
 if (MOBILE) {
-  Promise.all([import('./lib/web-update.js'), import('./store/useUI.js')])
-    .then(([w, ui]) => w.startWebUpdates((msg, o) => ui.useUI.getState().toast(msg, { ...o, ms: 12000 })))
+  Promise.all([import('./lib/web-update.js'), import('./store/useUI.js'), import('./lib/mobile.js')])
+    .then(([w, ui, m]) => w.startWebUpdates((msg, o) => ui.useUI.getState().toast(msg, { ...o, ms: 12000 }), { onActive: m.onAppActive }))
     .catch(() => {})
 }
 
