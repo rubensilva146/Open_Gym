@@ -44,16 +44,21 @@ export function pickWebBundle(releases, { native, current }) {
 /** The build the page runs now: the downloaded one, or the APK's own. */
 export const runningBuild = info => Math.max(Number(info?.active) || 0, Number(info?.apkBuild) || 0)
 
-async function plugin() {
+// Wrapped in an object: a Capacitor plugin is a proxy that answers every name with a native call,
+// `then` included, so returning it straight from an async function made the await call a
+// WebBundle.then() that does not exist, and every check failed before it began.
+async function pluginBox() {
   const { Capacitor, registerPlugin } = await import('@capacitor/core')
   if (Capacitor.getPlatform() !== 'android') return null
-  return registerPlugin('WebBundle')
+  return { wb: registerPlugin('WebBundle') }
 }
+// Callers take the plugin out of the box synchronously, never through another await of it.
+const plugin = () => pluginBox()
 
 /** Looks for a newer page and readies it for the next start. Returns 'none', 'ready' or 'error'. */
 export async function checkWebUpdate({ toast = null, fetchImpl = fetch } = {}) {
   try {
-    const wb = await plugin()
+    const wb = (await plugin())?.wb
     if (!wb) return 'none'
     const info = await wb.info()
     const current = Math.max(runningBuild(info), Number(info.pending) || 0)
@@ -78,7 +83,7 @@ export const RECHECK_MS = 30 * 60 * 1000
  * app comes back to the screen (Android keeps it running when you leave it), at most every RECHECK_MS.
  */
 export async function startWebUpdates(toast, { onActive = null, now = () => Date.now() } = {}) {
-  const wb = await plugin().catch(() => null)
+  const wb = (await plugin().catch(() => null))?.wb
   if (!wb) return
   await wb.ready().catch(() => {})
   let last = 0
@@ -89,7 +94,7 @@ export async function startWebUpdates(toast, { onActive = null, now = () => Date
 
 /** What Settings shows: the running build and whether one waits. */
 export async function webUpdateInfo() {
-  const wb = await plugin().catch(() => null)
+  const wb = (await plugin().catch(() => null))?.wb
   if (!wb) return null
   const info = await wb.info().catch(() => null)
   return info && { build: runningBuild(info), pending: Number(info.pending) || 0, fromDownload: (Number(info.active) || 0) > (Number(info.apkBuild) || 0), apply: () => wb.apply() }
