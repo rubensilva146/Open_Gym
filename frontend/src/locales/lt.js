@@ -6060,6 +6060,8 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Ji tavo. Nustatymai, Išvaizda ir namai, Programėlės piktograma.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty turi mažąją sesę. Maistas, papildai ir kūno svoris, tavo paties serveryje kaip Weighty, be reklamų ir be smalsių akių. Ji privačioje beta versijoje, o tu čia anksti.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Use lean mass from the scale": "Use lean mass from the scale",
+  "Lean mass {0} kg, weighed {1}. Protein and maintenance are worked out from it.": "Lean mass {0} kg, weighed {1}. Protein and maintenance are worked out from it.",
   "Lock progress photos": "Lock progress photos",
   "Asks for your fingerprint every time the photos open": "Asks for your fingerprint every time the photos open",
   "Unlock progress photos": "Unlock progress photos",

@@ -31,6 +31,7 @@ import { exerciseNameFor } from './i18n-core.js'
 import { EXIDX } from './exercises.js'
 import { speedUnitOf } from './speed.js'
 import { planFood } from './health-food.js'
+import { scaleSnapshot } from './scale.js'
 
 export const HEALTH_FILE = 'opengym-health.json'
 // How many ids of records the store refused are remembered (syncOnce, `refused`).
@@ -502,6 +503,12 @@ async function readOnce(getState, force, now, applyFn) {
       const newest = records.reduce((m, r) => Math.max(m, Number(r?.t) || 0), 0)
       if (newest > h.bCursor) h.bCursor = newest
     } catch (e) { if (!error) fail(e) }
+  }
+  // Weighty: the latest two scale readings into the profile (lib/scale.js), for the Home card and
+  // the nutrition goals; only when they changed, so a read that brings nothing new writes nothing.
+  if (h.readBody && h.body) {
+    const snap = scaleSnapshot(h.body)
+    if (snap) apply(probe => JSON.stringify(probe.scaleComp || null) !== JSON.stringify(snap), s => { s.scaleComp = snap })
   }
 
   // Vitals: the last two days again (today's steps are still growing, last night's sleep may have

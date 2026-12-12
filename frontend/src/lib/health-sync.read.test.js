@@ -284,7 +284,8 @@ describe('body composition (v1.4.5)', () => {
     expect(reads('readBody')).toHaveLength(1)
     expect(file().body.fat).toEqual([{ t: NOW - 3600e3, v: 18.2, id: 'a' }])
     expect(file().body.bmr).toHaveLength(1)
-    expect(applied).toBe(0)
+    // Weighty: only the latest scale reading goes into the profile (S.scaleComp, lib/scale.js), not the readings.
+    expect(applied).toBe(1)
     // Off keeps what came in.
     const off = await hs.disableRead('body')
     expect(off.readBody).toBe(false)

@@ -3,18 +3,19 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, getLang, useLang } from '../lib/i18n.js'
-import { fmtDate, fmtNum, todayISO, uid, DAYS } from '../lib/format.js'
+import { fmtDate, fmtNum, todayISO, uid, DAYS, isoOf } from '../lib/format.js'
 import {
   MEALS, MEAL_LABEL, MEAL_ICON, SUPP_TIMES, SUPP_TIME_LABEL, DEFAULT_GOALS, waterStepsOf, WATER_STEP_MIN, WATER_STEP_MAX, mealTabsOf, mealsShown,
   WATER_GOAL_MIN, WATER_GOAL_MAX, WATER_GOAL_CHOICES,
   mealsOn, entryTotals, sumTotals, goalsOf, foodsOf, recentFoods, matchesQuery, withStamped,
   entryFromFood, quickEntry, readEntry, readFood, copyMeal, supplementsOf, suppTaken, withSuppTaken,
-  waterOn, withWater, shiftDay, macroKcal, macrosFromSplit, progressOf, averageTotals, readSupp,
+  waterOn, withWater, shiftDay, macroKcal, macrosFromSplit, progressOf, averageTotals, readSupp, leanMaint,
 } from '../lib/nutrition.js'
 import { baseFoods } from '../lib/food-db.js'
 import { favsOf, favFromMeal, favEntries, goalsOn, dayAdjustOf, ADJUST_MAX } from '../lib/nutrition-plus.js'
 import { remindersOf, agendaOn, hhmm, WATER_EVERY_CHOICES, anyNutritionOn } from '../lib/nutrition-reminders.js'
 import { MODES, MODE_LABEL, MAINT_PER_KG, goalsForMode, weightKg, modeOf, suppStock, recipeFood, recipeTotals, weekPlan, shoppingList, plannedCount, plannedFav, planKey, PLAN_DAYS } from '../lib/nutrition-more.js'
+import { leanKgOf, scaleCompOf } from '../lib/scale.js'
 import { MOBILE, syncReminder } from '../lib/mobile.js'
 import { lookupBarcode, searchFoods } from '../lib/open-food-facts.js'
 import { networkBuilt } from '../lib/build-caps.js'
@@ -503,11 +504,19 @@ function Goals({ close }) {
   const kg = weightKg(S)
   const saved = modeOf(S)
   const [mode, setMode] = useState(saved?.mode || 'maintain')
-  const [maint, setMaint] = useState(saved?.maint || (kg ? Math.round(kg * MAINT_PER_KG / 10) * 10 : 2400))
+  // Weighty: a smart scale's lean mass, when there is a recent one (lib/scale.js).
+  const lean = leanKgOf(S)
+  const comp = scaleCompOf(S)
+  const [useLean, setUseLean] = useState(saved ? saved.lean || !saved.leanKg && lean > 0 : lean > 0)
+  const kgMaint = kg ? Math.round(kg * MAINT_PER_KG / 10) * 10 : 2400
+  const [maint, setMaint] = useState(saved?.maint || (useLean && lean > 0 ? leanMaint(lean) : kgMaint))
+  // Without a maintenance of your own, switching the scale on or off changes the guess with it.
+  const toggleLean = on => { setUseLean(on); if (!saved?.maint) setMaint(on ? leanMaint(lean) : kgMaint) }
   const [kgIn, setKgIn] = useState(kg || 75)
   const [auto, setAuto] = useState(saved ? saved.auto : true)
   const [active, setActive] = useState(S.nutritionActive !== false)
-  const fill = () => setV(o => ({ ...o, ...goalsForMode({ mode, kg: kgIn, maint, water: o.water }) }))
+  const leanIn = useLean ? lean : 0
+  const fill = () => setV(o => ({ ...o, ...goalsForMode({ mode, kg: kgIn, maint, water: o.water, lean: leanIn }) }))
   const set = k => x => setV(o => ({ ...o, [k]: x }))
   const setA = k => x => setAdj(o => ({ ...o, [k]: x }))
   const split = () => setV(o => ({ ...o, ...macrosFromSplit(o.kcal, { p: 30, c: 40, f: 30 }) }))
@@ -516,7 +525,7 @@ function Goals({ close }) {
     update(s => {
       s.nutritionGoals = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Math.max(0, Math.round(Number(x) || 0))]))
       s.nutritionDayAdjust = Object.fromEntries(Object.entries(adj).map(([k, x]) => [k, k === 'cycle' ? x === true : Math.min(ADJUST_MAX, Math.max(0, Math.round(Number(x) || 0)))]))
-      s.nutritionMode = { mode, maint: Math.max(0, Math.round(Number(maint) || 0)), kg: Math.max(0, Math.round((Number(kgIn) || 0) * 10) / 10), auto }
+      s.nutritionMode = { mode, maint: Math.max(0, Math.round(Number(maint) || 0)), kg: Math.max(0, Math.round((Number(kgIn) || 0) * 10) / 10), auto, lean: leanIn > 0, leanKg: leanIn }
       s.nutritionActive = active
     })
     close()
@@ -538,6 +547,10 @@ function Goals({ close }) {
     <div style={{ height: 8 }} />
     <Button size="sm" icon="calculator" onClick={fill}>{t('Fill in the goals')}</Button>
     <div className="sect-b" style={{ marginTop: 10 }}>
+      {lean > 0 && <Row icon="scale" iconTint="var(--purple)" title={t('Use lean mass from the scale')}
+        subtitle={t('Lean mass {0} kg, weighed {1}. Protein and maintenance are worked out from it.', fmtNum(lean), fmtDate(isoOf(new Date(comp.t)), true))}>
+        <Switch checked={useLean} onChange={toggleLean} aria-label={t('Use lean mass from the scale')} />
+      </Row>}
       <Row icon="scale" iconTint="var(--green)" title={t('Follow my weight')} subtitle={t('When your weight moves half a kilo or more, calories and macros are made again for your goal.')}>
         <Switch checked={auto} onChange={setAuto} aria-label={t('Follow my weight')} />
       </Row>

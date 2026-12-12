@@ -23,6 +23,7 @@
 
 // Six meals in the order of the day. 'snacks' keeps its old key (it was the one snack before the
 // morning and evening ones came) so entries logged then land in the afternoon snack.
+import { leanKgOf } from './scale.js'
 export const MEALS = ['breakfast', 'morningSnack', 'lunch', 'snacks', 'dinner', 'eveningSnack']
 export const MEAL_LABEL = {
   breakfast: 'Breakfast', morningSnack: 'Morning snack', lunch: 'Lunch',
@@ -280,6 +281,10 @@ export const MODE_RULES = {
 }
 /** A first guess at maintenance for someone who trains: about 33 kcal per kg. */
 export const MAINT_PER_KG = 33
+/** Weighty: protein per kg of lean mass, when a scale gives it (about the same as per body weight at 15 to 20% fat). */
+export const LEAN_PROTEIN = { cut: 2.7, maintain: 2.2, bulk: 2.2 }
+/** Maintenance from lean mass (Katch-McArdle, times 1.55 for someone who trains), to the nearest 10. */
+export const leanMaint = lean => Math.round((370 + 21.6 * num(lean)) * 1.55 / 10) * 10
 
 /** The latest body weight in kg, or 0 with none logged. */
 export function weightKg(S) {
@@ -289,23 +294,26 @@ export function weightKg(S) {
   return round1(S.unit === 'lb' ? num(last.w) / 2.20462 : num(last.w))
 }
 
-/** The stored mode, or null. */
+/** The stored mode, or null. `lean`: the goals follow the scale's lean mass (`leanKg` is the one they were made for). */
 export function modeOf(S) {
   const m = isMap(S?.nutritionMode) ? S.nutritionMode : {}
   if (!MODES.includes(m.mode)) return null
-  return { mode: m.mode, maint: Math.round(num(m.maint)) || 0, kg: round1(num(m.kg)), auto: m.auto === true }
+  return { mode: m.mode, maint: Math.round(num(m.maint)) || 0, kg: round1(num(m.kg)), auto: m.auto === true, lean: m.lean === true, leanKg: round1(num(m.leanKg)) }
 }
 
 /**
  * Daily goals for a mode: calories from maintenance, protein and fat from body weight, the rest
- * in carbs. Water stays as given (`water`). Returns { kcal, p, c, f, water }.
+ * in carbs. Water stays as given (`water`). With `lean` (kg, from a smart scale) protein follows
+ * the lean mass instead, and maintenance, when not given, is worked out from it.
+ * Returns { kcal, p, c, f, water }.
  */
-export function goalsForMode({ mode, kg, maint, water = 2500 }) {
+export function goalsForMode({ mode, kg, maint, water = 2500, lean = 0 }) {
   const rule = MODE_RULES[mode] || MODE_RULES.maintain
   const w = num(kg)
-  const m = num(maint) || Math.round(w * MAINT_PER_KG)
+  const l = num(lean)
+  const m = num(maint) || (l > 0 ? leanMaint(l) : Math.round(w * MAINT_PER_KG))
   const kcal = Math.round(m * rule.kcal / 10) * 10
-  const p = Math.round(w * rule.p)
+  const p = Math.round(l > 0 ? l * (LEAN_PROTEIN[mode] || LEAN_PROTEIN.maintain) : w * rule.p)
   const f = Math.round(w * rule.f)
   const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4))
   return { kcal, p, c, f, water: Math.round(num(water)) || 2500 }
@@ -326,9 +334,12 @@ export function goalsOf(S) {
   for (const [k, v] of Object.entries(DEFAULT_GOALS)) out[k] = Number(g[k]) > 0 ? Math.round(Number(g[k])) : v
   const m = modeOf(S)
   const kg = m?.auto ? weightKg(S) : 0
-  if (kg && m.kg && Math.abs(kg - m.kg) >= AUTO_STEP_KG) {
-    const maint = m.maint ? Math.round(m.maint * kg / m.kg) : 0
-    Object.assign(out, goalsForMode({ mode: m.mode, kg, maint, water: out.water }))
+  // Weighty: following the scale's lean mass too, a change of it moves the goals as well.
+  const lean = m?.auto && m.lean ? leanKgOf(S) : 0
+  const leanMoved = lean > 0 && m.leanKg > 0 && Math.abs(lean - m.leanKg) >= AUTO_STEP_KG
+  if (kg && m.kg && (Math.abs(kg - m.kg) >= AUTO_STEP_KG || leanMoved)) {
+    const maint = m.maint ? Math.round(m.maint * (lean > 0 && m.leanKg > 0 ? leanMaint(lean) / leanMaint(m.leanKg) : kg / m.kg)) : 0
+    Object.assign(out, goalsForMode({ mode: m.mode, kg, maint, water: out.water, lean }))
   }
   return out
 }

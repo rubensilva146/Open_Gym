@@ -34,6 +34,7 @@ import { glyphOf } from '../lib/glyphs.js'
 import { dayNoteOf } from '../lib/day-notes.js'
 import { weighInAt } from '../lib/bodyweight.js'
 import WeightRate from '../components/WeightRate.jsx'
+import ScaleLine from '../components/ScaleLine.jsx'
 import { programmeChip } from '../lib/programmes.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { WrappedHomeCard } from '../components/WrappedEntry.jsx'
@@ -310,6 +311,8 @@ export default function Home() {
           )}
           <span className="dim small" style={{ marginInlineStart: 'auto' }}>{fmtDate(bw.d, true)}</span>
         </div>
+        {/* Weighty: the smart scale's fat and lean mass from the same weigh-in (lib/scale.js). */}
+        <ScaleLine S={S} />
         {S.targetW && (
           <div className="small row" style={{ color: 'var(--gold-ink)', marginTop: 4, gap: 5 }}>
             <Icon name="target" style={{ fontSize: 'var(--fs-footnote)' }} />

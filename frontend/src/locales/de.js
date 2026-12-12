@@ -6084,6 +6084,8 @@ export default {
   "Yours. Settings, Look & Home, App icon.": "Gehört dir. Einstellungen, Aussehen & Start, App-Icon.",
   "Weighty has a little sister. Food, supplements and body weight, on your own server like Weighty, no ads, nobody reading along. It is in private beta, and you are early.": "Weighty hat eine kleine Schwester. Essen, Supplements und Körpergewicht, auf deinem eigenen Server wie Weighty, ohne Werbung, ohne dass jemand mitliest. Sie ist in der privaten Beta, und du bist früh dran.",
   // --- Nutrition: food diary, supplements, water (views/Nutrition.jsx) ---
+  "Use lean mass from the scale": "Use lean mass from the scale",
+  "Lean mass {0} kg, weighed {1}. Protein and maintenance are worked out from it.": "Lean mass {0} kg, weighed {1}. Protein and maintenance are worked out from it.",
   "Lock progress photos": "Lock progress photos",
   "Asks for your fingerprint every time the photos open": "Asks for your fingerprint every time the photos open",
   "Unlock progress photos": "Unlock progress photos",

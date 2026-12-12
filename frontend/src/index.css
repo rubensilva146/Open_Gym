@@ -4925,3 +4925,9 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .musicbar-link{all:unset;cursor:pointer;font-size:var(--fs-footnote);color:var(--acc);font-weight:600}
 .musicbar .iconbtn{flex:none}
 .musicbar-prev svg{transform:scaleX(-1)}
+/* Weighty: the scale's fat and lean mass under the Home weight (components/ScaleLine.jsx). */
+.scl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:var(--fs-footnote)}
+.scl-k{color:var(--label-2)}
+.scl-d{display:inline-flex;align-items:center;gap:1px;font-weight:500;margin-inline-start:2px}
+.scl-d svg{font-size:var(--fs-caption)}
+.hc-body-chart{margin-top:12px}

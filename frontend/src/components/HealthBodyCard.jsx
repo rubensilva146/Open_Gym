@@ -7,6 +7,8 @@ import { bodyCompSummary, LB_PER_KG } from '../lib/health-read.js'
 import { MOBILE, nativePlatform } from '../lib/mobile.js'
 import { fmtDate, fmtNum, isoOf } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { bodyPoints } from '../lib/scale.js'
+import LineChart from './LineChart.jsx'
 
 const LABEL = { fat: 'Body fat', lean: 'Lean mass', bone: 'Bone mass', water: 'Body water', bmr: 'Basal metabolic rate' }
 
@@ -45,6 +47,18 @@ export default function HealthBodyCard({ unit }) {
         </div>
       })}
     </div>
+    {/* Weighty: the last three months of body fat and lean mass, as lines. */}
+    {(() => {
+      const lb = unit === 'lb'
+      const fat = bodyPoints(h.body, 'fat')
+      const lean = bodyPoints(h.body, 'lean').map(p => ({ ...p, y: Math.round((lb ? p.y * LB_PER_KG : p.y) * 10) / 10 }))
+      return <>
+        {fat.length >= 2 && <div className="hc-body-chart"><div className="muted small">{t('Body fat')} · {t('Last 3 months')}</div>
+          <LineChart points={fat} h={110} unit="%" ariaLabel={t('Body fat')} /></div>}
+        {lean.length >= 2 && <div className="hc-body-chart"><div className="muted small">{t('Lean mass')} · {t('Last 3 months')}</div>
+          <LineChart points={lean} h={110} unit={lb ? 'lb' : 'kg'} color="var(--teal)" ariaLabel={t('Lean mass')} /></div>}
+      </>
+    })()}
     <div className="small dim" style={{ marginTop: 10 }}>{t('Straight from your scale, read-only. Change it where it was measured.')}</div>
   </div>
 }
